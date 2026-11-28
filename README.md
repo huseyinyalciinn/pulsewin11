@@ -78,9 +78,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
 ---
-## Kaynak ve Atıf (Credits & Attribution)
 
-Bu proje, [Saffet Çelik (@saffetceliktr)](https://x.com/saffetceliktr) tarafından açık kaynak (MIT Lisansı) olarak paylaşılan Windows 11 optimizasyon aracının fikri ve özellik yaklaşımı incelenerek, olası kod/yapı benzerliklerine karşı orijinal telif hakkı ve MIT lisans bildirimi korunarak geliştirilmiştir.
 
 ## 👨‍💻 Geliştirici & İletişim
 

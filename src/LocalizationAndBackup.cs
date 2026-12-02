@@ -1,32 +1,240 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Security.Principal;
 using System.Text;
 using System.Web.Script.Serialization;
-using Microsoft.Win32;
 
 namespace PulseWin11
 {
+    public class LangOption
+    {
+        public string Code { get; set; }
+        public string Label { get; set; }
+        public override string ToString() { return Label; }
+    }
+
     public static class Loc
     {
-        public static bool IsEnglish = false;
+        public static string CurrentLang = DetectDefaultLang();
+
+        public static bool IsEnglish
+        {
+            get { return !string.Equals(CurrentLang, "tr", StringComparison.OrdinalIgnoreCase); }
+            set { CurrentLang = value ? "en" : "tr"; }
+        }
+
+        public static bool IsRtl
+        {
+            get { return string.Equals(CurrentLang, "ar", StringComparison.OrdinalIgnoreCase); }
+        }
 
         public static event Action LanguageChanged;
 
-        public static string T(string tr, string en)
+        public static readonly LangOption[] SupportedLanguages = new LangOption[]
         {
-            return IsEnglish ? en : tr;
+            new LangOption { Code = "tr", Label = "🌐 TR · Türkçe" },
+            new LangOption { Code = "en", Label = "🌐 EN · English" },
+            new LangOption { Code = "ar", Label = "🌐 AR · العربية" },
+            new LangOption { Code = "de", Label = "🌐 DE · Deutsch" },
+            new LangOption { Code = "es", Label = "🌐 ES · Español" },
+            new LangOption { Code = "fr", Label = "🌐 FR · Français" },
+            new LangOption { Code = "ru", Label = "🌐 RU · Русский" },
+            new LangOption { Code = "zh", Label = "🌐 ZH · 简体中文" }
+        };
+
+        private static string DetectDefaultLang()
+        {
+            try
+            {
+                string iso = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
+                if (iso == "tr" || iso == "en" || iso == "ar" || iso == "de" || iso == "es" || iso == "fr" || iso == "ru" || iso == "zh")
+                    return iso;
+            }
+            catch { }
+            return "tr";
+        }
+
+        public static void SetLanguage(string langCode)
+        {
+            if (string.IsNullOrEmpty(langCode)) return;
+            CurrentLang = langCode.ToLowerInvariant();
+            if (LanguageChanged != null) LanguageChanged();
         }
 
         public static void ToggleLanguage()
         {
-            IsEnglish = !IsEnglish;
-            if (LanguageChanged != null)
+            int idx = 0;
+            for (int i = 0; i < SupportedLanguages.Length; i++)
             {
-                LanguageChanged();
+                if (SupportedLanguages[i].Code == CurrentLang) { idx = i; break; }
             }
+            int next = (idx + 1) % SupportedLanguages.Length;
+            SetLanguage(SupportedLanguages[next].Code);
+        }
+
+        // High-conversion, plain-language UI & marketing hooks across 8 world languages
+        private static readonly Dictionary<string, string[]> _phrases = BuildPhraseTable();
+
+        private static Dictionary<string, string[]> BuildPhraseTable()
+        {
+            // Order: [0]=tr, [1]=en, [2]=ar, [3]=de, [4]=es, [5]=fr, [6]=ru, [7]=zh
+            Dictionary<string, string[]> d = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+
+            d["nav_0"] = new string[] {
+                "★  Tek Tık Hızlandır & Sağlık", "★  1-Click Boost & Health", "★  تسريع بنقرة وصحة النظام",
+                "★  1-Klick-Boost & Zustand", "★  Turbo en 1 Clic y Salud", "★  Boost 1-Clic & Santé",
+                "★  Ускорение в 1 клик", "★  一键加速与系统体检"
+            };
+            d["nav_1"] = new string[] {
+                "⚙  7/24 Otopilot & Kurallar", "⚙  24/7 Autopilot & Rules", "⚙  الطيار الآلي والقواعد 24/7",
+                "⚙  24/7 Autopilot & Regeln", "⚙  Piloto Automático 24/7", "⚙  Pilote Auto 24/7 & Règles",
+                "⚙  Автопилот 24/7 и правила", "⚙  全天候自动驾驶与规则"
+            };
+            d["nav_2"] = new string[] {
+                "⚡  Anında RAM Rahatlat", "⚡  Instant RAM Relief", "⚡  تحرير الذاكرة فوراً",
+                "⚡  RAM sofort freigeben", "⚡  Liberar RAM al Instante", "⚡  Libérer la RAM",
+                "⚡  Очистка памяти (ОЗУ)", "⚡  无感释放内存"
+            };
+            d["nav_3"] = new string[] {
+                "❄  Fan Sustur & Güç Modu", "❄  Silence Fan & Power", "❄  تهدئة المروحة والطاقة",
+                "❄  Lüfter leise & Energie", "❄  Silenciar Ventilador y Energía", "❄  Silence Ventilateur & Énergie",
+                "❄  Тихий кулер и питание", "❄  静音降温与电源模式"
+            };
+            d["nav_4"] = new string[] {
+                "🚀  Windows'u Hafiflet", "🚀  Speed Up Windows", "🚀  تخفيف وتسريع ويندوز",
+                "🚀  Windows beschleunigen", "🚀  Acelerar Windows", "🚀  Accélérer Windows",
+                "🚀  Ускорение Windows", "🚀  系统精简与提速"
+            };
+            d["nav_5"] = new string[] {
+                "🧹  Gereksizleri Kaldır", "🧹  Remove Bloatware", "🧹  إزالة البرامج الزائدة",
+                "🧹  Bloatware entfernen", "🧹  Quitar Apps Basura", "🧹  Supprimer Bloatwares",
+                "🧹  Удаление мусорных ПО", "🧹  卸载预装冗余应用"
+            };
+            d["nav_6"] = new string[] {
+                "🌐  İnterneti Kim Yiyor?", "🌐  Who Uses My Internet?", "🌐  من يستهلك الإنترنت؟",
+                "🌐  Wer nutzt mein Internet?", "🌐  ¿Quién Usa Mi Internet?", "🌐  Qui utilise mon Internet ?",
+                "🌐  Кто тратит интернет?", "🌐  网络占用监控"
+            };
+            d["nav_7"] = new string[] {
+                "📊  Çalışan Programlar", "📊  Running Programs", "📊  البرامج قيد التشغيل",
+                "📊  Laufende Programme", "📊  Programas Activos", "📊  Programmes actifs",
+                "📊  Запущенные процессы", "📊  运行进程监控"
+            };
+            d["nav_8"] = new string[] {
+                "🚦  Açılışı Hızlandır", "🚦  Fast Boot & Startup", "🚦  تسريع إقلاع النظام",
+                "🚦  Schnellstart & Autostart", "🚦  Arranque Rápido", "🚦  Démarrage rapide",
+                "🚦  Быстрый запуск ПК", "🚦  开机启动项加速"
+            };
+            d["nav_9"] = new string[] {
+                "🔧  Arka Plan Servisleri", "🔧  Background Services", "🔧  خدمات الخلفية",
+                "🔧  Hintergrunddienste", "🔧  Servicios de Fondo", "🔧  Services d'arrière-plan",
+                "🔧  Фоновые службы", "🔧  后台服务优化"
+            };
+            d["nav_10"] = new string[] {
+                "💾  Diskte Yer Aç", "💾  Free Up Disk Space", "💾  توفير مساحة القرص",
+                "💾  Speicherplatz freigeben", "💾  Liberar Espacio en Disco", "💾  Libérer de l'espace disque",
+                "💾  Очистка диска и папок", "💾  磁盘清理与大文件夹"
+            };
+            d["nav_11"] = new string[] {
+                "🛡  Virüs/Risk & Hızlı DNS", "🛡  Threat Scan & Fast DNS", "🛡  فحص المخاطر وأسرع DNS",
+                "🛡  Risikoscan & Schnelles DNS", "🛡  Escaneo de Riesgos y DNS", "🛡  Scan Sécurité & DNS Rapide",
+                "🛡  Проверка угроз и быстрый DNS", "🛡  风险查杀与极速 DNS"
+            };
+
+            // 3-Second Instant Hook Headlines & Subtitles
+            d["hero_hook_title"] = new string[] {
+                "Kasan, ısınan ve şişen bilgisayarınızı tek tıkla rahatlatın ⚡",
+                "Stop the lag, silence the fan & free your RAM in one click ⚡",
+                "تخلّص من البطء وصوت المروحة وحرّر الذاكرة بنقرة واحدة ⚡",
+                "Schluss mit Rucklern, lauten Lüftern & vollem RAM mit einem Klick ⚡",
+                "Elimina la lentitud, silencia el ventilador y libera RAM en un clic ⚡",
+                "Fini les lenteurs, le ventilateur bruyant et la RAM saturée en un clic ⚡",
+                "Уберите тормоза, шум кулера и нехватку ОЗУ в один клик ⚡",
+                "一键告别卡顿、风扇狂转与内存爆满，让电脑瞬间轻快如新 ⚡"
+            };
+            d["hero_hook_sub"] = new string[] {
+                "Siz işinize veya oyununuza bakın; Otopilot arka planda bilgisayarınızı yormadan kendi kendine denetlesin, soğutsun ve korusun. Bozma riski yok: her işlem tek tıkla geri alınabilir.",
+                "Focus on your work or game while Autopilot quietly checks, cools, and speeds up your PC 24/7. Zero risk: every change is 100% reversible in one click.",
+                "ركّز على عملك أو ألعابك بينما يقوم الطيار الآلي بفحص جهازك وتبريده وتسريعه تلقائياً على مدار الساعة. أمان تام وإمكانية التراجع بنقرة واحدة.",
+                "Konzentriere dich auf Arbeit oder Spiel – der Autopilot prüft, kühlt und beschleunigt deinen PC rund um die Uhr. Null Risiko: alles ist mit einem Klick umkehrbar.",
+                "Concéntrate en tu trabajo o juego mientras el Piloto Automático revisa, enfría y acelera tu PC 24/7. Cero riesgo: todo es 100% reversible en un clic.",
+                "Concentrez-vous sur vos tâches pendant que le Pilote Automatique vérifie, refroidit et accélère votre PC 24h/24. Zéro risque : tout est réversible en un clic.",
+                "Занимайтесь делами или играйте, пока Автопилот 24/7 проверяет, охлаждает и ускоряет ПК. Без риска: любое изменение обратимо в один клик.",
+                "专注您的工作或游戏，自动驾驶在后台全天候自动巡检、降温与提速。零风险设计：所有优化均可一键还原。"
+            };
+            d["btn_autoheal"] = new string[] {
+                "✨ Bilgisayarımı Şimdi Rahatlat (Tek Tık)", "✨ Boost & Fix My PC Now (1-Click)", "✨ سرّع وأصلح جهازي الآن",
+                "✨ PC jetzt optimieren (1-Klick)", "✨ Acelerar y Reparar Mi PC Ahora", "✨ Optimiser mon PC maintenant",
+                "✨ Ускорить мой ПК (в 1 клик)", "✨ 立即一键全面提速"
+            };
+            d["btn_reaudit"] = new string[] {
+                "🔄 Tekrar Kontrol Et", "🔄 Check Again", "🔄 إعادة الفحص",
+                "🔄 Erneut prüfen", "🔄 Revisar de Nuevo", "🔄 Vérifier à nouveau",
+                "🔄 Проверить снова", "🔄 重新体检"
+            };
+            d["btn_html"] = new string[] {
+                "📄 Rapor Al", "📄 Full Report", "📄 تقرير كامل",
+                "📄 Bericht", "📄 Informe HTML", "📄 Rapport HTML",
+                "📄 HTML-отчёт", "📄 导出报告"
+            };
+            d["btn_share"] = new string[] {
+                "📸 Skor Kartı Paylaş", "📸 Share Score Card", "📸 مشاركة بطاقة الأداء",
+                "📸 Score-Karte teilen", "📸 Compartir Tarjeta", "📸 Partager le score",
+                "📸 Поделиться карточкой", "📸 生成分享卡片"
+            };
+            d["btn_tray"] = new string[] {
+                "↘ Arka Plana Al (7/24 Korusun)", "↘ Hide to Tray (Guard 24/7)", "↘ تصغير للخلفية (حماية 24/7)",
+                "↘ In den Hintergrund (24/7 Schutz)", "↘ Minimizar (Proteger 24/7)", "↘ Réduire (Protection 24/7)",
+                "↘ В трей (Защита 24/7)", "↘ 最小化到托盘（全天候守护）"
+            };
+            d["autopilot_on"] = new string[] {
+                "● Otopilot: AÇIK", "● Autopilot: ON", "● الطيار الآلي: مفعل",
+                "● Autopilot: AN", "● Piloto Auto: ON", "● Pilote Auto : ACTIF",
+                "● Автопилот: ВКЛ", "● 自动驾驶：开启"
+            };
+            d["autopilot_off"] = new string[] {
+                "○ Otopilot: KAPALI", "○ Autopilot: OFF", "○ الطيار الآلي: متوقف",
+                "○ Autopilot: AUS", "○ Piloto Auto: OFF", "○ Pilote Auto : ARRÊT",
+                "○ Автопилот: ВЫКЛ", "○ 自动驾驶：关闭"
+            };
+
+            return d;
+        }
+
+        private static int LangIndex()
+        {
+            switch (CurrentLang)
+            {
+                case "tr": return 0;
+                case "en": return 1;
+                case "ar": return 2;
+                case "de": return 3;
+                case "es": return 4;
+                case "fr": return 5;
+                case "ru": return 6;
+                case "zh": return 7;
+                default: return 1;
+            }
+        }
+
+        public static string K(string key)
+        {
+            string[] arr;
+            if (_phrases.TryGetValue(key, out arr))
+            {
+                int idx = LangIndex();
+                if (idx >= 0 && idx < arr.Length) return arr[idx];
+                return arr[1];
+            }
+            return key;
+        }
+
+        public static string T(string tr, string en)
+        {
+            return CurrentLang == "tr" ? tr : en;
         }
 
         public static string FormatBytes(long bytes)
@@ -52,10 +260,7 @@ namespace PulseWin11
                 WindowsPrincipal principal = new WindowsPrincipal(id);
                 return principal.IsInRole(WindowsBuiltInRole.Administrator);
             }
-            catch
-            {
-                return false;
-            }
+            catch { return false; }
         }
 
         public static bool RestartAsAdmin()
@@ -63,22 +268,22 @@ namespace PulseWin11
             try
             {
                 string exePath = Process.GetCurrentProcess().MainModule.FileName;
-                ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = exePath;
-                psi.UseShellExecute = true;
-                psi.Verb = "runas";
+                ProcessStartInfo psi = new ProcessStartInfo
+                {
+                    FileName = exePath,
+                    UseShellExecute = true,
+                    Verb = "runas"
+                };
                 Process.Start(psi);
                 return true;
             }
-            catch
-            {
-                return false;
-            }
+            catch { return false; }
         }
     }
 
     public class AppConfig
     {
+        public string LanguageCode { get; set; }
         public bool IsEnglish { get; set; }
         public bool AutoRamCleanEnabled { get; set; }
         public int AutoRamThresholdPercent { get; set; }
@@ -89,6 +294,7 @@ namespace PulseWin11
 
         public AppConfig()
         {
+            LanguageCode = "";
             IsEnglish = false;
             AutoRamCleanEnabled = false;
             AutoRamThresholdPercent = 90;
@@ -163,25 +369,10 @@ namespace PulseWin11
             }
         }
 
-        private static string ConfigPath
-        {
-            get { return Path.Combine(BaseDir, "config.json"); }
-        }
-
-        private static string RegBackupsPath
-        {
-            get { return Path.Combine(SnapshotsDir, "registry_state_backup.json"); }
-        }
-
-        private static string SvcBackupsPath
-        {
-            get { return Path.Combine(SnapshotsDir, "service_state_backup.json"); }
-        }
-
-        private static string QuarantineManifestPath
-        {
-            get { return Path.Combine(QuarantineDir, "manifest.json"); }
-        }
+        private static string ConfigPath { get { return Path.Combine(BaseDir, "config.json"); } }
+        private static string RegBackupsPath { get { return Path.Combine(SnapshotsDir, "registry_state_backup.json"); } }
+        private static string SvcBackupsPath { get { return Path.Combine(SnapshotsDir, "service_state_backup.json"); } }
+        private static string QuarantineManifestPath { get { return Path.Combine(QuarantineDir, "manifest.json"); } }
 
         public static AppConfig Config = LoadConfig();
 
@@ -196,7 +387,10 @@ namespace PulseWin11
                     if (cfg != null)
                     {
                         if (cfg.TrustedPaths == null) cfg.TrustedPaths = new List<string>();
-                        Loc.IsEnglish = cfg.IsEnglish;
+                        if (!string.IsNullOrEmpty(cfg.LanguageCode))
+                            Loc.CurrentLang = cfg.LanguageCode;
+                        else if (cfg.IsEnglish)
+                            Loc.CurrentLang = "en";
                         return cfg;
                     }
                 }
@@ -209,6 +403,7 @@ namespace PulseWin11
         {
             try
             {
+                Config.LanguageCode = Loc.CurrentLang;
                 Config.IsEnglish = Loc.IsEnglish;
                 File.WriteAllText(ConfigPath, _json.Serialize(Config), Encoding.UTF8);
             }
@@ -227,9 +422,7 @@ namespace PulseWin11
                     if (list != null)
                     {
                         foreach (RegistryBackupEntry item in list)
-                        {
                             dict[item.TweakId + "|" + item.Hive + "|" + item.SubKey + "|" + item.ValueName] = item;
-                        }
                     }
                     return dict;
                 }
@@ -260,9 +453,7 @@ namespace PulseWin11
                     if (list != null)
                     {
                         foreach (ServiceBackupEntry item in list)
-                        {
                             dict[item.ServiceName] = item;
-                        }
                     }
                     return dict;
                 }

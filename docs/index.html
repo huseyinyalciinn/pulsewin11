@@ -4,7 +4,47 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PulseWin11 — Kasan, Isınan ve Şişen Windows'u Tek Tıkla Rahatlatın</title>
-  <meta name="description" content="Kurulumsuz, reklamsız, 250 KB tek dosya. Oyununuzu dondurmadan RAM açar, laptop fan sesini keser ve 7/24 Otopilot ile bilgisayarınızı korur. %100 Açık Kaynak.">
+  <meta name="description" content="Kurulumsuz, reklamsız, 260 KB tek dosya. Oyununuzu dondurmadan RAM açar, laptop fan sesini keser, pil sağlığını ölçer ve 7/24 Otopilot ile Windows 11/10 bilgisayarınızı korur.">
+  <link rel="canonical" href="https://huseyinyalciinn.github.io/pulsewin11/">
+
+  <!-- OpenGraph & Social Viral Preview Cards -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="⚡ PulseWin11 — Kasan, Isınan ve Şişen Windows'u Tek Tıkla Rahatlatın">
+  <meta property="og:description" content="Kurulum yok, reklam yok, 260 KB tek .exe! Takılmadan RAM boşaltır, laptop fan sesini keser, 7/24 Otopilot ile korur. 8 Dil & %100 Açık Kaynak.">
+  <meta property="og:url" content="https://huseyinyalciinn.github.io/pulsewin11/">
+  <meta property="og:image" content="https://raw.githubusercontent.com/huseyinyalciinn/pulsewin11/main/screenshots/01_self_audit_dashboard.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@Huseyinyallcin">
+  <meta name="twitter:title" content="⚡ PulseWin11 — Otonom Windows 11/10 Hızlandırma & Termal Kalkan">
+  <meta name="twitter:description" content="260 KB tek dosya: Takılmadan RAM açar, fan sesini keser, 7/24 Otopilot ile korur.">
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/huseyinyalciinn/pulsewin11/main/screenshots/01_self_audit_dashboard.png">
+
+  <!-- Google Rich Result Structured Data (SoftwareApplication) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "PulseWin11 (KIZILELMA Autonomous Edition)",
+    "operatingSystem": "Windows 11, Windows 10",
+    "applicationCategory": "UtilitiesApplication",
+    "softwareVersion": "2.3.0",
+    "fileSize": "260KB",
+    "inLanguage": ["tr", "en", "ar", "de", "es", "fr", "ru", "zh"],
+    "license": "https://opensource.org/licenses/MIT",
+    "downloadUrl": "https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe",
+    "author": {
+      "@type": "Person",
+      "name": "Hüseyin Yalçın",
+      "url": "https://x.com/Huseyinyallcin"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
   <style>
     :root {
       color-scheme: dark;
@@ -23,6 +63,7 @@
     }
 
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -69,6 +110,7 @@
       display: flex;
       align-items: center;
       gap: 0.75rem;
+      flex-wrap: wrap;
     }
 
     select.lang-picker {
@@ -82,11 +124,7 @@
       cursor: pointer;
     }
 
-    /* HERO HOOK SECTION */
-    .hero {
-      padding-block: 4rem 3rem;
-      text-align: center;
-    }
+    .hero { padding-block: 3.8rem 2.8rem; text-align: center; }
 
     .pill-badge {
       display: inline-block;
@@ -109,10 +147,10 @@
     }
 
     .hero-sub {
-      font-size: clamp(1.05rem, 2vw, 1.25rem);
+      font-size: clamp(1.05rem, 2vw, 1.22rem);
       color: var(--muted);
       max-inline-size: 62ch;
-      margin: 0 auto 2rem;
+      margin: 0 auto 1.8rem;
     }
 
     .cta-group {
@@ -120,7 +158,7 @@
       justify-content: center;
       gap: 0.9rem;
       flex-wrap: wrap;
-      margin-block-end: 1.5rem;
+      margin-block-end: 1.1rem;
     }
 
     .btn-primary {
@@ -133,6 +171,7 @@
       border-radius: 0.75rem;
       box-shadow: 0 10px 28px rgba(37, 99, 235, 0.38);
       transition: transform 0.15s ease;
+      display: inline-block;
     }
     .btn-primary:hover { transform: translateY(-2px); }
 
@@ -145,6 +184,21 @@
       padding: 0.95rem 1.4rem;
       border-radius: 0.75rem;
       border: 1px solid var(--border);
+      display: inline-block;
+    }
+
+    .winget-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.5rem 0.95rem;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.88rem;
+      color: var(--accent);
+      margin-block-end: 1.5rem;
     }
 
     .trust-strip {
@@ -158,7 +212,7 @@
     .trust-strip span { color: var(--text); font-weight: 600; }
 
     .hero-shot {
-      margin-block-start: 2.5rem;
+      margin-block-start: 2.3rem;
       border-radius: 1rem;
       border: 1px solid var(--border);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
@@ -166,7 +220,6 @@
       block-size: auto;
     }
 
-    /* 4 BENEFIT HOOK CARDS */
     .grid-4 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
@@ -184,9 +237,57 @@
     .card p { margin: 0 0 0.75rem; color: var(--text); font-size: 0.96rem; }
     .card small { color: var(--muted); display: block; font-size: 0.82rem; }
 
+    /* 3-TIER PRICING SECTION (FREE -> PLUS MID-TIER -> PRO TECHNICIAN) */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 1.3rem;
+      margin-block-start: 1.5rem;
+    }
+
+    .price-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .price-card.featured {
+      border: 2px solid var(--accent);
+      box-shadow: 0 16px 44px rgba(56, 189, 248, 0.14);
+      position: relative;
+    }
+    .popular-tag {
+      position: absolute;
+      inset-block-start: -0.75rem;
+      inset-inline-end: 1.25rem;
+      background: var(--accent);
+      color: #080c16;
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 0.2rem 0.75rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .price-amount {
+      font-size: 2.1rem;
+      font-weight: 800;
+      margin-block: 0.5rem 0.25rem;
+    }
+    .price-note { color: var(--muted); font-size: 0.85rem; margin-block-end: 1rem; }
+    .price-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1.5rem;
+      font-size: 0.94rem;
+    }
+    .price-list li { margin-block-end: 0.55rem; }
+
     /* RESPONSIVE CONTAINER-QUERY TABLE */
     section.section-block { margin-block: 4rem; }
-    section.section-block h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin-block-end: 1rem; }
+    section.section-block h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin-block-end: 0.75rem; }
 
     .table-wrapper {
       overflow: auto;
@@ -202,7 +303,7 @@
       inline-size: 100%;
       border-collapse: separate;
       border-spacing: 0;
-      --label-2: "Klasik Araçlar";
+      --label-2: "Sıradan Araçlar";
       --label-3: "PulseWin11 (KIZILELMA)";
     }
 
@@ -242,34 +343,20 @@
     @container (width < 640px) {
       table, thead, tbody, tr, th, td { display: block; }
       thead { display: none; }
-      tr {
-        margin-block-end: 1rem;
-        border: 1px solid var(--border);
-        border-radius: 0.6rem;
-      }
-      tbody th {
-        position: sticky;
-        inset-block-start: 0;
-        z-index: 2;
-        background: var(--bg-card-alt);
-      }
+      tr { margin-block-end: 1rem; border: 1px solid var(--border); border-radius: 0.6rem; }
+      tbody th { position: sticky; inset-block-start: 0; z-index: 2; background: var(--bg-card-alt); }
       td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 700; color: var(--muted); }
       td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 700; color: var(--accent); }
     }
 
     /* ACCESSIBLE NATIVE DETAILS ACCORDION */
-    .accordion {
-      display: grid;
-      gap: 0.75rem;
-    }
-
+    .accordion { display: grid; gap: 0.75rem; }
     .accordion details {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 0.75rem;
       overflow: hidden;
     }
-
     .accordion summary {
       list-style: none;
       display: flex;
@@ -279,16 +366,9 @@
       font-weight: 700;
       font-size: 1.02rem;
     }
-
     .accordion summary::-webkit-details-marker { display: none; }
-
-    .accordion summary:where(:not([aria-disabled="true"])) {
-      cursor: pointer;
-    }
-    .accordion summary:where(:not([aria-disabled="true"])):hover {
-      background: var(--color-hover);
-    }
-
+    .accordion summary:where(:not([aria-disabled="true"])) { cursor: pointer; }
+    .accordion summary:where(:not([aria-disabled="true"])):hover { background: var(--color-hover); }
     .accordion summary::before {
       content: "";
       inline-size: 1em;
@@ -298,10 +378,8 @@
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
       rotate: -90deg;
     }
-
     .accordion summary:dir(rtl)::before { rotate: 90deg; }
     .accordion details[open] > summary::before { rotate: 0deg; }
-
     .accordion details::details-content {
       interpolate-size: allow-keywords;
       overflow: clip;
@@ -319,10 +397,7 @@
       }
     }
 
-    .faq-body {
-      padding: 0 1.2rem 1.15rem 2.6rem;
-      color: var(--muted);
-    }
+    .faq-body { padding: 0 1.2rem 1.15rem 2.6rem; color: var(--muted); }
 
     footer {
       border-block-start: 1px solid var(--border);
@@ -341,6 +416,7 @@
   <div class="container nav-inner">
     <a href="#" class="brand">⚡ PulseWin11 · KIZILELMA</a>
     <div class="nav-controls">
+      <a href="#pricing" style="color:var(--text);text-decoration:none;font-weight:600;font-size:0.92rem;" data-i18n="navPricing">Paketler</a>
       <select id="langSelect" class="lang-picker" aria-label="Select Language">
         <option value="tr">🇹🇷 Türkçe</option>
         <option value="en">🇬🇧 English</option>
@@ -358,13 +434,17 @@
 
 <main class="container">
   <section class="hero">
-    <div class="pill-badge" data-i18n="badge">✓ Kurulum Yok · Reklam Yok · Sadece 250 KB Tek Dosya · 8 Dil Desteği</div>
+    <div class="pill-badge" data-i18n="badge">✓ Kurulum Yok · Reklam Yok · Sadece 260 KB Tek Dosya · 8 Dil Desteği</div>
     <h1 data-i18n="heroTitle">Kasan, ısınan ve şişen Windows'u tek tıkla rahatlatın.</h1>
-    <p class="hero-sub" data-i18n="heroSub">Teknik bilgi gerekmez: İndirin ve tıklayın. Oyununuzu dondurmadan RAM'i boşaltsın, laptop fan sesini kessin, 7/24 Otopilot ile siz işinize bakarken bilgisayarınızı kendi kendine korusun.</p>
+    <p class="hero-sub" data-i18n="heroSub">Teknik bilgi gerekmez: İndirin ve tıklayın. Oyununuzu dondurmadan RAM'i boşaltsın, laptop fan sesini kessin, pil sağlığınızı ölçsün ve 7/24 Otopilot ile siz işinize bakarken bilgisayarınızı kendi kendine korusun.</p>
 
     <div class="cta-group">
       <a class="btn-primary" href="https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe" data-i18n="ctaDownload">⬇ Ücretsiz İndir — PulseWin11.exe</a>
       <a class="btn-secondary" href="https://github.com/huseyinyalciinn/pulsewin11" target="_blank" rel="noopener" data-i18n="ctaSource">🔍 Açık Kaynak Kodunu İncele</a>
+    </div>
+
+    <div class="winget-bar" title="Windows Terminal / PowerShell">
+      <span>PS&gt; winget install HuseyinYalcin.PulseWin11</span>
     </div>
 
     <div class="trust-strip">
@@ -380,23 +460,83 @@
     <article class="card">
       <h3 data-i18n="c1Title">🚀 Takılmadan Anında Hız</h3>
       <p data-i18n="c1Body">Açık oyununuzu veya tarayıcınızı dondurmadan arka planda şişen belleği saniyede temizler.</p>
-      <small data-i18n="c1Tech">Teknik: Ön plan penceresi + dwm/audiodg ses motoru korumalı RAM yönetimi</small>
+      <small data-i18n="c1Tech">Ön plan penceresi + dwm/audiodg ses motoru korumalı akıllı RAM yönetimi</small>
     </article>
     <article class="card">
-      <h3 data-i18n="c2Title">❄️ Fan Sesini Kes, Soğut</h3>
-      <p data-i18n="c2Body">Laptopunuz boşta bağırıp ısınmasın, sadece yük bindiğinde tam Turbo güç versin.</p>
-      <small data-i18n="c2Tech">Teknik: %100 CPU fan tuzağını önleyen %5 C-State uyku + EPP termal profilleri</small>
+      <h3 data-i18n="c2Title">❄️ Fan Sesini Kes & Pil Ömrü</h3>
+      <p data-i18n="c2Body">Laptopunuz boşta bağırıp ısınmasın, yükte tam Turbo versin; gerçek batarya aşınma oranınızı tek tıkla görün.</p>
+      <small data-i18n="c2Tech">%5 C-State uyku + EPP termal profilleri + ACPI Batarya Sağlığı</small>
     </article>
     <article class="card">
       <h3 data-i18n="c3Title">🤖 Kur ve Unut (7/24 Otopilot)</h3>
       <p data-i18n="c3Body">Siz uğraşmayın; RAM dolunca, fiş çekilince veya oyun açılınca kendi kendine devreye girer.</p>
-      <small data-i18n="c3Tech">Teknik: Programlanabilir Eğer -> O Zaman kuralları & 0–100 Sağlık Skoru</small>
+      <small data-i18n="c3Tech">Programlanabilir Eğer -> O Zaman kuralları & 0–100 Sağlık Skoru</small>
     </article>
     <article class="card">
       <h3 data-i18n="c4Title">🛡️ Bozma Korkusu Yok</h3>
-      <p data-i18n="c4Body">Beğenmediğiniz her ayarı tek tıkla saniyesinde eski orijinal haline döndürür.</p>
-      <small data-i18n="c4Tech">Teknik: Değişiklik öncesi yerel JSON Snapshot yedeği · Defender'a dokunmaz</small>
+      <p data-i18n="c4Body">Her ayarın altında tam Kayıt Defteri yolunu gösterir; tek tıkla saniyesinde eski orijinal haline döndürür.</p>
+      <small data-i18n="c4Tech">Değişiklik öncesi yerel JSON Snapshot yedeği · Defender'a dokunmaz</small>
     </article>
+  </section>
+
+  <!-- 3-TIER GOOD-BETTER-BEST PRICING LADDER -->
+  <section id="pricing" class="section-block">
+    <h2 data-i18n="pricingTitle">Şeffaf Paketler: Temel Güç Sonsuza Dek Ücretsiz</h2>
+    <p style="color:var(--muted);max-inline-size:68ch;margin-block-start:0;" data-i18n="pricingSub">Sıradan hızlandırıcılar gibi temizlik butonlarını asla kilitlemiyoruz. Bireysel konfor için uygun fiyatlı Ara Paketi (Plus), bilgisayar servisleri için Teknisyen Paketini seçebilirsiniz.</p>
+
+    <div class="pricing-grid">
+      <!-- TIER 1: FREE -->
+      <div class="price-card">
+        <div>
+          <h3 style="margin:0;color:var(--emerald);" data-i18n="p1Name">🌱 Community (Ücretsiz)</h3>
+          <div class="price-amount">$0</div>
+          <div class="price-note" data-i18n="p1Note">Sonsuza dek ücretsiz & açık kaynak (MIT)</div>
+          <ul class="price-list">
+            <li>✓ Tek Tık Hızlandırma & Ön Plan Korumalı RAM</li>
+            <li>✓ 4 Termal Güç Modu & Laptop Pil Sağlığı Ölçümü</li>
+            <li>✓ 34 JSON Yedekli Geri Alınabilir Windows Ayarı</li>
+            <li>✓ 7/24 Sistem Tepsisi Otopilot & Canlı Ping DNS</li>
+            <li>✓ Reklamsız, Üyeliksiz, 260 KB Tek Dosya</li>
+          </ul>
+        </div>
+        <a class="btn-secondary" style="text-align:center;" href="https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe" data-i18n="p1Btn">⬇ Hemen Ücretsiz İndir</a>
+      </div>
+
+      <!-- TIER 2: MID-TIER PLUS -->
+      <div class="price-card featured">
+        <span class="popular-tag" data-i18n="popularBadge">En Çok Tercih Edilen</span>
+        <div>
+          <h3 style="margin:0;color:var(--accent);" data-i18n="p2Name">⭐ PulseWin11 Plus (Ara Paket)</h3>
+          <div class="price-amount">$4.99 <span style="font-size:1rem;font-weight:600;color:var(--muted);">/ ₺149</span></div>
+          <div class="price-note" data-i18n="p2Note">Abonelik yok! 1 kahve fiyatına tek seferlik ömür boyu paket</div>
+          <ul class="price-list">
+            <li>✓ <strong>Community sürümündeki her şey dahil</strong></li>
+            <li>✓ <strong>Tek Tık Mağaza Kurulumu & Otomatik Sessiz Güncelleme</strong></li>
+            <li>✓ <strong>SmartScreen Uyarısız Doğrudan Çalışma Konforu</strong></li>
+            <li>✓ <strong>Hazır E-Spor, Yayıncı (OBS) & Render Otomasyon Paketleri</strong></li>
+            <li>✓ <strong>Öncelikli Özellik İsteği & Açık Kaynak Destekçi Rozeti</strong></li>
+          </ul>
+        </div>
+        <a class="btn-primary" style="text-align:center;" href="mailto:huseyinyalciinn@gmail.com?subject=PulseWin11%20Plus%20Erken%20Erisim%20Talebi" data-i18n="p2Btn">🚀 Plus Paketini Al ($4.99 / ₺149)</a>
+      </div>
+
+      <!-- TIER 3: PRO TECHNICIAN -->
+      <div class="price-card">
+        <div>
+          <h3 style="margin:0;color:var(--amber);" data-i18n="p3Name">🏢 Pro Servis & BT Uzmanı</h3>
+          <div class="price-amount">$29 <span style="font-size:1rem;font-weight:600;color:var(--muted);">/ yıl</span></div>
+          <div class="price-note" data-i18n="p3Note">Bilgisayar teknik servisleri & şirket IT ekipleri (Sınırsız PC)</div>
+          <ul class="price-list">
+            <li>✓ <strong>Sınırsız Müşteri Bilgisayarında USB'den Taşınabilir Lisans</strong></li>
+            <li>✓ <strong>Kendi Dükkan/Şirket Logonuzla "Müşteri Cihaz Teslim Karnesi"</strong></li>
+            <li>✓ <strong>50+ Bilgisayara Tek Komutla Toplu Politika Dağıtımı</strong></li>
+            <li>✓ <strong>Ticari Kullanım Lisansı & Faturalandırma</strong></li>
+            <li>✓ <strong>Doğrudan Öncelikli Teknik Destek</strong></li>
+          </ul>
+        </div>
+        <a class="btn-secondary" style="text-align:center;border-color:var(--amber);color:var(--amber);" href="mailto:huseyinyalciinn@gmail.com?subject=PulseWin11%20Pro%20Teknik%20Servis%20Lisansi" data-i18n="p3Btn">💼 Servis / Kurumsal Lisans Al</a>
+      </div>
+    </div>
   </section>
 
   <section class="section-block">
@@ -408,14 +548,14 @@
           <tr>
             <th>Özellik</th>
             <th>Sıradan Hızlandırıcılar</th>
-            <th>⚡ PulseWin11 v2.2</th>
+            <th>⚡ PulseWin11 v2.3</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <th>Çalışma Şekli</th>
-            <td class="bad">✗ Sadece siz tıklayınca çalışır, kapatınca biter</td>
-            <td class="good">✓ 7/24 Sessiz Otopilot + Manuel Kontrol + CLI</td>
+            <th>Ücretsiz Sürüm Dürüstlüğü</th>
+            <td class="bad">✗ Tarama yapıp "Temizlemek için $39 öde" tuzağı kurar</td>
+            <td class="good">✓ Tüm temizlik, hızlandırma ve otopilot 100% ücretsizdir</td>
           </tr>
           <tr>
             <th>Laptop & Fan Sağlığı</th>
@@ -430,7 +570,7 @@
           <tr>
             <th>Şeffaflık & Güven</th>
             <td class="bad">✗ Kapalı kutu, reklamlı veya arka planda veri toplar</td>
-            <td class="good">✓ %100 Açık Kaynak, Sıfır Veri Toplama, GitHub Doğrulamalı</td>
+            <td class="good">✓ %100 Açık Kaynak, Kayıt Yolu Önizlemeli, GitHub Doğrulamalı</td>
           </tr>
           <tr>
             <th>Geri Alma Garantisi</th>
@@ -448,21 +588,21 @@
     <details open>
       <summary>Bu programa nasıl güvenebilirim? Bilgisayarıma zarar verir mi?</summary>
       <div class="faq-body">
-        PulseWin11 %100 açık kaynaklıdır (MIT Lisansı), hiçbir dış kütüphane veya reklam içermez ve internete hiçbir kişisel veri göndermez. Windows Defender, Güvenlik Duvarı ve Windows Update çekirdeğine asla dokunmaz. Ayrıca her `PulseWin11.exe` sürümü doğrudan Microsoft'un GitHub Actions sunucularında şeffaf olarak derlenir; dileyen herkes `build.ps1` ile 2 saniyede kendi `.exe` dosyasını üretebilir.
+        PulseWin11 %100 açık kaynaklıdır (MIT Lisansı), hiçbir dış kütüphane veya reklam içermez ve internete hiçbir kişisel veri göndermez. Windows Defender, Güvenlik Duvarı ve Windows Update çekirdeğine asla dokunmaz. Ayrıca her <code>PulseWin11.exe</code> sürümü doğrudan Microsoft'un GitHub Actions sunucularında şeffaf olarak derlenir ve kriptografik derleme kanıtı üretilir.
       </div>
     </details>
 
     <details>
-      <summary>Windows ilk açılışta "Windows Bilgisayarınızı Korudu (SmartScreen)" uyarısı verirse ne yapmalıyım?</summary>
+      <summary>Neden temel sürüm tamamen ücretsiz? Plus ve Pro paketleri ne fark sunuyor?</summary>
       <div class="faq-body">
-        Yeni yayınlanan bağımsız açık kaynak `.exe` araçlarında ticari şirket sertifikası ($400+/yıl) alınana kadar Windows SmartScreen standart bir "Bilinmeyen Yayıncı" bilgi ekranı gösterir. <strong>"Ek Bilgi (More info)" → "Yine de Çalıştır (Run anyway)"</strong> diyerek güvenle açabilir veya GitHub üzerindeki SHA-256 kodunu kontrol edebilirsiniz. (SignPath Foundation açık kaynak sertifika entegrasyonu altyapımız hazırdır.)
+        Kullanıcıyı sahte uyarılarla korkutup para isteyen yazılımlara karşıyız. Bilgisayarınızı hızlandırmak için gereken tüm özellikler ücretsizdir. <strong>Plus ($4.99 / ₺149)</strong> tek tıkla mağaza otomatik güncelleme konforu ve hazır oyuncu/yayıncı paketleri sunarken; <strong>Pro Servis ($29/yıl)</strong> bilgisayar tamircilerinin müşterilerine kendi dükkan logolarıyla "Bakım Teslim Karnesi" vermesini sağlar (uygulamanın son sekmesinde canlı olarak deneyebilirsiniz!).
       </div>
     </details>
 
     <details>
-      <summary>Ücretsiz mi? Kurumsal / Bilgisayar Servisi (IT Pro) sürümü var mı?</summary>
+      <summary>Windows ilk açılışta SmartScreen bilgi ekranı gösterirse ne yapmalıyım?</summary>
       <div class="faq-body">
-        Bireysel kullanım sonsuza kadar <strong>%100 ücretsiz ve reklamsızdır</strong>. Bilgisayar teknik servisleri, kurumsal BT (IT) departmanları ve çoklu cihaz yönetimi için kurumsal logolu bakım raporu üreten <strong>PulseWin11 Technician / Kurumsal</strong> iş birlikleri konusunda <a href="https://x.com/Huseyinyallcin">@Huseyinyallcin</a> üzerinden iletişime geçebilirsiniz.
+        Bağımsız açık kaynak <code>.exe</code> araçlarında <strong>"Ek Bilgi (More info)" → "Yine de Çalıştır (Run anyway)"</strong> diyerek açabilirsiniz. SignPath Foundation açık kaynak sertifika entegrasyonu ve resmi <code>winget</code> paket sürecimiz aktiftir.
       </div>
     </details>
   </section>
@@ -470,163 +610,83 @@
 
 <footer>
   <div class="container">
-    <p><strong>Hüseyin Yalçın</strong> tarafından geliştirilmiştir · İletişim: <a href="https://x.com/Huseyinyallcin" target="_blank" rel="noopener">@Huseyinyallcin</a> · <a href="https://github.com/huseyinyalciinn/pulsewin11" target="_blank" rel="noopener">GitHub Açık Kaynak Deposu</a> · <a href="https://github.com/huseyinyalciinn/pulsewin11/blob/main/SECURITY.md" target="_blank" rel="noopener">Güvenlik Politikası (SECURITY.md)</a></p>
+    <p><strong>Hüseyin Yalçın</strong> tarafından geliştirilmiştir · İletişim: <a href="https://x.com/Huseyinyallcin" target="_blank" rel="noopener">@Huseyinyallcin</a> · <a href="mailto:huseyinyalciinn@gmail.com">huseyinyalciinn@gmail.com</a> · <a href="https://github.com/huseyinyalciinn/pulsewin11" target="_blank" rel="noopener">GitHub Açık Kaynak</a> · <a href="https://github.com/huseyinyalciinn/pulsewin11/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a></p>
   </div>
 </footer>
 
 <script>
   const I18N = {
     tr: {
-      dir: "ltr",
-      badge: "✓ Kurulum Yok · Reklam Yok · Sadece 250 KB Tek Dosya · 8 Dil Desteği",
+      dir: "ltr", navPricing: "Paketler",
+      badge: "✓ Kurulum Yok · Reklam Yok · Sadece 260 KB Tek Dosya · 8 Dil Desteği",
       heroTitle: "Kasan, ısınan ve şişen Windows'u tek tıkla rahatlatın.",
-      heroSub: "Teknik bilgi gerekmez: İndirin ve tıklayın. Oyununuzu dondurmadan RAM'i boşaltsın, laptop fan sesini kessin, 7/24 Otopilot ile siz işinize bakarken bilgisayarınızı kendi kendine korusun.",
-      ctaDownload: "⬇ Ücretsiz İndir — PulseWin11.exe",
-      ctaSource: "🔍 Açık Kaynak Kodunu İncele",
-      t1: "Sıfır Veri Toplama (Zero-Telemetry)",
-      t2: "%100 Tek Tıkla Geri Alınabilir",
-      t3: "GitHub Actions Doğrulanabilir Derleme",
-      c1Title: "🚀 Takılmadan Anında Hız",
-      c1Body: "Açık oyununuzu veya tarayıcınızı dondurmadan arka planda şişen belleği saniyede temizler.",
-      c2Title: "❄️ Fan Sesini Kes, Soğut",
-      c2Body: "Laptopunuz boşta bağırıp ısınmasın, sadece yük bindiğinde tam Turbo güç versin.",
-      c3Title: "🤖 Kur ve Unut (7/24 Otopilot)",
-      c3Body: "Siz uğraşmayın; RAM dolunca, fiş çekilince veya oyun açılınca kendi kendine devreye girer.",
-      c4Title: "🛡️ Bozma Korkusu Yok",
-      c4Body: "Beğenmediğiniz her ayarı tek tıkla saniyesinde eski orijinal haline döndürür."
+      heroSub: "Teknik bilgi gerekmez: İndirin ve tıklayın. Oyununuzu dondurmadan RAM'i boşaltsın, laptop fan sesini kessin, pil sağlığınızı ölçsün ve 7/24 Otopilot ile bilgisayarınızı kendi kendine korusun.",
+      ctaDownload: "⬇ Ücretsiz İndir — PulseWin11.exe", ctaSource: "🔍 Açık Kaynak Kodunu İncele",
+      pricingTitle: "Şeffaf Paketler: Temel Güç Sonsuza Dek Ücretsiz",
+      popularBadge: "En Çok Tercih Edilen"
     },
     en: {
-      dir: "ltr",
-      badge: "✓ No Installer · No Ads · Tiny 250 KB Single File · 8 Languages",
+      dir: "ltr", navPricing: "Plans",
+      badge: "✓ No Installer · No Ads · Tiny 260 KB Single File · 8 Languages",
       heroTitle: "Stop the lag, silence the fan & free your RAM in one click.",
-      heroSub: "Zero tech skills needed: Download and click. Free up memory without stuttering your game, cool down noisy laptop fans, and let 24/7 Autopilot keep your Windows fast automatically.",
-      ctaDownload: "⬇ Free Download — PulseWin11.exe",
-      ctaSource: "🔍 Inspect Open-Source Code",
-      t1: "Zero Telemetry & Data Collection",
-      t2: "100% 1-Click JSON Rollback",
-      t3: "Verified GitHub Actions Build",
-      c1Title: "🚀 Instant Stutter-Free Speed",
-      c1Body: "Reclaims bloated background RAM in a second without freezing your active game or browser.",
-      c2Title: "❄️ Silence Loud Laptop Fans",
-      c2Body: "Stops laptops from overheating at idle while delivering 100% Turbo boost under load.",
-      c3Title: "🤖 Set & Forget (24/7 Autopilot)",
-      c3Body: "Automatically steps in when RAM fills up, battery unplugs, or a heavy game launches.",
-      c4Title: "🛡️ Zero Risk of Breaking Windows",
-      c4Body: "Backs up every original setting before changing it — revert anything in one click."
+      heroSub: "Zero tech skills needed: Download and click. Free memory without game stutters, cool noisy laptop fans, check battery wear, and let 24/7 Autopilot keep Windows fast automatically.",
+      ctaDownload: "⬇ Free Download — PulseWin11.exe", ctaSource: "🔍 Inspect Open-Source Code",
+      pricingTitle: "Honest Pricing: Full Core Power is Free Forever",
+      popularBadge: "Best Value"
     },
     ar: {
-      dir: "rtl",
-      badge: "✓ بدون تثبيت · بدون إعلانات · ملف واحد بحجم 250 كيلوبايت · 8 لغات",
+      dir: "rtl", navPricing: "الباقات",
+      badge: "✓ بدون تثبيت · بدون إعلانات · ملف واحد 260 كيلوبايت · 8 لغات",
       heroTitle: "تخلّص من البطء وصوت المروحة المزعج وحرّر الذاكرة بنقرة واحدة.",
-      heroSub: "لا حاجة لخبرة تقنية: حمّل واضغط فقط. يحرّر الذاكرة دون تجميد ألعابك، يهدّئ حرارة ومروحة اللابتوب، ويحمي جهازك تلقائياً على مدار الساعة.",
-      ctaDownload: "⬇ تحميل مجاني — PulseWin11.exe",
-      ctaSource: "🔍 تصفّح المصدر المفتوح",
-      t1: "صفر جمع بيانات (خصوصية تامة)",
-      t2: "تراجع فوري بنقرة واحدة 100%",
-      t3: "بناء موثوق عبر GitHub Actions",
-      c1Title: "🚀 سرعة فورية بدون تقطيع",
-      c1Body: "ينظف الذاكرة الخلفية في ثانية واحدة دون التأثير على نافذتك النشطة أو الصوت.",
-      c2Title: "❄️ تهدئة المروحة والحرارة",
-      c2Body: "يمنع ارتفاع حرارة اللابتوب أثناء الخمول مع منح أقصى قوة Turbo عند الحاجة.",
-      c3Title: "🤖 طيار آلي ذكي 24/7",
-      c3Body: "يعمل تلقائياً عند امتلاء الذاكرة أو فصل الشاحن أو تشغيل الألعاب الثقيلة.",
-      c4Title: "🛡️ أمان تام بدون مخاطر",
-      c4Body: "يحفظ نسخة احتياطية لكل إعداد قبل تعديله لتستعيده متى شئت بنقرة واحدة."
+      heroSub: "لا حاجة لخبرة تقنية: حمّل واضغط فقط. يحرّر الذاكرة دون تجميد ألعابك، يهدّئ المروحة، يفحص صحة البطارية ويحمي جهازك تلقائياً على مدار الساعة.",
+      ctaDownload: "⬇ تحميل مجاني — PulseWin11.exe", ctaSource: "🔍 تصفّح المصدر المفتوح",
+      pricingTitle: "باقات شفافة: النسخة الأساسية مجانية للأبد",
+      popularBadge: "الأكثر اختياراً"
     },
     de: {
-      dir: "ltr",
-      badge: "✓ Keine Installation · Keine Werbung · Nur 250 KB Einzeldatei · 8 Sprachen",
+      dir: "ltr", navPricing: "Pakete",
+      badge: "✓ Keine Installation · Keine Werbung · 260 KB Einzeldatei · 8 Sprachen",
       heroTitle: "Schluss mit Rucklern, lauten Lüftern & vollem RAM mit einem Klick.",
-      heroSub: "Keine Fachkenntnisse nötig: Herunterladen, starten, aufatmen. Gibt RAM ohne Spiel-Ruckler frei, beruhigt laute Laptop-Lüfter und hält Windows per 24/7-Autopilot schnell.",
-      ctaDownload: "⬇ Kostenlos Laden — PulseWin11.exe",
-      ctaSource: "🔍 Quellcode auf GitHub",
-      t1: "Null Telemetrie & Datensammlung",
-      t2: "100% 1-Klick-Wiederherstellung",
-      t3: "Verifizierter GitHub-Actions-Build",
-      c1Title: "🚀 Sofort schneller ohne Ruckler",
-      c1Body: "Bereinigt Hintergrund-RAM in Sekunden, ohne aktive Spiele oder Browser einzufrieren.",
-      c2Title: "❄️ Leise & kühle Laptops",
-      c2Body: "Verhindert unnötiges Aufheizen im Leerlauf bei voller Turbo-Leistung unter Last.",
-      c3Title: "🤖 24/7 Autopilot-Schutz",
-      c3Body: "Reagiert automatisch bei vollem RAM, Akkubetrieb oder beim Start von Spielen.",
-      c4Title: "🛡️ Null Risiko für Windows",
-      c4Body: "Sichert jeden Originalwert lokal als JSON – jederzeit mit einem Klick umkehrbar."
+      heroSub: "Herunterladen und starten: Gibt RAM ohne Spiel-Ruckler frei, beruhigt Laptop-Lüfter, prüft den Akku-Zustand und schützt Windows per 24/7-Autopilot.",
+      ctaDownload: "⬇ Kostenlos Laden — PulseWin11.exe", ctaSource: "🔍 Quellcode auf GitHub",
+      pricingTitle: "Faire Pakete: Volle Kernleistung dauerhaft kostenlos",
+      popularBadge: "Beliebteste Wahl"
     },
     es: {
-      dir: "ltr",
-      badge: "✓ Sin Instalador · Sin Anuncios · Único Archivo de 250 KB · 8 Idiomas",
+      dir: "ltr", navPricing: "Planes",
+      badge: "✓ Sin Instalador · Sin Anuncios · 260 KB Único Archivo · 8 Idiomas",
       heroTitle: "Elimina la lentitud, silencia el ventilador y libera RAM en un clic.",
-      heroSub: "Sin conocimientos técnicos: descarga y haz clic. Libera memoria sin congelar tus juegos, enfría tu portátil y deja que el Piloto Automático cuide tu PC 24/7.",
-      ctaDownload: "⬇ Descarga Gratis — PulseWin11.exe",
-      ctaSource: "🔍 Ver Código Abierto",
-      t1: "Cero Telemetría",
-      t2: "100% Reversible en 1 Clic",
-      t3: "Compilación Verificada en GitHub",
-      c1Title: "🚀 Velocidad Sin Tirones",
-      c1Body: "Limpia la RAM en segundo plano al instante sin afectar tu ventana activa.",
-      c2Title: "❄️ Portátil Fresco y Silencioso",
-      c2Body: "Evita el sobrecalentamiento en reposo manteniendo toda la potencia Turbo al jugar.",
-      c3Title: "🤖 Piloto Automático 24/7",
-      c3Body: "Actúa solo cuando sube la RAM, desconectas el cargador o abres un juego.",
-      c4Title: "🛡️ Cero Riesgo",
-      c4Body: "Guarda copia exacta de cada ajuste antes de tocarlo para revertirlo al instante."
+      heroSub: "Descarga y haz clic: libera memoria sin tirones al jugar, enfría tu portátil, mide la salud de la batería y protege tu PC 24/7 con Piloto Automático.",
+      ctaDownload: "⬇ Descarga Gratis — PulseWin11.exe", ctaSource: "🔍 Ver Código Abierto",
+      pricingTitle: "Precios Honestos: Potencia Principal Gratis Para Siempre",
+      popularBadge: "Más Popular"
     },
     fr: {
-      dir: "ltr",
-      badge: "✓ Sans Installation · Sans Pub · Fichier Unique de 250 Ko · 8 Langues",
+      dir: "ltr", navPricing: "Offres",
+      badge: "✓ Sans Installation · Sans Pub · Fichier Unique 260 Ko · 8 Langues",
       heroTitle: "Fini les lenteurs, le ventilateur bruyant et la RAM saturée en un clic.",
-      heroSub: "Aucune compétence requise : téléchargez et cliquez. Libérez la RAM sans figer vos jeux, refroidissez votre PC portable et laissez le Pilote Automatique veiller 24h/24.",
-      ctaDownload: "⬇ Télécharger — PulseWin11.exe",
-      ctaSource: "🔍 Voir le Code Open-Source",
-      t1: "Zéro Télémétrie",
-      t2: "100% Réversible en 1 Clic",
-      t3: "Build Vérifié GitHub Actions",
-      c1Title: "🚀 Fluidité Immédiate",
-      c1Body: "Libère la mémoire d'arrière-plan sans faire saccader votre jeu ou navigateur actif.",
-      c2Title: "❄️ Silence & Refroidissement",
-      c2Body: "Évite la surchauffe au repos tout en gardant 100 % du Turbo sous charge.",
-      c3Title: "🤖 Pilote Automatique 24h/24",
-      c3Body: "Agit automatiquement sur batterie, RAM pleine ou lancement d'un jeu.",
-      c4Title: "🛡️ Zéro Risque",
-      c4Body: "Sauvegarde JSON locale avant chaque modification pour revenir en arrière d'un clic."
+      heroSub: "Téléchargez et cliquez : libérez la RAM sans saccades, refroidissez votre portable, testez l'usure batterie et laissez le Pilote Automatique veiller 24h/24.",
+      ctaDownload: "⬇ Télécharger — PulseWin11.exe", ctaSource: "🔍 Voir le Code Open-Source",
+      pricingTitle: "Tarifs Transparents : Cœur 100% Gratuit à Vie",
+      popularBadge: "Le Plus Populaire"
     },
     ru: {
-      dir: "ltr",
-      badge: "✓ Без установки · Без рекламы · Один файл 250 КБ · 8 языков",
+      dir: "ltr", navPricing: "Тарифы",
+      badge: "✓ Без установки · Без рекламы · Один файл 260 КБ · 8 языков",
       heroTitle: "Уберите тормоза, шум кулера и нехватку ОЗУ в один клик.",
-      heroSub: "Никаких сложных настроек: скачайте и запустите. Очищает память без фризов в играх, охлаждает ноутбук и автоматически поддерживает скорость ПК 24/7.",
-      ctaDownload: "⬇ Скачать бесплатно — PulseWin11.exe",
-      ctaSource: "🔍 Открытый исходный код",
-      t1: "Ноль телеметрии и слежки",
-      t2: "100% откат изменений в 1 клик",
-      t3: "Проверенная сборка GitHub Actions",
-      c1Title: "🚀 Мгновенно и без фризов",
-      c1Body: "Освобождает фоновую ОЗУ за секунду, не затрагивая активную игру или звук.",
-      c2Title: "❄️ Тихий и холодный ноутбук",
-      c2Body: "Убирает перегрев в простое, сохраняя максимальный Turbo-буст под нагрузкой.",
-      c3Title: "🤖 Автопилот 24/7",
-      c3Body: "Сам включается при заполнении памяти, работе от батареи или запуске игр.",
-      c4Title: "🛡️ Полная безопасность",
-      c4Body: "Сохраняет резервную JSON-копию каждого параметра перед изменением."
+      heroSub: "Скачайте и запустите: очищает ОЗУ без фризов в играх, охлаждает ноутбук, проверяет износ батареи и поддерживает скорость ПК 24/7.",
+      ctaDownload: "⬇ Скачать бесплатно — PulseWin11.exe", ctaSource: "🔍 Открытый исходный код",
+      pricingTitle: "Честные тарифы: базовый функционал бесплатен навсегда",
+      popularBadge: "Выбор пользователей"
     },
     zh: {
-      dir: "ltr",
-      badge: "✓ 免安装 · 无广告 · 仅 250 KB 单文件 · 支持 8 国语言",
+      dir: "ltr", navPricing: "版本方案",
+      badge: "✓ 免安装 · 无广告 · 仅 260 KB 单文件 · 支持 8 国语言",
       heroTitle: "一键告别卡顿、风扇狂转与内存爆满。",
-      heroSub: "无需任何电脑技术：下载即用。不卡前台游戏秒清后台内存，解决笔记本待机发烫与风扇噪音，全天候自动驾驶守护电脑流畅如新。",
-      ctaDownload: "⬇ 免费下载 — PulseWin11.exe",
-      ctaSource: "🔍 查看 GitHub 开源代码",
-      t1: "零隐私收集 (Zero-Telemetry)",
-      t2: "100% 一键无损还原",
-      t3: "GitHub Actions 官方透明构建",
-      c1Title: "🚀 秒级提速不卡顿",
-      c1Body: "智能保护当前游戏与音频引擎，无感释放数 GB 后台闲置内存。",
-      c2Title: "❄️ 静音降温防降频",
-      c2Body: "修复 100% 最小处理器风扇陷阱，待机冷静休眠、高负载满血睿频。",
-      c3Title: "🤖 7x24 全自动巡航",
-      c3Body: "内存超标、拔掉电源或启动大型游戏时自动切换最佳策略。",
-      c4Title: "🛡️ 零风险放心用",
-      c4Body: "每次修改前自动备份本地 JSON 快照，随时一键恢复原始状态。"
+      heroSub: "下载即用：不卡前台游戏秒清后台内存，解决笔记本发烫噪音，检测电池寿命损耗，7x24 全自动巡航守护电脑流畅如新。",
+      ctaDownload: "⬇ 免费下载 — PulseWin11.exe", ctaSource: "🔍 查看 GitHub 开源代码",
+      pricingTitle: "透明方案：核心功能永久免费开源",
+      popularBadge: "最受欢迎"
     }
   };
 
@@ -641,7 +701,6 @@
       if (pack[k]) el.textContent = pack[k];
     });
   }
-
   sel.addEventListener("change", e => applyLang(e.target.value));
   const browserIso = (navigator.language || "tr").slice(0, 2).toLowerCase();
   if (I18N[browserIso]) applyLang(browserIso);

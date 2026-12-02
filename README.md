@@ -1,63 +1,51 @@
-# ⚡ PulseWin11 v2.0 (KIZILELMA Otonom Sürüm) — Windows 11/10 Öz-Denetim, Termal Güç & Hızlandırma Merkezi
+# ⚡ PulseWin11 v2.2 (KIZILELMA) — Kasan, Isınan ve Şişen Windows'u Tek Tıkla Rahatlatın
 
-> **Tek `.exe` (~240 KB) · Kurulumsuz · Reklamsız · Hesapsız · %100 Açık Kaynak · 7/24 Otonom Otopilot + Manuel + Programlanabilir (CLI & If->Then) · Türkçe & English**
->
-> 👨‍💻 **Hüseyin Yalçın tarafından geliştirilmiştir** · İletişim & Güncellemeler: **[@Huseyinyallcin](https://x.com/Huseyinyallcin)**
-> 📦 **Direkt İndirme (`Tek Exe`):** **[PulseWin11.exe (v2.0.0 Release)](https://github.com/huseyinyalciinn/pulsewin11/releases/download/v2.0.0/PulseWin11.exe)**
+> **Kurulum Yok · Reklam Yok · Üyelik Yok · Sadece `250 KB` Tek Dosya — İndirin, Tıklayın, Bilgisayarınız Nefes Alsın.**  
+> 🌍 **8 Dünya Dili Desteği:** 🇹🇷 Türkçe · 🇬🇧 English · 🇸🇦 العربية (RTL) · 🇩🇪 Deutsch · 🇪🇸 Español · 🇫🇷 Français · 🇷🇺 Русский · 🇨🇳 简体中文  
+> 🌐 **Resmi Web Sitesi:** **[huseyinyalciinn.github.io/pulsewin11](https://huseyinyalciinn.github.io/pulsewin11/)**  
+> 📥 **Ücretsiz Direkt İndir (`Tek Exe`):** **[PulseWin11.exe (Son Sürüm)](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe)**  
+> 👨‍💻 **Geliştirici:** Hüseyin Yalçın ([@Huseyinyallcin](https://x.com/Huseyinyallcin))
 
-![Öz-Denetim & Sağlık Skoru](screenshots/01_self_audit_dashboard.png)
-
-**PulseWin11 (KIZILELMA Otonom Sürüm)**, Windows 10 ve Windows 11 cihazları klasik "tıkla-unut" hızlandırıcıların aksine **tıpkı insansız bir jet gibi kendi kendine denetleyen, karar veren ve iyileştiren** açık kaynaklı bir sistem & güvenlik merkezidir. Hem **manuel kontrol paneli** hem de **sistem tepsisinde (`System Tray`) 7/24 sessizce çalışan programlanabilir bir Otopilot** olarak görev yapar.
+![PulseWin11 v2.2 Ekran Görüntüsü](screenshots/01_self_audit_dashboard.png)
 
 ---
 
-## 🌟 Klasik Hızlandırıcılardan (ve HFix Benzeri Araçlardan) Farkı Nedir?
+## 🎯 3 Saniyede Ne İşe Yarar?
 
-| Özellik | Klasik Hızlandırıcılar / HFix | ⚡ PulseWin11 v2.0 (KIZILELMA Otonom) |
+* **🚀 Oyununuzu Dondurmadan Anında RAM Açar:** Açık pencerenize ve ses motoruna dokunmadan arka planda şişen belleği saniyede temizler.
+* **❄️ Laptop Fan Sesini ve Boşta Isınmayı Keser:** Boşta işlemciyi `%100`'e kilitleyen fan tuzağını onarır; bilgisayarı boşta uyutur, yük binince tam Turbo hız verir.
+* **🤖 Kur ve Unut (7/24 Otopilot):** Siz işinize veya oyununuza bakın; RAM dolunca, fiş çekilince veya oyun açılınca arka planda kendi kendine devreye girer.
+* **🛡️ Bozma Korkusu Yok (%100 Geri Alınabilir):** Değiştirdiği her ayarın orijinal değerini önce yedekler; tek tıkla saniyesinde eski haline döner. Defender ve sistem güvenliğine asla dokunmaz.
+
+---
+
+## 🌟 Sıradan Hızlandırıcılardan Teknik Farkı (Detaylar)
+
+| Özellik | Klasik Hızlandırıcılar / HFix | ⚡ PulseWin11 v2.2 (KIZILELMA) |
 | :--- | :--- | :--- |
-| **Çalışma Mimarisi** | Sadece manuel tıklama | **7/24 Otonom Otopilot (Sistem Tepsisi) + Manuel + CLI Otomasyon** |
-| **Kendi Kendine Denetim** | Yok | **0–100 Sistem Sağlık Skoru (5 Eksenli Öz-Denetim + HTML Rapor + Auto-Heal)** |
-| **Programlanabilirlik** | Sabit tek eşik | **`Eğer [Koşul] -> O Zaman [Eylem]` Kural Motoru + JSON Profil Paylaşımı + CLI** |
-| **Güç & Laptop Termal** | `Alt sınır %100` kilidi (Boşta fan sesi ve *thermal throttling* yaratır) | **C-State Korumalı Termal Profiller (`Alt %5` uyku + `EPP 0/15/35` tam Turbo + Pil/AC geçişi)** |
-| **RAM Temizliği** | Tüm süreçleri körlemesine boşaltır (Aktif pencere/oyunda takılma yapar) | **Ön Plan Korumalı (`Foreground-Safe` + `dwm`/`audiodg` korumalı) Akıllı Bellek Rahatlatma** |
-| **Geri Alınabilirlik** | Yalnızca yavaş Sistem Geri Yükleme veya varsayılan tahmin | **Her Kayıt Defteri ve Servis değişikliği öncesi yerel JSON Snapshot ile birebir geri alma** |
-| **DNS Değiştirme** | Körlemesine statik liste | **Canlı Ping (ms) Hız Testi ile hattınıza en hızlı DNS'i bulup uygulama** |
-| **Disk Temizliği** | Sadece standart temp klasörleri | **Önizlemeli Çöp Temizliği (şifre/çerez korumalı) + `C:\` En Büyük Klasör Analizi** |
-| **Güvenlik & Karantina** | Yalnızca imza kontrolü | **`WinVerifyTrust` Authenticode + SHA-256 Özeti + Geri Yüklenebilir Karantina + Defender** |
+| **Kullanım & Dil** | Yalnızca 1-2 dil ve teknik karmaşa | **8 Dünya Dili (Otomatik algılama + Arapça RTL) & Sade Arayüz** |
+| **Çalışma Mimarisi** | Sadece manuel tıklama | **7/24 Sistem Tepsisi Otopilot + Manuel + CLI Otomasyon** |
+| **Kendi Kendine Denetim** | Yok | **0–100 Sistem Sağlık Skoru + Tek Tık İyileştirme + Paylaşılabilir Skor Kartı** |
+| **Programlanabilirlik** | Sabit tek eşik | **`Eğer [Koşul] -> O Zaman [Eylem]` Kural Motoru + JSON Profil Paylaşımı** |
+| **Güç & Termal** | `Alt sınır %100` kilidi (Fan sesi ve *thermal throttling*) | **C-State Korumalı Termal Profiller (`Alt %5` uyku + `EPP 0/15/35` tam Turbo)** |
+| **Şeffaflık & Güven** | Kapalı kutu `.exe` | **GitHub Actions Doğrulanabilir Derleme + Kayıt Yolu Önizleme + [SECURITY.md](SECURITY.md)** |
 
 ---
 
-## 📸 Ekran Görüntüleri
+## 📸 Uygulama Ekranları
 
-### 1. Otonom Otopilot & Programlanabilir Kurallar (`If -> Then`)
+### 1. 7/24 Otopilot & Programlanabilir Kurallar (`Eğer -> O Zaman`)
 ![Otopilot ve Kurallar](screenshots/02_autopilot_programmable_rules.png)
 
 ### 2. Ön Plan Korumalı Akıllı RAM & Canlı Performans Grafikleri
 ![Akıllı RAM Koruma](screenshots/03_smart_ram_guard.png)
 
-### 3. C-State Korumalı Laptop & Masaüstü Termal Güç Profilleri
+### 3. Fan Susturan Termal Güç Modları
 ![Termal Güç Profilleri](screenshots/04_laptop_thermal_power.png)
 
 ---
 
-## 🚀 Başlıca 12 Modül
-
-1. **★ Öz-Denetim & Sağlık Skoru (0–100):** Bellek, Termal/Güç, Disk, Güvenlik ve Telemetri eksenlerinde puanlama yapar; **Tek Tık Otonom İyileştir (`Auto-Heal`)** ile darboğazları saniyeler içinde giderir ve **HTML Denetim Raporu** üretir.
-2. **⚙ Otopilot & Programlanabilir Kurallar:** *RAM > %86*, *Pilde/Fişte geçişi*, *Oyun/Ağır uygulama açılışı (`cs2, valorant, blender, premiere...`)*, *30 dakikalık periyodik öz-denetim*, *C: boş alan < 25 GB* veya kendi tanımladığınız özel kuralları arka planda otomatik yürütür.
-3. **⚡ RAM & Akıllı Bellek:** Aktif pencereye dokunmadan arka plan süreçlerini ve `Standby List` önbelleğini temizler.
-4. **❄ Güç & Laptop Termal:** `Sessiz & Serin`, `Akıllı Laptop Dengesi`, `Serin Performans` ve `Akıllı Tam Güç` modları + `%100` işlemci alt sınırı fan tuzağı düzeltici.
-5. **🚀 Windows 11 Hızlandırma:** Windows 11 **Home** ve **Pro** uyumlu 34 telemetri, reklam, Copilot, Recall, Bing Başlat araması, Widget ve Edge arka plan ayarı (%100 JSON yedekli).
-6. **🧹 Gereksiz Uygulamalar (Debloater):** Mağaza, Winget ve güvenliğe dokunmadan gömülü Microsoft bloatware paketlerini temizler.
-7. **🌐 Ağ & Bağlantı İzleyici:** Hangi sürecin kaç adet aktif TCP/UDP bağlantısı açtığını ve uzak `IP:Port` uç noktalarını canlı gösterir.
-8. **📊 Süreç İzleyici:** Canlı CPU %, RAM, Disk G/Ç ve kriptografik dijital imza doğrulaması.
-9. **🚦 Başlangıç & Zamanlanmış Görevler:** Kayıt defteri, başlangıç klasörleri ve üçüncü taraf zamanlanmış görevlerin imzasız/şüpheli denetimi.
-10. **🔧 Arka Plan Servisleri:** Telemetri, uzaktan erişim ve gereksiz servisleri JSON yedekli durdurma ve tek tıkla geri alma.
-11. **💾 Disk & Büyük Klasör Analizi:** Önizlemeli önbellek temizliği + `C:\` diskinde en çok yer kaplayan klasörleri bulma.
-12. **🛡 Risk Analizi, Canlı DNS Hız Testi & Onarım:** SHA-256 destekli süreç/IFEO/hosts taraması, geri yüklenebilir karantina, canlı ping ölçümlü DNS değiştirici ve `SFC` / `DISM` onarım araçları.
-
----
-
-## 💻 Komut Satırı (CLI) & Görev Zamanlayıcı Otomasyonu
+## 💻 Komut Satırı (CLI) & Hızlı Kurulum
 
 ```powershell
 PulseWin11.exe --tray          # Sistem tepsisinde sessiz 7/24 otonom koruma başlatır
@@ -67,22 +55,15 @@ PulseWin11.exe --clean-disk    # Güvenli geçici önbellekleri temizler
 PulseWin11.exe --self-audit    # Konsola 0-100 Sistem Sağlık Skoru ve denetim çıktısı verir
 ```
 
----
-
-## 🛠 Sıfır Bağımlılıkla Kaynaktan Derleme
-
-Her Windows 10/11 bilgisayarın içindeki yerleşik derleyiciyle 2 saniyede derlenir:
-
+**Kendi Bilgisayarınızda 2 Saniyede Kaynaktan Derleme:**
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
 ---
 
+## 🛡️ Güvenlik & Lisans
 
-## 👨‍💻 Geliştirici & İletişim
-
-Bu açık kaynaklı yazılım **Hüseyin Yalçın** tarafından geliştirilmiştir.
-* **X (Twitter):** [@Huseyinyallcin](https://x.com/Huseyinyallcin)
-* **GitHub:** [github.com/huseyinyalciinn](https://github.com/huseyinyalciinn)
+* **Güvenlik ve Sıfır Telemetri Politikası:** [SECURITY.md](SECURITY.md)
+* **Geliştirici & Kurumsal İletişim:** Hüseyin Yalçın — [@Huseyinyallcin](https://x.com/Huseyinyallcin)
 * **Lisans:** [MIT License](LICENSE)

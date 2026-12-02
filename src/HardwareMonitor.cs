@@ -366,6 +366,129 @@ namespace PulseWin11
         }
     }
 
+    public class BatteryWearReport
+    {
+        public bool HasBattery { get; set; }
+        public long DesignCapacityMwh { get; set; }
+        public long FullChargeCapacityMwh { get; set; }
+        public int HealthPercent { get; set; }
+        public int WearPercent { get; set; }
+        public string Summary { get; set; }
+    }
+
+    public static class SystemExtraTools
+    {
+        public static BatteryWearReport AnalyzeBatteryHealth()
+        {
+            BatteryWearReport rep = new BatteryWearReport();
+            try
+            {
+                string xmlPath = Path.Combine(Path.GetTempPath(), "pulsewin11_battery.xml");
+                if (File.Exists(xmlPath)) File.Delete(xmlPath);
+                CommandRunner.RunCapture("powercfg.exe", "/batteryreport /xml /output \"" + xmlPath + "\"", 5000);
+                if (File.Exists(xmlPath))
+                {
+                    string xml = File.ReadAllText(xmlPath);
+                    long design = ExtractXmlLong(xml, "<DesignCapacity>", "</DesignCapacity>");
+                    long full = ExtractXmlLong(xml, "<FullChargeCapacity>", "</FullChargeCapacity>");
+                    try { File.Delete(xmlPath); } catch { }
+                    if (design > 0 && full > 0)
+                    {
+                        rep.HasBattery = true;
+                        rep.DesignCapacityMwh = design;
+                        rep.FullChargeCapacityMwh = full;
+                        int health = (int)Math.Round((full * 100.0) / design);
+                        if (health > 100) health = 100;
+                        rep.HealthPercent = health;
+                        rep.WearPercent = Math.Max(0, 100 - health);
+                        rep.Summary = string.Format(
+                            Loc.T("Fabrika Kapasitesi: {0:N0} mWh  ·  Mevcut Tam Dolum: {1:N0} mWh  ·  Pil Sağlığı: %{2} (Aşınma: %{3})",
+                                  "Design Capacity: {0:N0} mWh  ·  Current Full Charge: {1:N0} mWh  ·  Battery Health: {2}% (Wear: {3}%)"),
+                            design, full, rep.HealthPercent, rep.WearPercent);
+                        return rep;
+                    }
+                }
+            }
+            catch { }
+            rep.HasBattery = false;
+            rep.Summary = Loc.T("Batarya raporu bulunamadı (Masaüstü cihaz veya batarya takılı değil).",
+                                "No battery hardware detected (Desktop PC or battery not present).");
+            return rep;
+        }
+
+        private static long ExtractXmlLong(string xml, string openTag, string closeTag)
+        {
+            int idx = xml.IndexOf(openTag, StringComparison.OrdinalIgnoreCase);
+            if (idx < 0) return 0;
+            idx += openTag.Length;
+            int end = xml.IndexOf(closeTag, idx, StringComparison.OrdinalIgnoreCase);
+            if (end <= idx) return 0;
+            long val = 0;
+            long.TryParse(xml.Substring(idx, end - idx).Trim(), out val);
+            return val;
+        }
+
+        public static string CheckGitHubUpdate(string currentTag)
+        {
+            try
+            {
+                System.Net.ServicePointManager.SecurityProtocol = (System.Net.SecurityProtocolType)3072;
+                System.Net.HttpWebRequest req = (System.Net.HttpWebRequest)System.Net.WebRequest.Create("https://api.github.com/repos/huseyinyalciinn/pulsewin11/releases/latest");
+                req.UserAgent = "PulseWin11-UpdateChecker";
+                req.Timeout = 4500;
+                using (System.Net.WebResponse resp = req.GetResponse())
+                using (StreamReader sr = new StreamReader(resp.GetResponseStream()))
+                {
+                    string json = sr.ReadToEnd();
+                    int tIdx = json.IndexOf("\"tag_name\"", StringComparison.OrdinalIgnoreCase);
+                    if (tIdx >= 0)
+                    {
+                        int q1 = json.IndexOf('"', tIdx + 10);
+                        int q2 = json.IndexOf('"', q1 + 1);
+                        if (q1 > 0 && q2 > q1)
+                        {
+                            string latest = json.Substring(q1 + 1, q2 - q1 - 1);
+                            if (!string.Equals(latest.TrimStart('v'), currentTag.TrimStart('v'), StringComparison.OrdinalIgnoreCase))
+                            {
+                                return Loc.T("🎉 Yeni sürüm mevcut: " + latest + " — İndirme sayfası açılıyor...",
+                                             "🎉 New version available: " + latest + " — Opening release page...");
+                            }
+                            return Loc.T("✓ En güncel sürümdesiniz (" + latest + ").", "✓ You are running the latest version (" + latest + ").");
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                return Loc.T("Güncelleme sunucusuna şu an ulaşılamadı.", "Could not reach GitHub update server.");
+            }
+            return Loc.T("✓ Güncel sürüm.", "✓ Up to date.");
+        }
+
+        public static string ExportTechnicianCustomerReport(string shopName, string customerName, SystemHealthReport rep, HardwareSnapshot snap)
+        {
+            string safeShop = string.IsNullOrWhiteSpace(shopName) ? "PulseWin11 Teknik Servis" : shopName.Trim();
+            string safeCust = string.IsNullOrWhiteSpace(customerName) ? "Sayın Müşterimiz" : customerName.Trim();
+            string outPath = Path.Combine(StorageManager.BaseDir, "Teknik_Servis_Bakim_Karnesi_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".html");
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            sb.AppendLine("<!DOCTYPE html><html><head><meta charset='utf-8'><title>" + safeShop + " — Cihaz Bakım Raporu</title>");
+            sb.AppendLine("<style>body{background:#f8fafc;color:#0f172a;font-family:'Segoe UI',sans-serif;padding:36px;max-width:880px;margin:auto;}");
+            sb.AppendLine(".hdr{background:#0f172a;color:#fff;padding:24px 28px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;}");
+            sb.AppendLine(".box{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:22px;margin-top:18px;box-shadow:0 4px 12px rgba(0,0,0,0.04);}");
+            sb.AppendLine(".badge{font-size:32px;font-weight:800;color:#0284c7;}</style></head><body>");
+            sb.AppendFormat("<div class='hdr'><div><h1 style='margin:0;font-size:22px;'>⚡ {0}</h1><p style='margin:4px 0 0;opacity:0.8;'>Resmi Bilgisayar Performans, Termal & Güvenlik Bakım Karnesi</p></div><div style='text-align:right;'><strong>Tarih:</strong> {1:dd.MM.yyyy HH:mm}<br><strong>Müşteri:</strong> {2}</div></div>",
+                safeShop, DateTime.Now, safeCust);
+            sb.AppendFormat("<div class='box'><div class='badge'>Teslim Sağlık Skoru: {0} / 100 ({1})</div><p><strong>Donanım:</strong> {2} · {3} · {4}</p>",
+                rep.OverallScore, rep.Grade, snap.OsSummary, snap.CpuName, snap.GpuSummary);
+            sb.AppendFormat("<p>Bellek Sağlığı: <b>{0}/100</b> | Termal & Soğutma: <b>{1}/100</b> | Disk Sağlığı: <b>{2}/100</b> | Güvenlik: <b>{3}/100</b> | Hızlandırma: <b>{4}/100</b></p></div>",
+                rep.MemoryScore, rep.ThermalPowerScore, rep.DiskScore, rep.SecurityScore, rep.StartupTweakScore);
+            sb.AppendFormat("<div class='box'><h3>Uygulanan Bakım Özeti</h3><ul><li>Ön plan korumalı RAM & önbellek optimizasyonu tamamlandı (Toplam kazanılan: {0}).</li><li>Geçici sistem/tarayıcı önbellek temizliği yapıldı (Toplam temizlenen: {1}).</li><li>C-State işlemci termal soğutma ve dijital imza güvenlik denetimi doğrulandı.</li></ul><p style='color:#64748b;font-size:12px;margin-top:18px;'>Powered by PulseWin11 Technician Suite — github.com/huseyinyalciinn/pulsewin11</p></div></body></html>",
+                Loc.FormatBytes(StorageManager.Config.TotalRamFreedBytes), Loc.FormatBytes(StorageManager.Config.TotalDiskFreedBytes));
+            File.WriteAllText(outPath, sb.ToString(), System.Text.Encoding.UTF8);
+            return outPath;
+        }
+    }
+
     public static class CommandRunner
     {
         public static string RunCapture(string fileName, string arguments, int timeoutMs)

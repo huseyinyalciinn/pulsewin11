@@ -75,7 +75,6 @@ namespace PulseWin11
             SetLanguage(SupportedLanguages[next].Code);
         }
 
-        // High-conversion, plain-language UI & marketing hooks across 8 world languages
         private static readonly Dictionary<string, string[]> _phrases = BuildPhraseTable();
 
         private static Dictionary<string, string[]> BuildPhraseTable()
@@ -83,68 +82,42 @@ namespace PulseWin11
             // Order: [0]=tr, [1]=en, [2]=ar, [3]=de, [4]=es, [5]=fr, [6]=ru, [7]=zh
             Dictionary<string, string[]> d = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
 
-            d["nav_0"] = new string[] {
-                "★  Tek Tık Hızlandır & Sağlık", "★  1-Click Boost & Health", "★  تسريع بنقرة وصحة النظام",
-                "★  1-Klick-Boost & Zustand", "★  Turbo en 1 Clic y Salud", "★  Boost 1-Clic & Santé",
-                "★  Ускорение в 1 клик", "★  一键加速与系统体检"
-            };
-            d["nav_1"] = new string[] {
-                "⚙  7/24 Otopilot & Kurallar", "⚙  24/7 Autopilot & Rules", "⚙  الطيار الآلي والقواعد 24/7",
-                "⚙  24/7 Autopilot & Regeln", "⚙  Piloto Automático 24/7", "⚙  Pilote Auto 24/7 & Règles",
-                "⚙  Автопилот 24/7 и правила", "⚙  全天候自动驾驶与规则"
-            };
-            d["nav_2"] = new string[] {
-                "⚡  Anında RAM Rahatlat", "⚡  Instant RAM Relief", "⚡  تحرير الذاكرة فوراً",
-                "⚡  RAM sofort freigeben", "⚡  Liberar RAM al Instante", "⚡  Libérer la RAM",
-                "⚡  Очистка памяти (ОЗУ)", "⚡  无感释放内存"
-            };
-            d["nav_3"] = new string[] {
-                "❄  Fan Sustur & Güç Modu", "❄  Silence Fan & Power", "❄  تهدئة المروحة والطاقة",
-                "❄  Lüfter leise & Energie", "❄  Silenciar Ventilador y Energía", "❄  Silence Ventilateur & Énergie",
-                "❄  Тихий кулер и питание", "❄  静音降温与电源模式"
-            };
-            d["nav_4"] = new string[] {
-                "🚀  Windows'u Hafiflet", "🚀  Speed Up Windows", "🚀  تخفيف وتسريع ويندوز",
-                "🚀  Windows beschleunigen", "🚀  Acelerar Windows", "🚀  Accélérer Windows",
-                "🚀  Ускорение Windows", "🚀  系统精简与提速"
-            };
-            d["nav_5"] = new string[] {
-                "🧹  Gereksizleri Kaldır", "🧹  Remove Bloatware", "🧹  إزالة البرامج الزائدة",
-                "🧹  Bloatware entfernen", "🧹  Quitar Apps Basura", "🧹  Supprimer Bloatwares",
-                "🧹  Удаление мусорных ПО", "🧹  卸载预装冗余应用"
-            };
-            d["nav_6"] = new string[] {
-                "🌐  İnterneti Kim Yiyor?", "🌐  Who Uses My Internet?", "🌐  من يستهلك الإنترنت؟",
-                "🌐  Wer nutzt mein Internet?", "🌐  ¿Quién Usa Mi Internet?", "🌐  Qui utilise mon Internet ?",
-                "🌐  Кто тратит интернет?", "🌐  网络占用监控"
-            };
-            d["nav_7"] = new string[] {
-                "📊  Çalışan Programlar", "📊  Running Programs", "📊  البرامج قيد التشغيل",
-                "📊  Laufende Programme", "📊  Programas Activos", "📊  Programmes actifs",
-                "📊  Запущенные процессы", "📊  运行进程监控"
-            };
-            d["nav_8"] = new string[] {
-                "🚦  Açılışı Hızlandır", "🚦  Fast Boot & Startup", "🚦  تسريع إقلاع النظام",
-                "🚦  Schnellstart & Autostart", "🚦  Arranque Rápido", "🚦  Démarrage rapide",
-                "🚦  Быстрый запуск ПК", "🚦  开机启动项加速"
-            };
-            d["nav_9"] = new string[] {
-                "🔧  Arka Plan Servisleri", "🔧  Background Services", "🔧  خدمات الخلفية",
-                "🔧  Hintergrunddienste", "🔧  Servicios de Fondo", "🔧  Services d'arrière-plan",
-                "🔧  Фоновые службы", "🔧  后台服务优化"
-            };
-            d["nav_10"] = new string[] {
-                "💾  Diskte Yer Aç", "💾  Free Up Disk Space", "💾  توفير مساحة القرص",
-                "💾  Speicherplatz freigeben", "💾  Liberar Espacio en Disco", "💾  Libérer de l'espace disque",
-                "💾  Очистка диска и папок", "💾  磁盘清理与大文件夹"
-            };
-            d["nav_11"] = new string[] {
-                "🛡  Virüs/Risk & Hızlı DNS", "🛡  Threat Scan & Fast DNS", "🛡  فحص المخاطر وأسرع DNS",
-                "🛡  Risikoscan & Schnelles DNS", "🛡  Escaneo de Riesgos y DNS", "🛡  Scan Sécurité & DNS Rapide",
-                "🛡  Проверка угроз и быстрый DNS", "🛡  风险查杀与极速 DNS"
-            };
+            // Top Header Telemetry Titles
+            d["hdr_cpu"] = new string[] { "İŞLEMCİ / CPU", "PROCESSOR / CPU", "المعالج / CPU", "PROZESSOR / CPU", "PROCESADOR / CPU", "PROCESSEUR / CPU", "ПРОЦЕССОР / CPU", "处理器 / CPU" };
+            d["hdr_ram"] = new string[] { "BELLEK / RAM", "MEMORY / RAM", "الذاكرة / RAM", "ARBEITSSPEICHER", "MEMORIA / RAM", "MÉMOIRE / RAM", "ПАМЯТЬ / ОЗУ", "内存 / RAM" };
+            d["hdr_net"] = new string[] { "AĞ / İNTERNET", "NETWORK", "الشبكة", "NETZWERK", "RED / INTERNET", "RÉSEAU", "СЕТЬ", "网络流量" };
+            d["hdr_gpu"] = new string[] { "EKRAN KARTI / GPU", "GRAPHICS / GPU", "كرت الشاشة / GPU", "GRAFIKKARTE / GPU", "GRÁFICOS / GPU", "CARTE GRAPHIQUE", "ВИДЕОКАРТА / GPU", "显卡 / GPU" };
+            d["hdr_pwr"] = new string[] { "GÜÇ & SICAKLIK", "POWER & THERMAL", "الطاقة والحرارة", "ENERGIE & THERMIK", "ENERGÍA Y TEMP.", "ÉNERGIE & THERMIQUE", "ПИТАНИЕ И ТЕМП.", "电源与散热" };
 
-            // 3-Second Instant Hook Headlines & Subtitles
+            d["lbl_free"] = new string[] { "Boş: ", "Free: ", "متاح: ", "Frei: ", "Libre: ", "Libre : ", "Свободно: ", "可用: " };
+            d["lbl_cached"] = new string[] { "Önbellek: ", "Cached: ", "مؤقت: ", "Cache: ", "Caché: ", "Cache : ", "Кэш: ", "缓存: " };
+            d["lbl_thermal_ok"] = new string[] { "Sıcaklık İdeal", "Thermal Normal", "الحرارة طبيعية", "Temperatur OK", "Temp. Normal", "Température OK", "Температура в норме", "温度正常" };
+            d["lbl_cstate_ok"] = new string[] { "✓ Boşta soğutma aktif", "✓ Idle cooling active", "✓ التبريد الخامل نشط", "✓ Leerlauf-Kühlung aktiv", "✓ Enfriamiento activo", "✓ Refroidissement actif", "✓ Охлаждение активно", "✓ 待机降温已激活" };
+            d["lbl_grade"] = new string[] { "Derece: ", "Grade: ", "الدرجة: ", "Note: ", "Nivel: ", "Note : ", "Оценка: ", "评级: " };
+
+            // 5 Health Pillar Titles
+            d["pil_mem"] = new string[] { "BELLEK SAĞLIĞI", "MEMORY HEALTH", "صحة الذاكرة", "RAM-ZUSTAND", "SALUD DE RAM", "SANTÉ RAM", "ПАМЯТЬ", "内存健康" };
+            d["pil_thm"] = new string[] { "FAN & SOĞUTMA", "COOLING & POWER", "التبريد والطاقة", "KÜHLUNG & ENERGIE", "FRÍO Y ENERGÍA", "REFROIDISSEMENT", "ОХЛАЖДЕНИЕ", "散热与电源" };
+            d["pil_dsk"] = new string[] { "DİSK ALANI", "DISK HEADROOM", "مساحة القرص", "SPEICHERPLATZ", "ESPACIO EN DISCO", "ESPACE DISQUE", "ДИСК", "磁盘空间" };
+            d["pil_sec"] = new string[] { "GÜVENLİK & İMZA", "SECURITY & TRUST", "الأمان والتوقيع", "SICHERHEIT", "SEGURIDAD", "SÉCURITÉ", "БЕЗОПАСНОСТЬ", "安全与签名" };
+            d["pil_opt"] = new string[] { "HIZLANDIRMA", "SPEED TUNING", "التسريع", "OPTIMIERUNG", "OPTIMIZACIÓN", "OPTIMISATION", "УСКОРЕНИЕ", "系统提速" };
+
+            // 13 Sidebar Navigation Tabs
+            d["nav_0"] = new string[] { "★  Tek Tık Hızlandır & Sağlık", "★  1-Click Boost & Health", "★  تسريع بنقرة وصحة النظام", "★  1-Klick-Boost & Zustand", "★  Turbo en 1 Clic y Salud", "★  Boost 1-Clic & Santé", "★  Ускорение в 1 клик", "★  一键加速与系统体检" };
+            d["nav_1"] = new string[] { "⚙  7/24 Otopilot & Kurallar", "⚙  24/7 Autopilot & Rules", "⚙  الطيار الآلي والقواعد 24/7", "⚙  24/7 Autopilot & Regeln", "⚙  Piloto Automático 24/7", "⚙  Pilote Auto 24/7 & Règles", "⚙  Автопилот 24/7 и правила", "⚙  全天候自动驾驶与规则" };
+            d["nav_2"] = new string[] { "⚡  Anında RAM Rahatlat", "⚡  Instant RAM Relief", "⚡  تحرير الذاكرة فوراً", "⚡  RAM sofort freigeben", "⚡  Liberar RAM al Instante", "⚡  Libérer la RAM", "⚡  Очистка памяти (ОЗУ)", "⚡  无感释放内存" };
+            d["nav_3"] = new string[] { "❄  Fan Sustur & Pil Sağlığı", "❄  Silence Fan & Battery", "❄  تهدئة المروحة وصحة البطارية", "❄  Lüfter leise & Akku-Check", "❄  Silenciar Fan y Batería", "❄  Silence & Santé Batterie", "❄  Тихий кулер и батарея", "❄  静音降温与电池健康" };
+            d["nav_4"] = new string[] { "🚀  Windows'u Hafiflet", "🚀  Speed Up Windows", "🚀  تخفيف وتسريع ويندوز", "🚀  Windows beschleunigen", "🚀  Acelerar Windows", "🚀  Accélérer Windows", "🚀  Ускорение Windows", "🚀  系统精简与提速" };
+            d["nav_5"] = new string[] { "🧹  Gereksizleri Kaldır", "🧹  Remove Bloatware", "🧹  إزالة البرامج الزائدة", "🧹  Bloatware entfernen", "🧹  Quitar Apps Basura", "🧹  Supprimer Bloatwares", "🧹  Удаление мусорных ПО", "🧹  卸载预装冗余应用" };
+            d["nav_6"] = new string[] { "🌐  İnterneti Kim Yiyor?", "🌐  Who Uses My Internet?", "🌐  من يستهلك الإنترنت؟", "🌐  Wer nutzt mein Internet?", "🌐  ¿Quién Usa Mi Internet?", "🌐  Qui utilise mon Internet ?", "🌐  Кто тратит интернет?", "🌐  网络占用监控" };
+            d["nav_7"] = new string[] { "📊  Çalışan Programlar", "📊  Running Programs", "📊  البرامج قيد التشغيل", "📊  Laufende Programme", "📊  Programas Activos", "📊  Programmes actifs", "📊  Запущенные процессы", "📊  运行进程监控" };
+            d["nav_8"] = new string[] { "🚦  Açılışı Hızlandır", "🚦  Fast Boot & Startup", "🚦  تسريع إقلاع النظام", "🚦  Schnellstart & Autostart", "🚦  Arranque Rápido", "🚦  Démarrage rapide", "🚦  Быстрый запуск ПК", "🚦  开机启动项加速" };
+            d["nav_9"] = new string[] { "🔧  Arka Plan Servisleri", "🔧  Background Services", "🔧  خدمات الخلفية", "🔧  Hintergrunddienste", "🔧  Servicios de Fondo", "🔧  Services d'arrière-plan", "🔧  Фоновые службы", "🔧  后台服务优化" };
+            d["nav_10"] = new string[] { "💾  Diskte Yer Aç", "💾  Free Up Disk Space", "💾  توفير مساحة القرص", "💾  Speicherplatz freigeben", "💾  Liberar Espacio en Disco", "💾  Libérer de l'espace disque", "💾  Очистка диска и папок", "💾  磁盘清理与大文件夹" };
+            d["nav_11"] = new string[] { "🛡  Risk Tarama & Hızlı DNS", "🛡  Threat Scan & Fast DNS", "🛡  فحص المخاطر وأسرع DNS", "🛡  Risikoscan & Schnelles DNS", "🛡  Escaneo de Riesgos y DNS", "🛡  Scan Sécurité & DNS Rapide", "🛡  Проверка угроз и DNS", "🛡  风险查杀与极速 DNS" };
+            d["nav_12"] = new string[] { "💎  Plus & Servis Paketi", "💎  Plus & IT Pro Plans", "💎  باقات Plus والشركات", "💎  Plus & IT-Pro Pakete", "💎  Planes Plus y Técnico", "💎  Offres Plus & IT Pro", "💎  Пакеты Plus и IT Pro", "💎  Plus 与技术员专业版" };
+
+            // 3-Second Instant Hook Headlines & Buttons
             d["hero_hook_title"] = new string[] {
                 "Kasan, ısınan ve şişen bilgisayarınızı tek tıkla rahatlatın ⚡",
                 "Stop the lag, silence the fan & free your RAM in one click ⚡",
@@ -170,36 +143,15 @@ namespace PulseWin11
                 "✨ PC jetzt optimieren (1-Klick)", "✨ Acelerar y Reparar Mi PC Ahora", "✨ Optimiser mon PC maintenant",
                 "✨ Ускорить мой ПК (в 1 клик)", "✨ 立即一键全面提速"
             };
-            d["btn_reaudit"] = new string[] {
-                "🔄 Tekrar Kontrol Et", "🔄 Check Again", "🔄 إعادة الفحص",
-                "🔄 Erneut prüfen", "🔄 Revisar de Nuevo", "🔄 Vérifier à nouveau",
-                "🔄 Проверить снова", "🔄 重新体检"
-            };
-            d["btn_html"] = new string[] {
-                "📄 Rapor Al", "📄 Full Report", "📄 تقرير كامل",
-                "📄 Bericht", "📄 Informe HTML", "📄 Rapport HTML",
-                "📄 HTML-отчёт", "📄 导出报告"
-            };
-            d["btn_share"] = new string[] {
-                "📸 Skor Kartı Paylaş", "📸 Share Score Card", "📸 مشاركة بطاقة الأداء",
-                "📸 Score-Karte teilen", "📸 Compartir Tarjeta", "📸 Partager le score",
-                "📸 Поделиться карточкой", "📸 生成分享卡片"
-            };
-            d["btn_tray"] = new string[] {
-                "↘ Arka Plana Al (7/24 Korusun)", "↘ Hide to Tray (Guard 24/7)", "↘ تصغير للخلفية (حماية 24/7)",
-                "↘ In den Hintergrund (24/7 Schutz)", "↘ Minimizar (Proteger 24/7)", "↘ Réduire (Protection 24/7)",
-                "↘ В трей (Защита 24/7)", "↘ 最小化到托盘（全天候守护）"
-            };
-            d["autopilot_on"] = new string[] {
-                "● Otopilot: AÇIK", "● Autopilot: ON", "● الطيار الآلي: مفعل",
-                "● Autopilot: AN", "● Piloto Auto: ON", "● Pilote Auto : ACTIF",
-                "● Автопилот: ВКЛ", "● 自动驾驶：开启"
-            };
-            d["autopilot_off"] = new string[] {
-                "○ Otopilot: KAPALI", "○ Autopilot: OFF", "○ الطيار الآلي: متوقف",
-                "○ Autopilot: AUS", "○ Piloto Auto: OFF", "○ Pilote Auto : ARRÊT",
-                "○ Автопилот: ВЫКЛ", "○ 自动驾驶：关闭"
-            };
+            d["btn_reaudit"] = new string[] { "🔄 Tekrar Kontrol Et", "🔄 Check Again", "🔄 إعادة الفحص", "🔄 Erneut prüfen", "🔄 Revisar de Nuevo", "🔄 Vérifier à nouveau", "🔄 Проверить снова", "🔄 重新体检" };
+            d["btn_html"] = new string[] { "📄 Rapor Al", "📄 Full Report", "📄 تقرير كامل", "📄 Bericht", "📄 Informe HTML", "📄 Rapport HTML", "📄 HTML-отчёт", "📄 导出报告" };
+            d["btn_share"] = new string[] { "📸 Skor Kartı Paylaş", "📸 Share Score Card", "📸 مشاركة بطاقة الأداء", "📸 Score-Karte teilen", "📸 Compartir Tarjeta", "📸 Partager le score", "📸 Поделиться карточкой", "📸 生成分享卡片" };
+            d["btn_tray"] = new string[] { "↘ Arka Plana Al (7/24 Korusun)", "↘ Hide to Tray (Guard 24/7)", "↘ تصغير للخلفية (حماية 24/7)", "↘ In den Hintergrund (24/7 Schutz)", "↘ Minimizar (Proteger 24/7)", "↘ Réduire (Protection 24/7)", "↘ В трей (Защита 24/7)", "↘ 最小化到托盘（全天候守护）" };
+            d["btn_update"] = new string[] { "🔄 Güncelleme", "🔄 Update", "🔄 تحديث", "🔄 Update", "🔄 Actualizar", "🔄 Mise à jour", "🔄 Обновить", "🔄 检查更新" };
+            d["autopilot_on"] = new string[] { "● Otopilot: AÇIK", "● Autopilot: ON", "● الطيار الآلي: مفعل", "● Autopilot: AN", "● Piloto Auto: ON", "● Pilote Auto : ACTIF", "● Автопилот: ВКЛ", "● 自动驾驶：开启" };
+            d["autopilot_off"] = new string[] { "○ Otopilot: KAPALI", "○ Autopilot: OFF", "○ الطيار الآلي: متوقف", "○ Autopilot: AUS", "○ Piloto Auto: OFF", "○ Pilote Auto : ARRÊT", "○ Автопилот: ВЫКЛ", "● 自动驾驶：关闭" };
+            d["admin_yes"] = new string[] { "✓ Yönetici", "✓ Admin", "✓ مسؤول", "✓ Admin", "✓ Admin", "✓ Admin", "✓ Админ", "✓ 管理员" };
+            d["admin_no"] = new string[] { "▲ Yönetici Başlat", "▲ Run Admin", "▲ تشغيل كمسؤول", "▲ Als Admin", "▲ Modo Admin", "▲ Mode Admin", "▲ От админа", "▲ 管理员运行" };
 
             return d;
         }
@@ -240,12 +192,9 @@ namespace PulseWin11
         public static string FormatBytes(long bytes)
         {
             if (bytes < 0) bytes = 0;
-            if (bytes >= 1073741824L)
-                return string.Format("{0:0.0} GB", bytes / 1073741824.0);
-            if (bytes >= 1048576L)
-                return string.Format("{0:0.0} MB", bytes / 1048576.0);
-            if (bytes >= 1024L)
-                return string.Format("{0:0} KB", bytes / 1024.0);
+            if (bytes >= 1073741824L) return string.Format("{0:0.0} GB", bytes / 1073741824.0);
+            if (bytes >= 1048576L) return string.Format("{0:0.0} MB", bytes / 1048576.0);
+            if (bytes >= 1024L) return string.Format("{0:0} KB", bytes / 1024.0);
             return bytes + " B";
         }
     }
@@ -387,10 +336,8 @@ namespace PulseWin11
                     if (cfg != null)
                     {
                         if (cfg.TrustedPaths == null) cfg.TrustedPaths = new List<string>();
-                        if (!string.IsNullOrEmpty(cfg.LanguageCode))
-                            Loc.CurrentLang = cfg.LanguageCode;
-                        else if (cfg.IsEnglish)
-                            Loc.CurrentLang = "en";
+                        if (!string.IsNullOrEmpty(cfg.LanguageCode)) Loc.CurrentLang = cfg.LanguageCode;
+                        else if (cfg.IsEnglish) Loc.CurrentLang = "en";
                         return cfg;
                     }
                 }
@@ -420,10 +367,8 @@ namespace PulseWin11
                     List<RegistryBackupEntry> list = _json.Deserialize<List<RegistryBackupEntry>>(raw);
                     Dictionary<string, RegistryBackupEntry> dict = new Dictionary<string, RegistryBackupEntry>(StringComparer.OrdinalIgnoreCase);
                     if (list != null)
-                    {
                         foreach (RegistryBackupEntry item in list)
                             dict[item.TweakId + "|" + item.Hive + "|" + item.SubKey + "|" + item.ValueName] = item;
-                    }
                     return dict;
                 }
             }
@@ -435,8 +380,7 @@ namespace PulseWin11
         {
             try
             {
-                List<RegistryBackupEntry> list = new List<RegistryBackupEntry>(dict.Values);
-                File.WriteAllText(RegBackupsPath, _json.Serialize(list), Encoding.UTF8);
+                File.WriteAllText(RegBackupsPath, _json.Serialize(new List<RegistryBackupEntry>(dict.Values)), Encoding.UTF8);
             }
             catch { }
         }
@@ -451,10 +395,8 @@ namespace PulseWin11
                     List<ServiceBackupEntry> list = _json.Deserialize<List<ServiceBackupEntry>>(raw);
                     Dictionary<string, ServiceBackupEntry> dict = new Dictionary<string, ServiceBackupEntry>(StringComparer.OrdinalIgnoreCase);
                     if (list != null)
-                    {
                         foreach (ServiceBackupEntry item in list)
                             dict[item.ServiceName] = item;
-                    }
                     return dict;
                 }
             }
@@ -466,8 +408,7 @@ namespace PulseWin11
         {
             try
             {
-                List<ServiceBackupEntry> list = new List<ServiceBackupEntry>(dict.Values);
-                File.WriteAllText(SvcBackupsPath, _json.Serialize(list), Encoding.UTF8);
+                File.WriteAllText(SvcBackupsPath, _json.Serialize(new List<ServiceBackupEntry>(dict.Values)), Encoding.UTF8);
             }
             catch { }
         }

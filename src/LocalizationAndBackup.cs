@@ -240,6 +240,7 @@ namespace PulseWin11
         public long TotalDiskFreedBytes { get; set; }
         public long TotalRamFreedBytes { get; set; }
         public List<string> TrustedPaths { get; set; }
+        public bool AutopilotEnabled { get; set; }
 
         public AppConfig()
         {
@@ -251,6 +252,7 @@ namespace PulseWin11
             TotalDiskFreedBytes = 0;
             TotalRamFreedBytes = 0;
             TrustedPaths = new List<string>();
+            AutopilotEnabled = false;
         }
     }
 

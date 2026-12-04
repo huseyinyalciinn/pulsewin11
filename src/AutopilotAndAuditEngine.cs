@@ -81,7 +81,17 @@ namespace PulseWin11
         private static bool? _lastBatteryState = null;
         private static bool _wasGameRunning = false;
 
-        public static bool AutopilotMasterEnabled = true;
+        // Autopilot is off until the user switches it on, and the choice is remembered in
+        // config.json. It used to start enabled on every launch with all preset rules active.
+        public static bool AutopilotMasterEnabled
+        {
+            get { return StorageManager.Config.AutopilotEnabled; }
+            set
+            {
+                StorageManager.Config.AutopilotEnabled = value;
+                StorageManager.SaveConfig();
+            }
+        }
 
         private static string RulesPath
         {

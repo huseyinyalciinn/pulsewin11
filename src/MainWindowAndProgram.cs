@@ -72,7 +72,7 @@ namespace PulseWin11
 
         public MainWindow(bool startHiddenInTray)
         {
-            Title = "PulseWin11 v2.3 (KIZILELMA Global) — 8-Language Autonomous PC Booster & Guard";
+            Title = "PulseWin11 " + SystemExtraTools.AppVersionShort + " (KIZILELMA Global) — 8-Language Autonomous PC Booster & Guard";
             Width = 1320;
             Height = 850;
             MinWidth = 1080;
@@ -134,7 +134,7 @@ namespace PulseWin11
                 {
                     _trayIcon.Icon = System.Drawing.SystemIcons.Shield;
                 }
-                _trayIcon.Text = "PulseWin11 v2.0 — Otopilot Aktif";
+                _trayIcon.Text = "PulseWin11 " + SystemExtraTools.AppVersionShort;
                 _trayIcon.Visible = true;
                 _trayIcon.DoubleClick += delegate { RestoreFromTray(); };
 
@@ -144,6 +144,7 @@ namespace PulseWin11
                 menu.MenuItems.Add("⚡ Akıllı RAM Temizle", delegate { TriggerSmartRamClean(); });
                 menu.MenuItems.Add("✨ Tek Tık Otonom İyileştir (Auto-Heal)", delegate
                 {
+                    if (!ConfirmAutoHeal()) return;
                     Task.Run(delegate
                     {
                         string res = AutopilotAndAuditEngine.RunOneClickAutoHeal();
@@ -296,7 +297,7 @@ namespace PulseWin11
                 SetStatus(Loc.T("GitHub üzerinden yeni sürüm kontrol ediliyor...", "Checking GitHub for updates..."));
                 Task.Run(delegate
                 {
-                    string res = SystemExtraTools.CheckGitHubUpdate("v2.3.0");
+                    string res = SystemExtraTools.CheckGitHubUpdate(SystemExtraTools.AppVersionTag);
                     Dispatcher.BeginInvoke(new Action(delegate
                     {
                         SetStatus(res);
@@ -343,7 +344,7 @@ namespace PulseWin11
             });
             brandBox.Children.Add(new TextBlock
             {
-                Text = "Otonom Sistem & Termal Kalkan v2.0",
+                Text = "Otonom Sistem & Termal Kalkan " + SystemExtraTools.AppVersionShort,
                 FontSize = 11,
                 Foreground = UiTheme.TextMuted
             });
@@ -804,6 +805,7 @@ namespace PulseWin11
             btnReAudit.Click += delegate { runAuditAsync(); };
             btnAutoHeal.Click += delegate
             {
+                if (!ConfirmAutoHeal()) return;
                 SetStatus(Loc.T("✨ Otonom iyileştirme (RAM + Termal + Önbellek + Önerilen Ayarlar) uygulanıyor...",
                                 "✨ Running 1-Click Autonomous Self-Heal..."));
                 Task.Run(delegate
@@ -832,7 +834,7 @@ namespace PulseWin11
                 if (_cachedHealthReport == null) return;
                 string cardPath = ExportShareableScorePng(_cachedHealthReport, _lastSnap != null ? _lastSnap : _hw.Sample());
                 SetStatus(Loc.T("✓ Paylaşılabilir Skor Kartı oluşturuldu: ", "✓ Shareable Score Card saved: ") + cardPath);
-                try { Process.Start("explorer.exe", "/select,\"" + cardPath + "\""); } catch { }
+                try { Process.Start(CommandRunner.ResolveToolPath("explorer.exe"), "/select,\"" + cardPath + "\""); } catch { }
             };
 
             if (_cachedHealthReport != null) applyReportToUi();
@@ -1066,6 +1068,13 @@ namespace PulseWin11
                 OpenFileDialog ofd = new OpenFileDialog { Filter = "JSON Profile (*.json)|*.json" };
                 if (ofd.ShowDialog() == true)
                 {
+                    if (!Confirm(
+                        Loc.T("Profil İçe Aktar", "Import Profile"),
+                        Loc.T("Bu profil otopilot kurallarınızı değiştirir, otopilotu açıp kapatabilir ve içinde listelenen ayarları kayıt defterine uygular (yedeklenir).\n\nYalnızca güvendiğiniz bir kaynaktan gelen profilleri içe aktarın. Devam edilsin mi?",
+                              "This profile replaces your autopilot rules, can switch autopilot on or off, and applies the tweaks it lists to the registry (backed up).\n\nOnly import profiles from a source you trust. Continue?")))
+                    {
+                        return;
+                    }
                     ExportedProfileBundle b = AutopilotAndAuditEngine.ImportProfileFromFile(ofd.FileName);
                     if (b != null && b.Rules != null) _automationRules = b.Rules;
                     SwitchTab(1);
@@ -1450,8 +1459,9 @@ namespace PulseWin11
                 SetStatus(Loc.T("Sistem geri yükleme noktası oluşturuluyor...", "Creating Windows System Restore Point..."));
                 Task.Run(delegate
                 {
-                    CommandRunner.RunCapture("powershell.exe", "-NoProfile -Command \"Checkpoint-Computer -Description 'PulseWin11_Backup' -RestorePointType 'MODIFY_SETTINGS'\"", 25000);
-                    Dispatcher.BeginInvoke(new Action(delegate { SetStatus(Loc.T("✓ Sistem geri yükleme noktası oluşturuldu.", "✓ System Restore Point created.")); }));
+                    string rpMsg;
+                    SystemExtraTools.CreateRestorePoint(out rpMsg);
+                    Dispatcher.BeginInvoke(new Action(delegate { SetStatus(rpMsg); }));
                 });
             };
 
@@ -1590,17 +1600,43 @@ namespace PulseWin11
             btnRemove.Click += delegate
             {
                 if (_bloatApps == null) return;
+                List<InstalledBloatApp> picked = new List<InstalledBloatApp>();
+                string pickedNames = "";
+                foreach (InstalledBloatApp app in _bloatApps)
+                {
+                    if (app.IsSelected)
+                    {
+                        picked.Add(app);
+                        pickedNames += "• " + app.FriendlyName + "\n";
+                    }
+                }
+                if (picked.Count == 0)
+                {
+                    SetStatus(Loc.T("Hiçbir uygulama seçilmedi.", "No app selected."));
+                    return;
+                }
+                if (!Confirm(
+                    Loc.T("Uygulamaları Kaldır", "Remove Apps"),
+                    string.Format(Loc.T(
+                        "Şu {0} uygulama bu kullanıcı hesabından kaldırılacak:\n\n{1}\nBu işlem buradan geri alınamaz; uygulamalar Microsoft Store'dan yeniden kurulabilir. Devam edilsin mi?",
+                        "These {0} apps will be removed from this user account:\n\n{1}\nThis cannot be undone from here; the apps can be reinstalled from the Microsoft Store. Continue?"),
+                        picked.Count, pickedNames)))
+                {
+                    return;
+                }
                 SetStatus(Loc.T("Seçilen gereksiz uygulamalar kaldırılıyor...", "Removing selected bloatware packages..."));
                 Task.Run(delegate
                 {
                     int removed = 0;
-                    foreach (InstalledBloatApp app in _bloatApps)
+                    for (int i = 0; i < picked.Count; i++)
                     {
-                        if (app.IsSelected) { OptimizerEngine.RemoveBloatApp(app.PackagePattern); removed++; }
+                        if (OptimizerEngine.RemoveBloatApp(picked[i].PackagePattern)) removed++;
                     }
                     Dispatcher.BeginInvoke(new Action(delegate
                     {
-                        SetStatus(string.Format(Loc.T("✓ {0} adet gereksiz uygulama kaldırıldı.", "✓ {0} bloatware apps removed."), removed));
+                        SetStatus(removed == picked.Count
+                            ? string.Format(Loc.T("✓ {0} adet gereksiz uygulama kaldırıldı.", "✓ {0} bloatware apps removed."), removed)
+                            : string.Format(Loc.T("{0}/{1} uygulama kaldırıldı; kalanlar kaldırılamadı.", "{0} of {1} apps removed; the rest could not be removed."), removed, picked.Count));
                         loadBloat();
                     }));
                 });
@@ -1825,16 +1861,49 @@ namespace PulseWin11
 
             btnStopSel.Click += delegate
             {
-                int count = 0;
-                string lastErr = "";
+                List<ServiceRowItem> picked = new List<ServiceRowItem>();
+                string pickedNames = "";
                 foreach (ServiceRowItem r in currentRows)
                 {
-                    if (r.IsSelected && StartupAndServicesEngine.StopAndDisableService(r, true, out lastErr)) count++;
+                    if (r.IsSelected)
+                    {
+                        picked.Add(r);
+                        pickedNames += "• " + r.DisplayName + " (" + r.ServiceName + ")\n";
+                    }
                 }
-                SetStatus(count > 0
-                    ? string.Format(Loc.T("{0} servis durduruldu ve JSON yedeğe kaydedildi.", "{0} services stopped & backed up."), count)
-                    : (string.IsNullOrEmpty(lastErr) ? Loc.T("Hiçbir servis seçilmedi.", "No service selected.") : lastErr));
-                load();
+                if (picked.Count == 0)
+                {
+                    SetStatus(Loc.T("Hiçbir servis seçilmedi.", "No service selected."));
+                    return;
+                }
+                if (!Confirm(
+                    Loc.T("Servisleri Durdur", "Stop Services"),
+                    string.Format(Loc.T(
+                        "Şu {0} servis durdurulacak ve devre dışı bırakılacak:\n\n{1}\nBu servislere bağlı özellikler çalışmayabilir. Özgün durum yedeklenir ve 'Geri Al' ile döndürülebilir. Devam edilsin mi?",
+                        "These {0} services will be stopped and disabled:\n\n{1}\nFeatures that depend on them may stop working. The original state is backed up and can be restored with Undo. Continue?"),
+                        picked.Count, pickedNames)))
+                {
+                    return;
+                }
+                SetStatus(Loc.T("Seçilen servisler durduruluyor...", "Stopping selected services..."));
+                Task.Run(delegate
+                {
+                    int count = 0;
+                    string lastErr = "";
+                    for (int i = 0; i < picked.Count; i++)
+                    {
+                        string err;
+                        if (StartupAndServicesEngine.StopAndDisableService(picked[i], true, out err)) count++;
+                        else lastErr = err;
+                    }
+                    Dispatcher.BeginInvoke(new Action(delegate
+                    {
+                        SetStatus(count == picked.Count
+                            ? string.Format(Loc.T("✓ {0} servis durduruldu ve JSON yedeğe kaydedildi.", "✓ {0} services stopped & backed up."), count)
+                            : string.Format(Loc.T("{0}/{1} servis durduruldu. Son hata: {2}", "{0} of {1} services stopped. Last error: {2}"), count, picked.Count, lastErr));
+                        load();
+                    }));
+                });
             };
 
             btnUndo.Click += delegate
@@ -1946,7 +2015,7 @@ namespace PulseWin11
             btnOpenF.AddHandler(Button.ClickEvent, new RoutedEventHandler(delegate(object s, RoutedEventArgs ev)
             {
                 LargeFolderItem lf = ((FrameworkElement)s).DataContext as LargeFolderItem;
-                if (lf != null) { try { Process.Start("explorer.exe", "\"" + lf.FullPath + "\""); } catch { } }
+                if (lf != null) { try { Process.Start(CommandRunner.ResolveToolPath("explorer.exe"), "\"" + lf.FullPath + "\""); } catch { } }
             }));
             openHogCol.CellTemplate = new DataTemplate { VisualTree = btnOpenF };
             dgHogs.Columns.Add(openHogCol);
@@ -1982,6 +2051,30 @@ namespace PulseWin11
             btnClean.Click += delegate
             {
                 if (_diskCategories == null) return;
+                string catNames = "";
+                long catBytes = 0;
+                int catCount = 0;
+                foreach (DiskCategoryItem selCat in _diskCategories)
+                {
+                    if (!selCat.IsSelected) continue;
+                    catCount++;
+                    catBytes += selCat.ScannedBytes;
+                    catNames += "• " + (Loc.IsEnglish ? selCat.TitleEn : selCat.TitleTr) + "\n";
+                }
+                if (catCount == 0)
+                {
+                    SetStatus(Loc.T("Hiçbir kategori seçilmedi.", "No category selected."));
+                    return;
+                }
+                if (!Confirm(
+                    Loc.T("Disk Temizliği", "Disk Cleanup"),
+                    string.Format(Loc.T(
+                        "Şu kategorilerdeki dosyalar kalıcı olarak silinecek (yaklaşık {0}):\n\n{1}\nSilinen dosyalar Geri Dönüşüm Kutusu'na gitmez. Devam edilsin mi?",
+                        "Files in these categories will be permanently deleted (about {0}):\n\n{1}\nDeleted files do not go to the Recycle Bin. Continue?"),
+                        Loc.FormatBytes(catBytes), catNames)))
+                {
+                    return;
+                }
                 SetStatus(Loc.T("Seçilen önbellek dosyaları güvenle siliniyor...", "Cleaning selected cache files..."));
                 Task.Run(delegate
                 {
@@ -2059,6 +2152,15 @@ namespace PulseWin11
                 RiskFindingItem item = ((FrameworkElement)s).DataContext as RiskFindingItem;
                 if (item != null && item.CanQuarantine)
                 {
+                    if (!Confirm(
+                        Loc.T("Karantinaya Al", "Quarantine"),
+                        Loc.T("Bu dosyadan çalışan süreçler sonlandırılacak ve dosya karantinaya taşınacak:\n\n",
+                              "Processes running from this file will be terminated and the file will be moved to quarantine:\n\n")
+                        + item.FilePath
+                        + Loc.T("\n\nKaydedilmemiş veriler kaybolabilir. Devam edilsin mi?", "\n\nUnsaved data may be lost. Continue?")))
+                    {
+                        return;
+                    }
                     string msg;
                     SecurityAndRepairEngine.QuarantineFile(item, out msg);
                     SetStatus(msg);
@@ -2116,7 +2218,7 @@ namespace PulseWin11
             repairWrap.Children.Add(MakeQuickActionBtn(Loc.T("🔄 Explorer'ı Yeniden Başlat", "🔄 Restart File Explorer"), delegate
             {
                 CommandRunner.RunCapture("taskkill.exe", "/f /im explorer.exe", 2000);
-                Process.Start("explorer.exe");
+                Process.Start(CommandRunner.ResolveToolPath("explorer.exe"));
                 SetStatus(Loc.T("✓ Dosya Gezgini yeniden başlatıldı.", "✓ Windows Explorer restarted."));
             }));
             repairWrap.Children.Add(MakeQuickCmdButton(Loc.T("📦 Program Ekle/Kaldır", "📦 Installed Apps"), "appwiz.cpl", "", false));
@@ -2145,6 +2247,15 @@ namespace PulseWin11
             btnRiskScan.Click += delegate { runRisk(); };
             btnRestoreQ.Click += delegate
             {
+                QuarantineEntry lastQ = SecurityAndRepairEngine.PeekLastQuarantined();
+                if (lastQ != null && !Confirm(
+                    Loc.T("Karantinadan Geri Yükle", "Restore from Quarantine"),
+                    Loc.T("Şu dosya özgün konumuna geri taşınacak:\n\n", "This file will be moved back to its original location:\n\n")
+                    + lastQ.OriginalPath
+                    + Loc.T("\n\nYolun beklediğiniz yer olduğundan emin olun. Devam edilsin mi?", "\n\nMake sure the path is where you expect. Continue?")))
+                {
+                    return;
+                }
                 string msg;
                 SecurityAndRepairEngine.RestoreLastQuarantined(out msg);
                 SetStatus(msg);
@@ -2310,6 +2421,32 @@ namespace PulseWin11
             return sv;
         }
 
+        // Every action that deletes, removes, stops or rewrites something asks first and
+        // says what it is about to do. Cancel is the default button.
+        private bool Confirm(string title, string body)
+        {
+            MessageBoxResult r = IsVisible
+                ? System.Windows.MessageBox.Show(this, body, title, MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel)
+                : System.Windows.MessageBox.Show(body, title, MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel);
+            return r == MessageBoxResult.OK;
+        }
+
+        private bool ConfirmAutoHeal()
+        {
+            int pending = 0;
+            List<SystemTweak> tweaks = OptimizerEngine.GetAllTweaks();
+            for (int i = 0; i < tweaks.Count; i++)
+            {
+                if (tweaks[i].Recommended && !OptimizerEngine.IsTweakApplied(tweaks[i])) pending++;
+            }
+            return Confirm(
+                Loc.T("Tek Tık İyileştirme", "1-Click Self-Heal"),
+                string.Format(Loc.T(
+                    "Bu işlem şunları yapacak:\n\n• İşlemci alt sınırını %5'e ayarlar\n• Arka plandaki uygulamaların belleğini boşaltır\n• Geçici dosyaları ve önbellekleri kalıcı olarak siler (Windows Update indirmeleri, çökme dökümleri, shader ve tarayıcı önbellekleri dahil)\n• Henüz uygulanmamış {0} önerilen ayarı uygular (yedeklenir, geri alınabilir)\n\nSilinen dosyalar geri getirilemez. Devam edilsin mi?",
+                    "This will:\n\n• Set the minimum processor state to 5%\n• Trim the memory of background apps\n• Permanently delete temporary files and caches (including Windows Update downloads, crash dumps, shader and browser caches)\n• Apply {0} recommended tweaks that are not applied yet (backed up, reversible)\n\nDeleted files cannot be recovered. Continue?"),
+                    pending));
+        }
+
         private Button MakeQuickCmdButton(string label, string exe, string args, bool runAsAdmin)
         {
             Button b = UiTheme.MakeSecondaryButton(label);
@@ -2318,7 +2455,7 @@ namespace PulseWin11
             {
                 try
                 {
-                    ProcessStartInfo psi = new ProcessStartInfo { FileName = exe, Arguments = args, UseShellExecute = true };
+                    ProcessStartInfo psi = new ProcessStartInfo { FileName = CommandRunner.ResolveToolPath(exe), Arguments = args, UseShellExecute = true };
                     if (runAsAdmin) psi.Verb = "runas";
                     Process.Start(psi);
                 }
@@ -2350,7 +2487,7 @@ namespace PulseWin11
             StackPanel root = new StackPanel();
             root.Children.Add(new TextBlock
             {
-                Text = "⚡ PulseWin11 v2.1 · KIZILELMA — Sistem Sağlık Karnesi",
+                Text = "⚡ PulseWin11 " + SystemExtraTools.AppVersionShort + " · KIZILELMA — Sistem Sağlık Karnesi",
                 FontSize = 24,
                 FontWeight = FontWeights.Bold,
                 Foreground = UiTheme.AccentCyan
@@ -2489,7 +2626,7 @@ namespace PulseWin11
 
         private static int RunSelfTest()
         {
-            Console.WriteLine("=== PulseWin11 v2.0 Autonomous Self-Test ===");
+            Console.WriteLine("=== PulseWin11 " + SystemExtraTools.AppVersionTag + " Autonomous Self-Test ===");
             HardwareMonitor hw = new HardwareMonitor();
             System.Threading.Thread.Sleep(250);
             HardwareSnapshot snap = hw.Sample();
@@ -2503,7 +2640,7 @@ namespace PulseWin11
 
             List<AutomationRule> rules = AutopilotAndAuditEngine.LoadOrCreateDefaultRules();
             Console.WriteLine("Programmable Autopilot Rules Loaded: " + rules.Count);
-            Console.WriteLine("SELF-TEST v2.0 PASSED OK");
+            Console.WriteLine("SELF-TEST " + SystemExtraTools.AppVersionTag + " PASSED OK");
             return 0;
         }
 
@@ -2553,7 +2690,7 @@ namespace PulseWin11
                     {
                         MainWindow.CaptureElementToPng(root, Path.Combine(outDir, "04_laptop_thermal_power.png"));
                         seqTimer.Stop();
-                        Console.WriteLine("CAPTURED ALL 4 v2.0 SHOWCASE SCREENSHOTS OK -> " + outDir);
+                        Console.WriteLine("CAPTURED ALL 4 SHOWCASE SCREENSHOTS OK -> " + outDir);
                         win.Close();
                     }
                 };

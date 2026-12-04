@@ -217,11 +217,23 @@ namespace PulseWin11
 
             try
             {
-                // Terminate running process matching path first if needed
-                Process[] procs = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(item.FilePath));
+                // Terminate only the processes that run from this exact file. Matching on the
+                // name alone would also kill unrelated programs that share the file name.
+                string fullTarget = Path.GetFullPath(item.FilePath);
+                Process[] procs = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(fullTarget));
                 for (int i = 0; i < procs.Length; i++)
                 {
-                    try { procs[i].Kill(); } catch { }
+                    try
+                    {
+                        string procPath = null;
+                        try { procPath = procs[i].MainModule.FileName; } catch { }
+                        if (procPath != null && string.Equals(Path.GetFullPath(procPath), fullTarget, StringComparison.OrdinalIgnoreCase))
+                        {
+                            procs[i].Kill();
+                            procs[i].WaitForExit(3000);
+                        }
+                    }
+                    catch { }
                     finally { try { procs[i].Dispose(); } catch { } }
                 }
 
@@ -253,6 +265,14 @@ namespace PulseWin11
             }
         }
 
+        // The newest quarantine entry, or null when the quarantine is empty. The UI shows
+        // its OriginalPath to the user before anything is moved back.
+        public static QuarantineEntry PeekLastQuarantined()
+        {
+            List<QuarantineEntry> list = StorageManager.LoadQuarantineList();
+            return list.Count == 0 ? null : list[list.Count - 1];
+        }
+
         public static bool RestoreLastQuarantined(out string msg)
         {
             List<QuarantineEntry> list = StorageManager.LoadQuarantineList();
@@ -263,18 +283,49 @@ namespace PulseWin11
             }
 
             QuarantineEntry last = list[list.Count - 1];
-            string src = Path.Combine(StorageManager.QuarantineDir, last.QuarantinedFileName);
             try
             {
-                if (File.Exists(src))
+                // The manifest lives in a folder any process of this user can write to, so
+                // its fields are checked before a file is moved with this program's rights.
+                string qName = last.QuarantinedFileName;
+                string original = last.OriginalPath;
+                bool nameOk = !string.IsNullOrEmpty(qName)
+                    && string.Equals(qName, Path.GetFileName(qName), StringComparison.Ordinal)
+                    && qName.EndsWith(".quarantine", StringComparison.OrdinalIgnoreCase);
+                bool pathOk = !string.IsNullOrEmpty(original) && Path.IsPathRooted(original);
+                if (nameOk && pathOk)
                 {
-                    string dir = Path.GetDirectoryName(last.OriginalPath);
-                    if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-                    File.Move(src, last.OriginalPath);
+                    original = Path.GetFullPath(original);
+                    string expected = last.Id + "_" + Path.GetFileName(original) + ".quarantine";
+                    nameOk = string.Equals(expected, qName, StringComparison.OrdinalIgnoreCase);
                 }
+                if (!nameOk || !pathOk)
+                {
+                    msg = Loc.T("Karantina kaydı geçersiz; dosya geri yüklenmedi.", "Quarantine record is invalid; nothing was restored.");
+                    return false;
+                }
+
+                string src = Path.Combine(StorageManager.QuarantineDir, qName);
+                if (!File.Exists(src))
+                {
+                    list.RemoveAt(list.Count - 1);
+                    StorageManager.SaveQuarantineList(list);
+                    msg = Loc.T("Karantinadaki dosya bulunamadı; kayıt listeden çıkarıldı: ", "Quarantined file is missing; its record was removed: ") + original;
+                    return false;
+                }
+                if (File.Exists(original) || Directory.Exists(original))
+                {
+                    msg = Loc.T("Hedefte aynı adda bir dosya var; üzerine yazılmadı: ", "A file with that name already exists; it was not overwritten: ") + original;
+                    return false;
+                }
+
+                string dir = Path.GetDirectoryName(original);
+                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                File.Move(src, original);
+
                 list.RemoveAt(list.Count - 1);
                 StorageManager.SaveQuarantineList(list);
-                msg = Loc.T("Geri yüklendi: ", "Restored: ") + last.OriginalPath;
+                msg = Loc.T("Geri yüklendi: ", "Restored: ") + original;
                 return true;
             }
             catch (Exception ex)
@@ -294,7 +345,7 @@ namespace PulseWin11
             string args = string.IsNullOrEmpty(targetFilePath)
                 ? "-Scan -ScanType 1"
                 : "-Scan -ScanType 3 -File \"" + targetFilePath + "\"";
-            return CommandRunner.RunCapture(mpCmd, args, 25000);
+            return CommandRunner.RunCapture(mpCmd, args, 1800000);
         }
 
         // === LIVE DNS BENCHMARK & SWITCHER ===

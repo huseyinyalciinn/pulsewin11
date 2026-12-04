@@ -195,9 +195,27 @@ namespace PulseWin11
             }
         }
 
+        // A junction or symbolic link inside a temp folder can point anywhere on disk.
+        // C:\Windows\Temp is writable by standard users, so following such a link while
+        // running elevated would let any local process redirect the cleanup to files it
+        // could not delete itself. Reparse points are therefore never entered.
+        // If the attributes cannot be read, the path is treated as unsafe and skipped.
+        private static bool IsReparsePoint(string path)
+        {
+            try
+            {
+                return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
+            }
+            catch
+            {
+                return true;
+            }
+        }
+
         private static void AccumulateFolder(string path, string pattern, ref long bytes, ref int count, int depth)
         {
             if (depth > 8) return;
+            if (IsReparsePoint(path)) return;
             try
             {
                 string[] files = Directory.GetFiles(path, string.IsNullOrEmpty(pattern) ? "*" : pattern);
@@ -249,6 +267,7 @@ namespace PulseWin11
         private static void DeleteInFolder(string path, string pattern, ref long freed, ref int deletedFiles, int depth, bool removeSelfDir)
         {
             if (depth > 8) return;
+            if (IsReparsePoint(path)) return;
             try
             {
                 string[] files = Directory.GetFiles(path, string.IsNullOrEmpty(pattern) ? "*" : pattern);

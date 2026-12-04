@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
+using System.Text;
 using Microsoft.Win32;
 
 namespace PulseWin11
@@ -428,6 +429,56 @@ namespace PulseWin11
             return val;
         }
 
+        // The version comes from AssemblyInfo.cs and nowhere else, so the window title,
+        // the update check and the self-test can no longer drift apart.
+        public static string AppVersionTag
+        {
+            get
+            {
+                Version v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+                return "v" + v.Major + "." + v.Minor + "." + v.Build;
+            }
+        }
+
+        public static string AppVersionShort
+        {
+            get
+            {
+                Version v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+                return "v" + v.Major + "." + v.Minor;
+            }
+        }
+
+        // Asks Windows for a restore point and reports what actually happened. Windows
+        // skips the request without an error when a point was created in the last 24 hours,
+        // and refuses it when System Protection is switched off, so success is judged by
+        // whether a new restore point shows up afterwards.
+        public static bool CreateRestorePoint(out string message)
+        {
+            string output;
+            int exitCode = CommandRunner.Run("powershell.exe",
+                "-NoProfile -Command \"$b = (Get-ComputerRestorePoint -ErrorAction SilentlyContinue | Select-Object -Last 1).SequenceNumber; " +
+                "Checkpoint-Computer -Description 'PulseWin11_Backup' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop -WarningAction SilentlyContinue -WarningVariable w; " +
+                "$a = (Get-ComputerRestorePoint -ErrorAction SilentlyContinue | Select-Object -Last 1).SequenceNumber; " +
+                "if ($a -and ($a -ne $b)) { exit 0 } elseif ($w) { exit 3 } else { exit 2 }\"",
+                180000, out output);
+
+            if (exitCode == 0)
+            {
+                message = Loc.T("✓ Sistem geri yükleme noktası oluşturuldu.", "✓ System Restore Point created.");
+                return true;
+            }
+            if (exitCode == 3)
+            {
+                message = Loc.T("Windows yeni nokta oluşturmadı: son 24 saat içinde zaten bir geri yükleme noktası var.",
+                                "Windows did not create a new point: a restore point already exists from the last 24 hours.");
+                return false;
+            }
+            message = Loc.T("Geri yükleme noktası oluşturulamadı. Sistem Koruması kapalı olabilir (Denetim Masası > Sistem > Sistem Koruması).",
+                            "Restore point could not be created. System Protection may be turned off (Control Panel > System > System Protection).");
+            return false;
+        }
+
         public static string CheckGitHubUpdate(string currentTag)
         {
             try
@@ -491,30 +542,101 @@ namespace PulseWin11
 
     public static class CommandRunner
     {
-        public static string RunCapture(string fileName, string arguments, int timeoutMs)
+        // A tool that has not finished after this long is treated as hung and terminated,
+        // whatever shorter value the caller asked for. The old implementation never
+        // enforced its timeouts, so callers' values were tuned for a check that did not exist.
+        private const int MinTimeoutMs = 10000;
+
+        // Turns a bare tool name ("sc.exe") into its full path under the Windows system
+        // folders. Starting a tool by name alone lets Windows pick up a same-named file
+        // from this program's own folder or the current directory first, which matters
+        // because the portable exe usually runs from Downloads, often elevated.
+        // Anything that already carries a path or a scheme is returned unchanged.
+        public static string ResolveToolPath(string fileName)
         {
+            if (string.IsNullOrEmpty(fileName)) return fileName;
+            if (fileName.IndexOf('\\') >= 0 || fileName.IndexOf('/') >= 0 || fileName.IndexOf(':') >= 0) return fileName;
+
+            string sys = Environment.SystemDirectory;
+            if (string.Equals(fileName, "powershell.exe", StringComparison.OrdinalIgnoreCase))
+            {
+                return Path.Combine(sys, @"WindowsPowerShell\v1.0\powershell.exe");
+            }
+
+            string inSystem = Path.Combine(sys, fileName);
+            if (File.Exists(inSystem)) return inSystem;
+
+            string inWindows = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), fileName);
+            if (File.Exists(inWindows)) return inWindows;
+
+            return inSystem;
+        }
+
+        // Runs a tool hidden and returns its exit code, or -1 when it could not be started
+        // or had to be terminated after the timeout. `output` receives stdout, or stderr
+        // when stdout is empty; on failure it carries the reason.
+        public static int Run(string fileName, string arguments, int timeoutMs, out string output)
+        {
+            output = "";
             try
             {
                 ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = fileName;
+                psi.FileName = ResolveToolPath(fileName);
                 psi.Arguments = arguments;
                 psi.CreateNoWindow = true;
                 psi.UseShellExecute = false;
                 psi.RedirectStandardOutput = true;
                 psi.RedirectStandardError = true;
 
-                using (Process p = Process.Start(psi))
+                // Both streams are read as they arrive. Reading one to the end before the
+                // other can deadlock once the unread pipe's buffer fills up.
+                StringBuilder stdout = new StringBuilder();
+                StringBuilder stderr = new StringBuilder();
+
+                using (Process p = new Process())
                 {
-                    string stdout = p.StandardOutput.ReadToEnd();
-                    string stderr = p.StandardError.ReadToEnd();
-                    p.WaitForExit(timeoutMs);
-                    return string.IsNullOrWhiteSpace(stdout) ? stderr : stdout;
+                    p.StartInfo = psi;
+                    p.OutputDataReceived += delegate(object sender, DataReceivedEventArgs e)
+                    {
+                        if (e.Data != null) { lock (stdout) { stdout.AppendLine(e.Data); } }
+                    };
+                    p.ErrorDataReceived += delegate(object sender, DataReceivedEventArgs e)
+                    {
+                        if (e.Data != null) { lock (stderr) { stderr.AppendLine(e.Data); } }
+                    };
+
+                    p.Start();
+                    p.BeginOutputReadLine();
+                    p.BeginErrorReadLine();
+
+                    if (!p.WaitForExit(Math.Max(timeoutMs, MinTimeoutMs)))
+                    {
+                        try { p.Kill(); } catch { }
+                        output = Loc.T("Komut zaman aşımına uğradı: ", "Command timed out: ") + Path.GetFileName(psi.FileName);
+                        return -1;
+                    }
+                    p.WaitForExit(); // lets the asynchronous readers drain
+
+                    string so;
+                    string se;
+                    lock (stdout) { so = stdout.ToString(); }
+                    lock (stderr) { se = stderr.ToString(); }
+                    output = string.IsNullOrWhiteSpace(so) ? se : so;
+                    return p.ExitCode;
                 }
             }
             catch (Exception ex)
             {
-                return ex.Message;
+                output = ex.Message;
+                return -1;
             }
+        }
+
+        public static string RunCapture(string fileName, string arguments, int timeoutMs)
+        {
+            string output;
+            Run(fileName, arguments, timeoutMs, out output);
+            return output;
         }
     }
 }

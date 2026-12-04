@@ -209,10 +209,12 @@ namespace PulseWin11
                         message = Loc.T("Anahtar açılamadı.", "Could not open registry key.");
                         return false;
                     }
-                    object val = src.GetValue(item.Name);
+                    object val = src.GetValue(item.Name, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
                     if (val != null)
                     {
-                        dst.SetValue(item.Name, val, RegistryValueKind.String);
+                        // Keep the value's own type; REG_EXPAND_SZ entries stop working
+                        // if they come back as plain strings.
+                        dst.SetValue(item.Name, val, src.GetValueKind(item.Name));
                         src.DeleteValue(item.Name, false);
                     }
                 }
@@ -478,7 +480,11 @@ namespace PulseWin11
                         WasRunning = item.IsRunning,
                         TimestampUtc = DateTime.UtcNow.ToString("o")
                     };
-                    StorageManager.SaveServiceBackups(backups);
+                    if (!StorageManager.SaveServiceBackups(backups))
+                    {
+                        error = Loc.T("Yedek dosyası yazılamadığı için servis değiştirilmedi: ", "The service was not changed because its backup could not be saved: ") + svcName;
+                        return false;
+                    }
                 }
 
                 if (alsoDisable)

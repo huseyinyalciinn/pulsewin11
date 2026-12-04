@@ -125,7 +125,7 @@ namespace PulseWin11
         {
             try
             {
-                File.WriteAllText(RulesPath, _json.Serialize(rules), Encoding.UTF8);
+                StorageManager.WriteTextAtomic(RulesPath, _json.Serialize(rules));
             }
             catch { }
         }
@@ -158,7 +158,7 @@ namespace PulseWin11
                     ResultSummary = summary
                 });
                 if (list.Count > 150) list.RemoveRange(150, list.Count - 150);
-                File.WriteAllText(AuditLogPath, _json.Serialize(list), Encoding.UTF8);
+                StorageManager.WriteTextAtomic(AuditLogPath, _json.Serialize(list));
             }
             catch { }
         }

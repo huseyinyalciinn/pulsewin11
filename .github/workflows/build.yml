@@ -1,7 +1,9 @@
 name: Build
 
-# Compiles every pull request with the same script the release uses, so a change
-# that does not build with the Windows built-in C# 5 compiler is caught before merge.
+# Compiles every pull request with the same script the release uses, then runs the
+# freshly built program on the throwaway CI machine. A change that does not build
+# with the Windows built-in C# 5 compiler, crashes on start, or lets the disk cleanup
+# follow a junction is caught before merge.
 on:
   pull_request:
   workflow_dispatch:
@@ -20,3 +22,82 @@ jobs:
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
           if (-not (Test-Path .\PulseWin11.exe)) { throw "PulseWin11.exe was not generated" }
+
+      - name: Smoke test - command line
+        shell: powershell
+        run: |
+          function Run-Tool([string]$arguments, [int]$timeoutSec) {
+            $out = Join-Path $env:RUNNER_TEMP ("out_" + [guid]::NewGuid().ToString("N") + ".txt")
+            $p = Start-Process -FilePath .\PulseWin11.exe -ArgumentList $arguments -RedirectStandardOutput $out -PassThru -NoNewWindow
+            $null = $p.Handle
+            if (-not $p.WaitForExit($timeoutSec * 1000)) { $p.Kill(); throw "Timed out: $arguments" }
+            $text = ""
+            if (Test-Path $out) { $text = [string](Get-Content $out -Raw) }
+            Write-Host "--- PulseWin11.exe $arguments (exit $($p.ExitCode))"
+            Write-Host $text
+            return @{ Code = $p.ExitCode; Text = $text }
+          }
+
+          $r = Run-Tool "--version" 60
+          if ($r.Code -ne 0 -or $r.Text -notmatch "PulseWin11 v\d+\.\d+\.\d+") { throw "--version failed" }
+
+          $r = Run-Tool "--no-such-option" 60
+          if ($r.Code -ne 2) { throw "unknown option should exit with 2, got $($r.Code)" }
+
+          $r = Run-Tool "--self-audit" 300
+          if ($r.Code -ne 0 -or $r.Text -notmatch "Health Score:" -or $r.Text -notmatch "SELF-AUDIT") { throw "--self-audit failed" }
+
+      - name: Smoke test - main window
+        shell: powershell
+        run: |
+          $shots = Join-Path $env:RUNNER_TEMP "shots"
+          $p = Start-Process -FilePath .\PulseWin11.exe -ArgumentList "--capture-showcase $shots" -PassThru
+          $null = $p.Handle
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "The main window did not finish its tab walk-through" }
+          $n = (Get-ChildItem $shots -Filter *.png -ErrorAction SilentlyContinue | Measure-Object).Count
+          if ($n -ne 4) { throw "Expected 4 screenshots of the main window, found $n" }
+
+      - name: Smoke test - tray mode and single instance
+        shell: powershell
+        run: |
+          $first = Start-Process -FilePath .\PulseWin11.exe -ArgumentList "--tray" -PassThru
+          $null = $first.Handle
+          Start-Sleep -Seconds 10
+          if ($first.HasExited) { throw "Tray instance exited early (code $($first.ExitCode))" }
+          $second = Start-Process -FilePath .\PulseWin11.exe -ArgumentList "--tray" -PassThru
+          $null = $second.Handle
+          if (-not $second.WaitForExit(30000)) { $second.Kill(); $first.Kill(); throw "A second instance kept running" }
+          Start-Sleep -Seconds 2
+          if ($first.HasExited) { throw "The first instance died when a second one started" }
+          $first.Kill()
+
+      - name: Upload main window screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-screenshots
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+
+      # Last on purpose: this really deletes the CI machine's temporary files.
+      - name: Regression test - cleanup never follows a junction
+        shell: powershell
+        run: |
+          $victim = Join-Path $env:GITHUB_WORKSPACE "junction-victim"
+          New-Item -ItemType Directory -Force $victim | Out-Null
+          Set-Content (Join-Path $victim "keep.txt") "important"
+
+          $trap = Join-Path ([IO.Path]::GetTempPath()) "pulsewin11-junction-test"
+          New-Item -ItemType Directory -Force $trap | Out-Null
+          Set-Content (Join-Path $trap "junk.tmp") "x"
+          cmd /c mklink /J "$trap\link" "$victim" | Out-Null
+          if (-not (Test-Path "$trap\link\keep.txt")) { throw "Test setup failed: junction was not created" }
+
+          $p = Start-Process -FilePath .\PulseWin11.exe -ArgumentList "--clean-disk" -PassThru -NoNewWindow
+          $null = $p.Handle
+          if (-not $p.WaitForExit(600000)) { $p.Kill(); throw "--clean-disk timed out" }
+          if ($p.ExitCode -ne 0) { throw "--clean-disk exited with $($p.ExitCode)" }
+
+          if (-not (Test-Path (Join-Path $victim "keep.txt"))) { throw "REGRESSION: disk cleanup followed a junction and deleted a file outside the temp folder" }
+          if (Test-Path (Join-Path $trap "junk.tmp")) { throw "Disk cleanup did not delete an ordinary temp file" }
+          Write-Host "Junction target untouched, ordinary temp file removed."

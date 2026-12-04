@@ -1,46 +1,60 @@
-# 🛡️ Güvenlik Politikası, Sıfır Telemetri Taahhüdü ve Kod İmzalama (Security & Code Signing Policy)
+# Güvenlik Politikası
 
-**PulseWin11**, sistem düzeyinde çalışan bir Windows aracı olduğu için **%100 şeffaflık ve doğrulanabilir güvenlik (Zero-Trust Verification)** ilkeleriyle geliştirilmiştir.
+PulseWin11 sistem ayarlarını değiştirebilen bir araçtır. Bu belge programın neye dokunup neye dokunmadığını, indirdiğiniz dosyayı nasıl doğrulayacağınızı ve bir güvenlik açığını nasıl bildireceğinizi anlatır.
 
----
+## Veri ve ağ
 
-## 1. Sıfır Telemetri ve Ağ Gizliliği Garantisi (Zero-Telemetry Guarantee)
+- Program telemetri, kullanım istatistiği ya da cihaz kimliği toplamaz ve hiçbir sunucuya veri göndermez.
+- Tek ağ isteği, kullanıcı "Güncelleme" düğmesine bastığında GitHub'ın sürüm API'sine yapılan sorgudur. Otomatik indirme yapılmaz; yeni sürüm varsa yalnızca sürüm sayfası açılır.
+- DNS gecikme ölçümü, yalnızca kullanıcı başlattığında, listelenen DNS sunucularına ping gönderir.
+- Üçüncü taraf kütüphane ya da paket kullanılmaz. Program yalnızca Windows ile gelen .NET Framework ve Win32 API'leriyle derlenir.
 
-* **Veri Toplama Yoktur:** PulseWin11 hiçbir analitik, telemetri, cihaz kimliği veya kullanım istatistiği toplamaz; hiçbir uzak sunucuya veri göndermez.
-* **Sıfır Üçüncü Taraf DLL / NuGet Paketi:** Tedarik zinciri (*supply-chain*) saldırı riskini sıfıra indirmek için dış paket kullanılmaz; yalnızca Microsoft Windows işletim sisteminin yerleşik `.NET` ve `Win32` sistem kütüphaneleriyle derlenir.
-* **Yerel JSON Yedekleme:** Değiştirilen tüm Kayıt Defteri ve Servis ayarları yalnızca kendi bilgisayarınızda `%LOCALAPPDATA%\PulseWin11\Snapshots\` altında saklanır ve tek tıkla geri alınabilir.
-* **Sistem Güvenliğine Dokunmaz:** Windows Defender, Güvenlik Duvarı (Firewall), UAC ve Windows Update çekirdek bileşenlerini devre dışı bırakan tehlikeli ayarlar bilinçli olarak hariç tutulmuştur.
+## Programın dokunmadıkları
 
----
+Windows Defender, Güvenlik Duvarı, UAC ve Windows Update ayarlarını değiştiren kod yoktur. Defender'ın durumu yalnızca okunur ve kapalıysa kullanıcı uyarılır.
 
-## 2. Doğrulanabilir Derleme (Reproducible CI/CD & Build Provenance)
+## Değişiklikler ve yedekler
 
-İndirdiğiniz `PulseWin11.exe` dosyasının kaynak kodla birebir aynı olduğunu iki yolla doğrulayabilirsiniz:
+- Kayıt defteri ve servis değişikliklerinden önce özgün değer `%LOCALAPPDATA%\PulseWin11\Snapshots` klasörüne yazılır. Yedek yazılamazsa değişiklik uygulanmaz.
+- Dosya silen, uygulama kaldıran, servis durduran ve süreç sonlandıran işlemler, ne yapılacağını listeleyen bir onay penceresinden sonra çalışır. Komut satırı kipleri onay istemez.
+- Otopilot varsayılan olarak kapalıdır.
+- Güç planı, DNS, kaldırılan uygulamalar ve silinen dosyalar program içinden geri alınamaz.
 
-1. **GitHub Actions Provenance Doğrulaması:** Her sürüm Microsoft'un izole `windows-latest` bulut sunucularında [`.github/workflows/release.yml`](.github/workflows/release.yml) ile temiz kaynaktan derlenir ve kriptografik derleme kanıtı (*GitHub Artifact Attestation*) üretilir:
-   ```powershell
-   gh attestation verify PulseWin11.exe --owner huseyinyalciinn
-   ```
-2. **Kendi Bilgisayarınızda 2 Saniyede Derleme:** Hiçbir hazır `.exe` indirmeden kaynak kodu indirip Windows'un yerleşik `csc.exe` derleyicisiyle kendi `.exe` dosyanızı üretebilirsiniz:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\build.ps1
-   ```
+## Sürümlerin doğrulanması
 
----
+Her sürüm GitHub Actions üzerinde, bu depodaki [`release.yml`](.github/workflows/release.yml) iş akışıyla kaynak koddan derlenir. İş akışı dosyanın SHA-256 değerini ve bir derleme kanıtı (artifact attestation) üretir.
 
-## 3. Kod İmzalama Politikası (Code Signing Policy — SignPath Foundation)
+```powershell
+# 1. SHA-256 değerini sürüm sayfasındaki SHA256SUMS.txt ile karşılaştırın
+Get-FileHash .\PulseWin11.exe -Algorithm SHA256
 
-Ücretsiz kod imzalama altyapısı (**[SignPath.io](https://signpath.io)** / **SignPath Foundation**) kapsamında imzalanan sürümler için yetkilendirme rolleri:
+# 2. Dosyanın bu depodaki iş akışı tarafından derlendiğini doğrulayın (GitHub CLI gerekir)
+gh attestation verify .\PulseWin11.exe --owner huseyinyalciinn
+```
 
-* **Geliştirici & Onaylayıcı (Author / Reviewer / Approver):** [Hüseyin Yalçın (`@huseyinyalciinn`)](https://github.com/huseyinyalciinn)
-* **Gizlilik Taahhüdü:** Bu program kullanıcı onayı olmadan kendi ağ iletişimi dışında hiçbir bilgiyi üçüncü taraflara aktarmaz.
+Kaynak kodu kendiniz de derleyebilirsiniz:
 
----
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
 
-## 4. Güvenlik Açığı Bildirimi (Reporting a Vulnerability)
+Derleme bit düzeyinde tekrarlanabilir değildir: Windows'un yerleşik derleyicisi her derlemede farklı bir dosya üretir. Kendi derlediğiniz dosyanın SHA-256 değeri bu yüzden yayınlanan dosyayla aynı olmaz.
 
-Bir güvenlik bulgusu tespit ederseniz lütfen doğrudan geliştiriciye bildirin:
-* **E-posta:** `huseyinyalciinn@gmail.com`
-* **X (Twitter):** [@Huseyinyallcin](https://x.com/Huseyinyallcin)
+## Kod imzalama
 
-Bildirimler 48 saat içinde incelenir ve doğrulanan bulgular için yama sürümü yayınlanır.
+Sürümler **henüz dijital olarak imzalanmıyor**. Bu nedenle Windows SmartScreen ilk çalıştırmada uyarı gösterir. Açık kaynak projelere ücretsiz imzalama sağlayan [SignPath Foundation](https://signpath.org) üzerinden imzalama planlanıyor. İmzalama başladığında bu bölüm, imzalayan sertifikanın bilgileriyle güncellenecek.
+
+## Bilinen sınırlamalar
+
+- Yedek dosyaları kullanıcının kendi profil klasöründe durur ve o kullanıcı adına çalışan her program tarafından değiştirilebilir. Program yönetici olarak çalışırken bu dosyalardan okuduğu servis adlarını ve karantina kayıtlarını kullanmadan önce doğrular; yine de yedeklerin yalnızca yöneticilerin yazabildiği bir konuma taşınması planlanıyor.
+- Disk temizliği klasör bağlantılarına girmez. Denetim ile silme arasında kuramsal bir yarış penceresi vardır.
+- İmza doğrulaması iptal listelerini (revocation) denetlemez.
+
+## Güvenlik açığı bildirme
+
+Bir açık bulduysanız lütfen herkese açık bir issue açmayın.
+
+- GitHub'da bu deponun **Security** sekmesinde "Report a vulnerability" bağlantısı görünüyorsa onu kullanın, ya da
+- `huseyinyalciinn@gmail.com` adresine yazın.
+
+Bildiriminizde etkilenen sürümü, adımları ve mümkünse bir örnek ekleyin. Doğrulanan açıklar için düzeltme yayınlanır ve [CHANGELOG.md](CHANGELOG.md) dosyasında belirtilir.

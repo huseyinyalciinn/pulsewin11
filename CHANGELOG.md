@@ -1,0 +1,60 @@
+# Değişiklik Günlüğü
+
+Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izler. Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) kurallarına uyar.
+
+## [2.4.0-rc.1] - 2026-12-04
+
+Ön sürüm. Güvenlik ve güvenilirlik odaklıdır; yeni özellik içermez.
+
+### Güvenlik
+
+- Disk temizliği artık klasör bağlantılarına (junction) ve sembolik bağlantılara girmiyor. Önceden, geçici klasöre konan bir bağlantı temizliği başka klasörlere yönlendirebiliyordu.
+- Servis geri yüklemede yedek dosyasından okunan ad, kurulu servis listesinde yoksa kullanılmıyor.
+- Karantinadan geri yüklemede kayıt doğrulanıyor ve var olan bir dosyanın üzerine yazılmıyor.
+- Sistem araçları (`sc.exe`, `powercfg.exe`, `powershell.exe` vb.) tam yolla başlatılıyor.
+- Adında "update" geçen üçüncü taraf servisler artık "durdurulabilir" olarak önerilmiyor.
+- PowerShell çağrılarından `-ExecutionPolicy Bypass` kaldırıldı.
+
+### Değişenler
+
+- **Otopilot varsayılan olarak kapalı.** Açıldığında tercih hatırlanır.
+- Uygulama kaldırma, servis durdurma, disk temizliği, karantina, profil içe aktarma ve tek tık iyileştirme öncesinde onay penceresi gösteriliyor.
+- Kaldırılacak uygulamalar ve servisler ön seçili gelmiyor.
+- `install.ps1` oturum açılışında başlatmayı yalnızca `-EnableAutostart` ile ekliyor.
+- Bilinmeyen komut satırı seçeneği artık pencereyi açmıyor; yardım metnini yazdırıp `2` koduyla çıkıyor.
+- Araç çağrılarındaki zaman aşımları gerçekten uygulanıyor; takılan araç sonlandırılıyor.
+
+### Eklenenler
+
+- Aynı oturumda tek kopya: ikinci başlatma, açık olan pencereyi öne getirir.
+- `--help` ve `--version` seçenekleri; komut satırı çıktısı terminalde görünür.
+- Hata günlüğü: `%LOCALAPPDATA%\PulseWin11\pulsewin11.log`.
+- Pull request'lerde derleme ve Windows üzerinde çalıştırma testleri.
+
+### Düzeltilenler
+
+- Uygulama kaldırma, servis durdurma ve geri yükleme noktası oluşturma artık gerçek sonucu bildiriyor.
+- Yedek dosyası yazılamazsa değişiklik uygulanmıyor; bozuk bir yedek dosyası üzerine yazılmadan önce kenara kopyalanıyor.
+- Ayar dosyaları atomik olarak yazılıyor; yarıda kesilen bir yazma dosyayı bozmuyor.
+- Geri almada kayıt defteri değerinin özgün türü korunuyor; yedeği olmayan ilke değerleri siliniyor.
+- Başlangıç öğeleri devre dışı bırakılıp açıldığında değer türü korunuyor.
+- Güncelleme denetimi yalnızca daha yüksek bir sürüm varsa bildirim gösteriyor.
+- Pencere başlığı, güncelleme denetimi ve komut satırı çıktısı aynı sürüm numarasını kullanıyor.
+
+## [2.3.0] - 2026-12-02
+
+- Güncelleme denetimi, pil sağlığı raporu ve teknisyen raporu eklendi.
+- Web sitesi ve ekran görüntüleri güncellendi.
+
+## [2.2.0] - 2026-12-02
+
+- Sekiz dilli arayüz altyapısı (Arapça için sağdan sola düzen), kayıt yolu önizlemesi ve paylaşılabilir skor kartı.
+
+## [2.0.0] - 2026-11-27
+
+- İlk açık kaynak sürüm.
+
+[2.4.0-rc.1]: https://github.com/huseyinyalciinn/pulsewin11/compare/v2.3.0...v2.4.0-rc.1
+[2.3.0]: https://github.com/huseyinyalciinn/pulsewin11/compare/v2.2.0...v2.3.0
+[2.2.0]: https://github.com/huseyinyalciinn/pulsewin11/compare/v2.0.0...v2.2.0
+[2.0.0]: https://github.com/huseyinyalciinn/pulsewin11/releases/tag/v2.0.0

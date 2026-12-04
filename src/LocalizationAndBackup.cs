@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
+using System.Threading;
 using System.Web.Script.Serialization;
 
 namespace PulseWin11
@@ -214,6 +216,9 @@ namespace PulseWin11
 
         public static bool RestartAsAdmin()
         {
+            // The elevated copy must not find this instance still holding the
+            // single-instance lock, or it would exit at once and leave no window open.
+            SingleInstance.Release();
             try
             {
                 string exePath = Process.GetCurrentProcess().MainModule.FileName;
@@ -226,7 +231,168 @@ namespace PulseWin11
                 Process.Start(psi);
                 return true;
             }
-            catch { return false; }
+            catch
+            {
+                // UAC was declined or the start failed: this instance keeps running.
+                SingleInstance.TryAcquire();
+                return false;
+            }
+        }
+    }
+
+    // Plain-text log next to the settings (%LOCALAPPDATA%\PulseWin11\pulsewin11.log).
+    // Failures that used to vanish in empty catch blocks are written here so a problem
+    // report can include what actually went wrong. Rolls over at 1 MB, keeps one old file.
+    public static class AppLog
+    {
+        private static readonly object _lock = new object();
+
+        public static string LogPath
+        {
+            get { return Path.Combine(StorageManager.BaseDir, "pulsewin11.log"); }
+        }
+
+        public static void Write(string message)
+        {
+            try
+            {
+                lock (_lock)
+                {
+                    string path = LogPath;
+                    FileInfo fi = new FileInfo(path);
+                    if (fi.Exists && fi.Length > 1048576)
+                    {
+                        string old = path + ".1";
+                        if (File.Exists(old)) File.Delete(old);
+                        File.Move(path, old);
+                    }
+                    File.AppendAllText(path,
+                        DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + message + Environment.NewLine,
+                        Encoding.UTF8);
+                }
+            }
+            catch { }
+        }
+    }
+
+    // Only one window/tray instance runs per Windows session. A second start asks the
+    // first one to show its window and exits, so two copies never evaluate the autopilot
+    // rules or write the same JSON files at once. Command-line modes are not affected.
+    public static class SingleInstance
+    {
+        private const string MutexName = "Local\\PulseWin11_SingleInstance";
+        private const string ShowEventName = "Local\\PulseWin11_ShowWindow";
+        private static Mutex _mutex;
+        private static EventWaitHandle _showEvent;
+
+        // True when this process now owns the lock; false when another instance has it.
+        public static bool TryAcquire()
+        {
+            if (_mutex != null) return true;
+            try
+            {
+                bool createdNew;
+                Mutex m = new Mutex(true, MutexName, out createdNew);
+                if (!createdNew)
+                {
+                    m.Dispose();
+                    return false;
+                }
+                _mutex = m;
+                return true;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // The lock belongs to an elevated instance this process may not open.
+                return false;
+            }
+            catch (Exception ex)
+            {
+                // If the lock cannot be checked at all, starting is better than refusing.
+                AppLog.Write("Single-instance check failed: " + ex.Message);
+                return true;
+            }
+        }
+
+        public static void Release()
+        {
+            try
+            {
+                if (_mutex != null)
+                {
+                    _mutex.ReleaseMutex();
+                    _mutex.Dispose();
+                }
+            }
+            catch { }
+            _mutex = null;
+        }
+
+        // Called by a second instance before it exits.
+        public static void SignalExistingInstance()
+        {
+            try
+            {
+                using (EventWaitHandle ev = EventWaitHandle.OpenExisting(ShowEventName))
+                {
+                    ev.Set();
+                }
+            }
+            catch { }
+        }
+
+        // Called by the first instance: runs onShowRequested (on a background thread)
+        // every time another start asks for the window.
+        public static void ListenForShowRequests(Action onShowRequested)
+        {
+            try
+            {
+                _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
+                Thread t = new Thread(delegate()
+                {
+                    while (true)
+                    {
+                        try
+                        {
+                            _showEvent.WaitOne();
+                            onShowRequested();
+                        }
+                        catch { return; }
+                    }
+                });
+                t.IsBackground = true;
+                t.Start();
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write("Show-window listener failed: " + ex.Message);
+            }
+        }
+    }
+
+    // The program is built as a Windows (GUI) executable, so a terminal does not hand it
+    // a console. For the command-line modes this attaches to the terminal that started
+    // the program, unless the output is already redirected to a file or a pipe.
+    public static class ConsoleHelper
+    {
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool AttachConsole(int dwProcessId);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr GetStdHandle(int nStdHandle);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern uint GetFileType(IntPtr hFile);
+
+        public static void AttachToParentIfNeeded()
+        {
+            try
+            {
+                IntPtr h = GetStdHandle(-11); // STD_OUTPUT_HANDLE
+                bool redirected = h != IntPtr.Zero && h != new IntPtr(-1) && GetFileType(h) != 0;
+                if (!redirected) AttachConsole(-1); // ATTACH_PARENT_PROCESS
+            }
+            catch { }
         }
     }
 
@@ -325,16 +491,62 @@ namespace PulseWin11
         private static string SvcBackupsPath { get { return Path.Combine(SnapshotsDir, "service_state_backup.json"); } }
         private static string QuarantineManifestPath { get { return Path.Combine(QuarantineDir, "manifest.json"); } }
 
+        // Writes to a temporary file and swaps it in, keeping the previous version as
+        // .bak. A crash or power loss in the middle can no longer leave a half-written
+        // file behind. Returns false (and logs why) when the file could not be written.
+        public static bool WriteTextAtomic(string path, string content)
+        {
+            try
+            {
+                string tmp = path + ".tmp";
+                File.WriteAllText(tmp, content, Encoding.UTF8);
+                if (File.Exists(path))
+                {
+                    File.Replace(tmp, path, path + ".bak");
+                }
+                else
+                {
+                    File.Move(tmp, path);
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write("Could not write " + path + ": " + ex.Message);
+                return false;
+            }
+        }
+
+        // Reads a JSON file. A file that exists but cannot be parsed is copied aside as
+        // .corrupt-<time> before null is returned, so the next save does not silently
+        // overwrite the only copy of the user's backups.
+        private static T LoadJson<T>(string path) where T : class
+        {
+            if (!File.Exists(path)) return null;
+            try
+            {
+                return _json.Deserialize<T>(File.ReadAllText(path, Encoding.UTF8));
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write("Could not read " + path + ": " + ex.Message);
+                try
+                {
+                    File.Copy(path, path + ".corrupt-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"), false);
+                }
+                catch { }
+                return null;
+            }
+        }
+
         public static AppConfig Config = LoadConfig();
 
         public static AppConfig LoadConfig()
         {
             try
             {
-                if (File.Exists(ConfigPath))
                 {
-                    string raw = File.ReadAllText(ConfigPath, Encoding.UTF8);
-                    AppConfig cfg = _json.Deserialize<AppConfig>(raw);
+                    AppConfig cfg = LoadJson<AppConfig>(ConfigPath);
                     if (cfg != null)
                     {
                         if (cfg.TrustedPaths == null) cfg.TrustedPaths = new List<string>();
@@ -354,7 +566,7 @@ namespace PulseWin11
             {
                 Config.LanguageCode = Loc.CurrentLang;
                 Config.IsEnglish = Loc.IsEnglish;
-                File.WriteAllText(ConfigPath, _json.Serialize(Config), Encoding.UTF8);
+                WriteTextAtomic(ConfigPath, _json.Serialize(Config));
             }
             catch { }
         }
@@ -363,10 +575,8 @@ namespace PulseWin11
         {
             try
             {
-                if (File.Exists(RegBackupsPath))
                 {
-                    string raw = File.ReadAllText(RegBackupsPath, Encoding.UTF8);
-                    List<RegistryBackupEntry> list = _json.Deserialize<List<RegistryBackupEntry>>(raw);
+                    List<RegistryBackupEntry> list = LoadJson<List<RegistryBackupEntry>>(RegBackupsPath);
                     Dictionary<string, RegistryBackupEntry> dict = new Dictionary<string, RegistryBackupEntry>(StringComparer.OrdinalIgnoreCase);
                     if (list != null)
                         foreach (RegistryBackupEntry item in list)
@@ -378,23 +588,21 @@ namespace PulseWin11
             return new Dictionary<string, RegistryBackupEntry>(StringComparer.OrdinalIgnoreCase);
         }
 
-        public static void SaveRegistryBackups(Dictionary<string, RegistryBackupEntry> dict)
+        public static bool SaveRegistryBackups(Dictionary<string, RegistryBackupEntry> dict)
         {
             try
             {
-                File.WriteAllText(RegBackupsPath, _json.Serialize(new List<RegistryBackupEntry>(dict.Values)), Encoding.UTF8);
+                return WriteTextAtomic(RegBackupsPath, _json.Serialize(new List<RegistryBackupEntry>(dict.Values)));
             }
-            catch { }
+            catch { return false; }
         }
 
         public static Dictionary<string, ServiceBackupEntry> LoadServiceBackups()
         {
             try
             {
-                if (File.Exists(SvcBackupsPath))
                 {
-                    string raw = File.ReadAllText(SvcBackupsPath, Encoding.UTF8);
-                    List<ServiceBackupEntry> list = _json.Deserialize<List<ServiceBackupEntry>>(raw);
+                    List<ServiceBackupEntry> list = LoadJson<List<ServiceBackupEntry>>(SvcBackupsPath);
                     Dictionary<string, ServiceBackupEntry> dict = new Dictionary<string, ServiceBackupEntry>(StringComparer.OrdinalIgnoreCase);
                     if (list != null)
                         foreach (ServiceBackupEntry item in list)
@@ -406,23 +614,21 @@ namespace PulseWin11
             return new Dictionary<string, ServiceBackupEntry>(StringComparer.OrdinalIgnoreCase);
         }
 
-        public static void SaveServiceBackups(Dictionary<string, ServiceBackupEntry> dict)
+        public static bool SaveServiceBackups(Dictionary<string, ServiceBackupEntry> dict)
         {
             try
             {
-                File.WriteAllText(SvcBackupsPath, _json.Serialize(new List<ServiceBackupEntry>(dict.Values)), Encoding.UTF8);
+                return WriteTextAtomic(SvcBackupsPath, _json.Serialize(new List<ServiceBackupEntry>(dict.Values)));
             }
-            catch { }
+            catch { return false; }
         }
 
         public static List<QuarantineEntry> LoadQuarantineList()
         {
             try
             {
-                if (File.Exists(QuarantineManifestPath))
                 {
-                    string raw = File.ReadAllText(QuarantineManifestPath, Encoding.UTF8);
-                    List<QuarantineEntry> list = _json.Deserialize<List<QuarantineEntry>>(raw);
+                    List<QuarantineEntry> list = LoadJson<List<QuarantineEntry>>(QuarantineManifestPath);
                     if (list != null) return list;
                 }
             }
@@ -434,7 +640,7 @@ namespace PulseWin11
         {
             try
             {
-                File.WriteAllText(QuarantineManifestPath, _json.Serialize(list), Encoding.UTF8);
+                WriteTextAtomic(QuarantineManifestPath, _json.Serialize(list));
             }
             catch { }
         }

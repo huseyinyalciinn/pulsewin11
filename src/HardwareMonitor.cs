@@ -479,6 +479,27 @@ namespace PulseWin11
             return false;
         }
 
+        // True only when `latest` is a higher version than `current`. Tags look like
+        // "v2.4.0" or "v2.4.0-rc.1"; a suffix after '-' is ignored. The old check
+        // treated any difference as "new version", including an older latest release.
+        public static bool IsNewerVersion(string latest, string current)
+        {
+            Version l;
+            Version c;
+            if (!TryParseTag(latest, out l) || !TryParseTag(current, out c)) return false;
+            return l > c;
+        }
+
+        private static bool TryParseTag(string tag, out Version version)
+        {
+            version = null;
+            if (string.IsNullOrWhiteSpace(tag)) return false;
+            string t = tag.Trim().TrimStart('v', 'V');
+            int dash = t.IndexOf('-');
+            if (dash >= 0) t = t.Substring(0, dash);
+            return Version.TryParse(t, out version);
+        }
+
         public static string CheckGitHubUpdate(string currentTag)
         {
             try
@@ -499,7 +520,7 @@ namespace PulseWin11
                         if (q1 > 0 && q2 > q1)
                         {
                             string latest = json.Substring(q1 + 1, q2 - q1 - 1);
-                            if (!string.Equals(latest.TrimStart('v'), currentTag.TrimStart('v'), StringComparison.OrdinalIgnoreCase))
+                            if (IsNewerVersion(latest, currentTag))
                             {
                                 return Loc.T("🎉 Yeni sürüm mevcut: " + latest + " — İndirme sayfası açılıyor...",
                                              "🎉 New version available: " + latest + " — Opening release page...");
@@ -613,6 +634,7 @@ namespace PulseWin11
                     {
                         try { p.Kill(); } catch { }
                         output = Loc.T("Komut zaman aşımına uğradı: ", "Command timed out: ") + Path.GetFileName(psi.FileName);
+                        AppLog.Write("Timed out and terminated: " + psi.FileName + " " + arguments);
                         return -1;
                     }
                     p.WaitForExit(); // lets the asynchronous readers drain
@@ -628,6 +650,7 @@ namespace PulseWin11
             catch (Exception ex)
             {
                 output = ex.Message;
+                AppLog.Write("Could not run " + fileName + ": " + ex.Message);
                 return -1;
             }
         }

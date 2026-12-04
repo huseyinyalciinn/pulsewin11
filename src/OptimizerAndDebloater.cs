@@ -404,7 +404,11 @@ namespace PulseWin11
 
             try
             {
+                // The original values are written to the backup file before anything is
+                // changed. If the backup cannot be saved, the tweak is not applied, so a
+                // change can never exist without a way back.
                 Dictionary<string, RegistryBackupEntry> backups = StorageManager.LoadRegistryBackups();
+                bool backupsChanged = false;
                 foreach (RegActionSpec a in tweak.Actions)
                 {
                     string bKey = tweak.Id + "|" + a.Hive + "|" + a.SubKey + "|" + a.ValueName;
@@ -424,7 +428,7 @@ namespace PulseWin11
                             {
                                 entry.ExistedBefore = true;
                                 entry.ValueKind = existing.GetValueKind(a.ValueName).ToString();
-                                entry.OldValueString = Convert.ToString(existing.GetValue(a.ValueName));
+                                entry.OldValueString = Convert.ToString(existing.GetValue(a.ValueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames));
                             }
                             else
                             {
@@ -432,8 +436,17 @@ namespace PulseWin11
                             }
                         }
                         backups[bKey] = entry;
+                        backupsChanged = true;
                     }
+                }
+                if (backupsChanged && !StorageManager.SaveRegistryBackups(backups))
+                {
+                    error = Loc.T("Yedek dosyası yazılamadığı için ayar uygulanmadı.", "The tweak was not applied because its backup could not be saved.");
+                    return false;
+                }
 
+                foreach (RegActionSpec a in tweak.Actions)
+                {
                     using (RegistryKey writable = GetRoot(a.Hive).CreateSubKey(a.SubKey))
                     {
                         if (writable == null)
@@ -444,7 +457,6 @@ namespace PulseWin11
                         writable.SetValue(a.ValueName, a.TargetValue, a.Kind);
                     }
                 }
-                StorageManager.SaveRegistryBackups(backups);
                 return true;
             }
             catch (Exception ex)
@@ -481,12 +493,30 @@ namespace PulseWin11
                             }
                             else
                             {
-                                if (a.Kind == RegistryValueKind.DWord)
+                                // Put the value back with the type it had, not the type
+                                // of the tweak that replaced it.
+                                RegistryValueKind kind = a.Kind;
+                                if (!string.IsNullOrEmpty(snap.ValueKind))
+                                {
+                                    try { kind = (RegistryValueKind)Enum.Parse(typeof(RegistryValueKind), snap.ValueKind); }
+                                    catch { kind = a.Kind; }
+                                }
+                                if (kind == RegistryValueKind.DWord)
                                     writable.SetValue(a.ValueName, Convert.ToInt32(snap.OldValueString), RegistryValueKind.DWord);
+                                else if (kind == RegistryValueKind.QWord)
+                                    writable.SetValue(a.ValueName, Convert.ToInt64(snap.OldValueString), RegistryValueKind.QWord);
+                                else if (kind == RegistryValueKind.ExpandString)
+                                    writable.SetValue(a.ValueName, snap.OldValueString, RegistryValueKind.ExpandString);
                                 else
                                     writable.SetValue(a.ValueName, snap.OldValueString, RegistryValueKind.String);
                             }
                             backups.Remove(bKey);
+                        }
+                        else if (a.SubKey.IndexOf(@"\Policies\", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            // No snapshot for a policy value: removing it returns Windows to
+                            // "not configured". Writing a default would leave a policy behind.
+                            writable.DeleteValue(a.ValueName, false);
                         }
                         else
                         {

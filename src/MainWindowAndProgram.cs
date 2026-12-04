@@ -172,6 +172,12 @@ namespace PulseWin11
             Activate();
         }
 
+        // Called when a second copy of the program is started: show this window instead.
+        public void BringToFront()
+        {
+            RestoreFromTray();
+        }
+
         public void MinimizeToTray()
         {
             Hide();
@@ -2575,53 +2581,128 @@ namespace PulseWin11
 
     public static class Program
     {
+        private static bool _uiErrorShown = false;
+
         [STAThread]
         public static int Main(string[] args)
         {
             NativeMethods.SetProcessDPIAware();
+            AppDomain.CurrentDomain.UnhandledException += delegate(object sender, UnhandledExceptionEventArgs e)
+            {
+                AppLog.Write("Unhandled exception: " + e.ExceptionObject);
+            };
 
+            bool trayMode = false;
             if (args != null && args.Length > 0)
             {
                 string flag = args[0].ToLowerInvariant();
-                if (flag == "--selftest" || flag == "--self-audit")
-                {
-                    return RunSelfTest();
-                }
-                if (flag == "--clean-ram")
-                {
-                    MemoryCleanResult r = MemoryCleanerEngine.CleanMemory(true);
-                    Console.WriteLine(string.Format("RAM Cleaned: {0}% -> {1}% (+{2})", r.BeforePercent, r.AfterPercent, Loc.FormatBytes(r.GainedBytes)));
-                    return 0;
-                }
-                if (flag == "--clean-disk")
-                {
-                    List<DiskCategoryItem> cats = DiskCleanupEngine.BuildCategories();
-                    int del;
-                    long freed = DiskCleanupEngine.CleanSelected(cats, out del);
-                    Console.WriteLine(string.Format("Disk Cleaned: {0} ({1} files)", Loc.FormatBytes(freed), del));
-                    return 0;
-                }
-                if (flag == "--auto-heal")
-                {
-                    Console.WriteLine(AutopilotAndAuditEngine.RunOneClickAutoHeal());
-                    return 0;
-                }
-                if (flag == "--capture-showcase")
-                {
-                    string outDir = args.Length > 1 ? args[1] : StorageManager.BaseDir;
-                    return RunShowcaseCapture(outDir);
-                }
                 if (flag == "--tray")
                 {
-                    Application trayApp = new Application();
-                    trayApp.Run(new MainWindow(true));
-                    return 0;
+                    trayMode = true;
+                }
+                else
+                {
+                    ConsoleHelper.AttachToParentIfNeeded();
+                    return RunCommandLine(flag, args);
                 }
             }
 
+            // Window and tray modes: only one instance per session.
+            if (!SingleInstance.TryAcquire())
+            {
+                SingleInstance.SignalExistingInstance();
+                return 0;
+            }
+
             Application app = new Application();
-            app.Run(new MainWindow(false));
+            app.DispatcherUnhandledException += delegate(object sender, DispatcherUnhandledExceptionEventArgs e)
+            {
+                // Log every UI error, keep the window alive, and tell the user once.
+                AppLog.Write("UI exception: " + e.Exception);
+                e.Handled = true;
+                if (_uiErrorShown) return;
+                _uiErrorShown = true;
+                try
+                {
+                    System.Windows.MessageBox.Show(
+                        Loc.T("Beklenmeyen bir hata oluştu. Ayrıntılar günlük dosyasına yazıldı:\n\n",
+                              "An unexpected error occurred. Details were written to the log file:\n\n") + AppLog.LogPath,
+                        "PulseWin11", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                catch { }
+            };
+
+            MainWindow win = new MainWindow(trayMode);
+            SingleInstance.ListenForShowRequests(delegate
+            {
+                win.Dispatcher.BeginInvoke(new Action(win.BringToFront));
+            });
+            app.Run(win);
+            SingleInstance.Release();
             return 0;
+        }
+
+        private static void PrintUsage()
+        {
+            Console.WriteLine("PulseWin11 " + SystemExtraTools.AppVersionTag);
+            Console.WriteLine();
+            Console.WriteLine("Usage: PulseWin11.exe [option]");
+            Console.WriteLine("  (no option)    Open the main window");
+            Console.WriteLine("  --tray         Start minimized to the system tray");
+            Console.WriteLine("  --self-audit   Print the 0-100 health score and findings (changes nothing)");
+            Console.WriteLine("  --clean-ram    Trim background memory, skipping the foreground app");
+            Console.WriteLine("  --clean-disk   Delete temporary files and caches (permanent)");
+            Console.WriteLine("  --auto-heal    RAM trim + disk cleanup + recommended tweaks, without asking");
+            Console.WriteLine("  --version      Print the version");
+            Console.WriteLine("  --help         Show this text");
+            Console.WriteLine();
+            Console.WriteLine("Exit codes: 0 = done, 2 = unknown option");
+        }
+
+        private static int RunCommandLine(string flag, string[] args)
+        {
+            if (flag == "--selftest" || flag == "--self-audit")
+            {
+                return RunSelfTest();
+            }
+            if (flag == "--clean-ram")
+            {
+                MemoryCleanResult r = MemoryCleanerEngine.CleanMemory(true);
+                Console.WriteLine(string.Format("RAM Cleaned: {0}% -> {1}% (+{2})", r.BeforePercent, r.AfterPercent, Loc.FormatBytes(r.GainedBytes)));
+                return 0;
+            }
+            if (flag == "--clean-disk")
+            {
+                List<DiskCategoryItem> cats = DiskCleanupEngine.BuildCategories();
+                int del;
+                long freed = DiskCleanupEngine.CleanSelected(cats, out del);
+                Console.WriteLine(string.Format("Disk Cleaned: {0} ({1} files)", Loc.FormatBytes(freed), del));
+                return 0;
+            }
+            if (flag == "--auto-heal")
+            {
+                Console.WriteLine(AutopilotAndAuditEngine.RunOneClickAutoHeal());
+                return 0;
+            }
+            if (flag == "--capture-showcase")
+            {
+                string outDir = args.Length > 1 ? args[1] : StorageManager.BaseDir;
+                return RunShowcaseCapture(outDir);
+            }
+            if (flag == "--version")
+            {
+                Console.WriteLine("PulseWin11 " + SystemExtraTools.AppVersionTag);
+                return 0;
+            }
+            if (flag == "--help" || flag == "-h" || flag == "/?")
+            {
+                PrintUsage();
+                return 0;
+            }
+            Console.WriteLine("Unknown option: " + args[0]);
+            Console.WriteLine();
+            PrintUsage();
+            return 2;
         }
 
         private static int RunSelfTest()
@@ -2640,7 +2721,7 @@ namespace PulseWin11
 
             List<AutomationRule> rules = AutopilotAndAuditEngine.LoadOrCreateDefaultRules();
             Console.WriteLine("Programmable Autopilot Rules Loaded: " + rules.Count);
-            Console.WriteLine("SELF-TEST " + SystemExtraTools.AppVersionTag + " PASSED OK");
+            Console.WriteLine("SELF-AUDIT " + SystemExtraTools.AppVersionTag + " COMPLETE");
             return 0;
         }
 

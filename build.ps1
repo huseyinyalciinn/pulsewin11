@@ -59,7 +59,7 @@ $argsList = @(
     "/r:`"$fwDir\System.Web.Extensions.dll`""
 ) + ($csFiles | ForEach-Object { "`"$_`"" })
 
-Write-Host "Compiling PulseWin11 v2.0 Autonomous Edition..."
+Write-Host "Compiling PulseWin11..."
 & $csc $argsList
 if ($LASTEXITCODE -ne 0) {
     throw "Compilation failed with exit code $LASTEXITCODE"

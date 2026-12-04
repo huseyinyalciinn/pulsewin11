@@ -268,7 +268,7 @@ namespace PulseWin11
                 string clean = SignatureVerifier.ExtractExecutablePath(path);
                 if (!string.IsNullOrEmpty(clean) && File.Exists(clean))
                 {
-                    Process.Start("explorer.exe", "/select,\"" + clean + "\"");
+                    Process.Start(CommandRunner.ResolveToolPath("explorer.exe"), "/select,\"" + clean + "\"");
                 }
             }
             catch { }

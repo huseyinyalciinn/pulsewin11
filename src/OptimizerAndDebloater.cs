@@ -526,7 +526,7 @@ namespace PulseWin11
             try
             {
                 string psOut = CommandRunner.RunCapture("powershell.exe",
-                    "-NoProfile -ExecutionPolicy Bypass -Command \"Get-AppxPackage | Select-Object -ExpandProperty Name\"", 5000);
+                    "-NoProfile -Command \"Get-AppxPackage | Select-Object -ExpandProperty Name\"", 60000);
                 if (!string.IsNullOrWhiteSpace(psOut))
                 {
                     string[] lines = psOut.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
@@ -541,7 +541,8 @@ namespace PulseWin11
                         if (installed.Contains(c.PackagePattern))
                         {
                             c.FullPackageName = c.PackagePattern;
-                            c.IsSelected = true;
+                            // Nothing is pre-selected: the user picks what to remove.
+                            c.IsSelected = false;
                             found.Add(c);
                         }
                     }
@@ -551,12 +552,23 @@ namespace PulseWin11
             return found;
         }
 
+        // Removes the app for the current user and reports whether it is really gone.
+        // The package name ends up inside a PowerShell command line, so only the plain
+        // characters that real package names use are accepted.
         public static bool RemoveBloatApp(string packageName)
         {
-            string res = CommandRunner.RunCapture("powershell.exe",
-                string.Format("-NoProfile -ExecutionPolicy Bypass -Command \"Get-AppxPackage -Name '{0}' | Remove-AppxPackage -ErrorAction SilentlyContinue\"", packageName),
-                12000);
-            return true;
+            if (string.IsNullOrEmpty(packageName)) return false;
+            for (int i = 0; i < packageName.Length; i++)
+            {
+                char c = packageName[i];
+                if (!(char.IsLetterOrDigit(c) || c == '.' || c == '-' || c == '_')) return false;
+            }
+
+            string output;
+            int exitCode = CommandRunner.Run("powershell.exe",
+                string.Format("-NoProfile -Command \"Get-AppxPackage -Name '{0}' | Remove-AppxPackage -ErrorAction SilentlyContinue; if (Get-AppxPackage -Name '{0}') {{ exit 1 }} else {{ exit 0 }}\"", packageName),
+                120000, out output);
+            return exitCode == 0;
         }
     }
 }

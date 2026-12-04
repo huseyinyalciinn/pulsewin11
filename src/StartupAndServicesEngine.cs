@@ -319,7 +319,10 @@ namespace PulseWin11
                         else if (!isSvchostOrWin)
                         {
                             cat = Loc.T("Üçüncü Taraf Servis", "3rd-Party Service");
-                            safeToStop = (sName.IndexOf("update", StringComparison.OrdinalIgnoreCase) >= 0);
+                            // Third-party services are never suggested for stopping. Matching on the
+                            // word "update" used to flag browser and driver updaters, and turning
+                            // those off silently stops security updates.
+                            safeToStop = false;
                         }
                         else
                         {
@@ -356,7 +359,8 @@ namespace PulseWin11
                             SignatureBadge = Loc.IsEnglish ? sig.StatusBadgeEn : sig.StatusBadgeTr,
                             IsUnsignedOrSuspicious = susp,
                             IsSafeToStop = safeToStop,
-                            IsSelected = (safeToStop && running && _bloatTelemetryServices.Contains(sName))
+                            // Nothing is pre-selected: the user picks what to stop.
+                            IsSelected = false
                         });
                     }
                     catch { }
@@ -380,6 +384,72 @@ namespace PulseWin11
             return rows;
         }
 
+        // Returns the installed service's own name for the given name, or null when no
+        // such service exists. Names are only ever passed to sc.exe after this check, so a
+        // value read from the JSON backup file cannot smuggle extra sc.exe parameters in.
+        private static string ResolveInstalledServiceName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return null;
+            string found = null;
+            try
+            {
+                ServiceController[] all = ServiceController.GetServices();
+                for (int i = 0; i < all.Length; i++)
+                {
+                    try
+                    {
+                        if (found == null && string.Equals(all[i].ServiceName, name, StringComparison.OrdinalIgnoreCase))
+                        {
+                            found = all[i].ServiceName;
+                        }
+                    }
+                    catch { }
+                    finally
+                    {
+                        try { all[i].Dispose(); } catch { }
+                    }
+                }
+            }
+            catch
+            {
+                return null;
+            }
+            if (found != null && found.IndexOf('"') >= 0) return null;
+            return found;
+        }
+
+        private static int ReadServiceStartValue(string serviceName)
+        {
+            try
+            {
+                using (RegistryKey sk = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\" + serviceName, false))
+                {
+                    if (sk != null) return Convert.ToInt32(sk.GetValue("Start", -1));
+                }
+            }
+            catch { }
+            return -1;
+        }
+
+        private static bool WaitForServiceStatus(string serviceName, ServiceControllerStatus wanted, int timeoutMs)
+        {
+            try
+            {
+                using (ServiceController sc = new ServiceController(serviceName))
+                {
+                    sc.Refresh();
+                    if (sc.Status == wanted) return true;
+                    sc.WaitForStatus(wanted, TimeSpan.FromMilliseconds(timeoutMs));
+                    sc.Refresh();
+                    return sc.Status == wanted;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         public static bool StopAndDisableService(ServiceRowItem item, bool alsoDisable, out string error)
         {
             error = "";
@@ -391,12 +461,19 @@ namespace PulseWin11
 
             try
             {
-                Dictionary<string, ServiceBackupEntry> backups = StorageManager.LoadServiceBackups();
-                if (!backups.ContainsKey(item.ServiceName))
+                string svcName = ResolveInstalledServiceName(item.ServiceName);
+                if (svcName == null)
                 {
-                    backups[item.ServiceName] = new ServiceBackupEntry
+                    error = Loc.T("Servis bulunamadı: ", "Service not found: ") + item.ServiceName;
+                    return false;
+                }
+
+                Dictionary<string, ServiceBackupEntry> backups = StorageManager.LoadServiceBackups();
+                if (!backups.ContainsKey(svcName))
+                {
+                    backups[svcName] = new ServiceBackupEntry
                     {
-                        ServiceName = item.ServiceName,
+                        ServiceName = svcName,
                         OriginalStartValue = item.StartModeValue,
                         WasRunning = item.IsRunning,
                         TimestampUtc = DateTime.UtcNow.ToString("o")
@@ -406,9 +483,23 @@ namespace PulseWin11
 
                 if (alsoDisable)
                 {
-                    CommandRunner.RunCapture("sc.exe", "config \"" + item.ServiceName + "\" start= disabled", 3000);
+                    CommandRunner.RunCapture("sc.exe", "config \"" + svcName + "\" start= disabled", 3000);
+                    if (ReadServiceStartValue(svcName) != 4)
+                    {
+                        error = Loc.T("Servis devre dışı bırakılamadı: ", "Service could not be disabled: ") + svcName;
+                        return false;
+                    }
                 }
-                CommandRunner.RunCapture("sc.exe", "stop \"" + item.ServiceName + "\"", 4000);
+
+                CommandRunner.RunCapture("sc.exe", "stop \"" + svcName + "\"", 4000);
+                if (!WaitForServiceStatus(svcName, ServiceControllerStatus.Stopped, 5000))
+                {
+                    error = alsoDisable
+                        ? Loc.T("Servis devre dışı bırakıldı ama durdurulamadı; yeniden başlatmadan sonra çalışmayacak: ",
+                                "Service was disabled but could not be stopped; it will not run after a restart: ") + svcName
+                        : Loc.T("Servis durdurulamadı: ", "Service could not be stopped: ") + svcName;
+                    return false;
+                }
                 return true;
             }
             catch (Exception ex)
@@ -418,22 +509,48 @@ namespace PulseWin11
             }
         }
 
+        // Restores the start mode of every service recorded in the backup file and returns
+        // how many were actually restored. Entries that could not be restored stay in the
+        // file so the user can try again; entries for services that are no longer installed
+        // (or whose name is not a real service name) are dropped.
         public static int UndoAllServiceChanges()
         {
             if (!ElevationHelper.IsAdministrator()) return 0;
             Dictionary<string, ServiceBackupEntry> backups = StorageManager.LoadServiceBackups();
+            List<string> done = new List<string>();
             int count = 0;
-            foreach (ServiceBackupEntry b in backups.Values)
+            foreach (KeyValuePair<string, ServiceBackupEntry> kv in backups)
             {
-                string mode = b.OriginalStartValue == 2 ? "auto" : (b.OriginalStartValue == 4 ? "disabled" : "demand");
-                CommandRunner.RunCapture("sc.exe", "config \"" + b.ServiceName + "\" start= " + mode, 3000);
-                if (b.WasRunning)
+                ServiceBackupEntry b = kv.Value;
+                string svcName = ResolveInstalledServiceName(b.ServiceName);
+                if (svcName == null)
                 {
-                    CommandRunner.RunCapture("sc.exe", "start \"" + b.ServiceName + "\"", 4000);
+                    done.Add(kv.Key);
+                    continue;
                 }
+
+                // Only the three start modes this tool can have replaced are written back.
+                string mode;
+                if (b.OriginalStartValue == 2) mode = "auto";
+                else if (b.OriginalStartValue == 3) mode = "demand";
+                else if (b.OriginalStartValue == 4) mode = "disabled";
+                else
+                {
+                    done.Add(kv.Key);
+                    continue;
+                }
+
+                CommandRunner.RunCapture("sc.exe", "config \"" + svcName + "\" start= " + mode, 3000);
+                if (ReadServiceStartValue(svcName) != b.OriginalStartValue) continue;
+
+                if (b.WasRunning && b.OriginalStartValue != 4)
+                {
+                    CommandRunner.RunCapture("sc.exe", "start \"" + svcName + "\"", 4000);
+                }
+                done.Add(kv.Key);
                 count++;
             }
-            backups.Clear();
+            for (int i = 0; i < done.Count; i++) backups.Remove(done[i]);
             StorageManager.SaveServiceBackups(backups);
             return count;
         }

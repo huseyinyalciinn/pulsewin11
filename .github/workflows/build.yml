@@ -1,0 +1,22 @@
+name: Build
+
+# Compiles every pull request with the same script the release uses, so a change
+# that does not build with the Windows built-in C# 5 compiler is caught before merge.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile PulseWin11.exe
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+          if (-not (Test-Path .\PulseWin11.exe)) { throw "PulseWin11.exe was not generated" }

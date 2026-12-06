@@ -2,9 +2,9 @@
 
 Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izler. Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) kurallarına uyar.
 
-## [2.4.0-rc.1] - 2026-12-04
+## [2.4.0] - 2026-12-06
 
-Ön sürüm. Güvenlik ve güvenilirlik odaklıdır; yeni özellik içermez.
+Güvenlik, güvenilirlik ve güvenli varsayılanlar odaklı kararlı sürüm (`v2.4.0-rc.1` üzerindeki son düzenlemelerle).
 
 ### Güvenlik
 
@@ -18,6 +18,8 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 ### Değişenler
 
 - **Otopilot varsayılan olarak kapalı.** Açıldığında tercih hatırlanır.
+- Disk temizliğinde GPU Shader ve Windows Update önbellekleri isteğe bağlı (ön seçimsiz) hale getirildi; oyunlarda ilk açılış shader takılması önlenir.
+- Plus paketi metni açık kaynak kod imzalama politikasıyla (SignPath) tam uyumlu hale getirildi; imzalı sürümler herkese ücretsiz sunulur.
 - Uygulama kaldırma, servis durdurma, disk temizliği, karantina, profil içe aktarma ve tek tık iyileştirme öncesinde onay penceresi gösteriliyor.
 - Kaldırılacak uygulamalar ve servisler ön seçili gelmiyor.
 - `install.ps1` oturum açılışında başlatmayı yalnızca `-EnableAutostart` ile ekliyor.
@@ -54,7 +56,7 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 - İlk açık kaynak sürüm.
 
-[2.4.0-rc.1]: https://github.com/huseyinyalciinn/pulsewin11/compare/v2.3.0...v2.4.0-rc.1
+[2.4.0]: https://github.com/huseyinyalciinn/pulsewin11/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/huseyinyalciinn/pulsewin11/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/huseyinyalciinn/pulsewin11/compare/v2.0.0...v2.2.0
 [2.0.0]: https://github.com/huseyinyalciinn/pulsewin11/releases/tag/v2.0.0

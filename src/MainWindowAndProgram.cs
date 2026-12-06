@@ -2354,8 +2354,8 @@ namespace PulseWin11
             s2.Children.Add(UiTheme.MakeTitle(Loc.T("⭐ PulseWin11 Plus (Ara Paket)", "⭐ PulseWin11 Plus (Most Popular)"), 15.5));
             s2.Children.Add(new TextBlock { Text = Loc.T("$4.99 (₺149 Tek Sefer)", "$4.99 One-Time"), FontSize = 24, FontWeight = FontWeights.Bold, Foreground = UiTheme.AccentCyan, Margin = new Thickness(0, 6, 0, 8) });
             s2.Children.Add(UiTheme.MakeMuted(Loc.T(
-                "✓ Abonelik yok — 1 kahve fiyatına ömür boyu!\n✓ Tek Tık Otomatik Mağaza Güncellemesi\n✓ SmartScreen Uyarısız Doğrudan Kurulum\n✓ Hazır E-Spor, Yayıncı & Render Profilleri\n✓ Bağımsız Açık Kaynak Geliştirici Desteği",
-                "✓ No subscription — lifetime at 1 coffee price!\n✓ Effortless Automatic Store Updates\n✓ Zero SmartScreen Friction\n✓ Pro Esports, Creator & Render Rule Packs\n✓ Direct Indie Open-Source Support Badge"), 12));
+                "✓ Abonelik yok — 1 kahve fiyatına ömür boyu!\n✓ Tek Tık Otomatik Mağaza Güncellemesi\n✓ Hazır E-Spor, Yayıncı (OBS) & Render Profilleri\n✓ İmzalı açık kaynak sürüm herkese ücretsiz kalır\n✓ Bağımsız Açık Kaynak Geliştirici Desteği",
+                "✓ No subscription — lifetime at 1 coffee price!\n✓ Effortless Automatic Store Updates\n✓ Pro Esports, Creator (OBS) & Render Rule Packs\n✓ Signed open-source builds remain free for everyone\n✓ Direct Indie Open-Source Support Badge"), 12));
             Button b2 = UiTheme.MakePrimaryButton(Loc.T("🚀 Plus Paketini İncele", "🚀 Get Plus Edition"));
             b2.Margin = new Thickness(0, 14, 0, 0);
             b2.Click += delegate

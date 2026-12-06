@@ -111,7 +111,7 @@ namespace PulseWin11
                 TitleEn = "Windows Update Download Cache",
                 DescTr = "Kurulmuş güncellemelerden geriye kalan SoftwareDistribution paketleri",
                 DescEn = "Downloaded update packages under SoftwareDistribution\\Download",
-                IsSelected = true
+                IsSelected = false
             };
             wuCache.TargetFolders.Add(Path.Combine(winDir, @"SoftwareDistribution\Download"));
             cats.Add(wuCache);
@@ -136,9 +136,9 @@ namespace PulseWin11
                 Id = "gpu_shaders",
                 TitleTr = "Ekran Kartı (DirectX / NVIDIA / Intel) Shader Önbelleği",
                 TitleEn = "GPU Shader Caches (DirectX / NVIDIA / Intel)",
-                DescTr = "Eski oyun ve grafik gölgelendirici önbellekleri (bozuk shader kaynaklı takılmaları da çözer)",
-                DescEn = "Compiled shader caches (also fixes stale shader stutters)",
-                IsSelected = true
+                DescTr = "Eski oyun ve grafik gölgelendirici önbellekleri (temizlenince oyunlar ilk açılışta yeniden derler)",
+                DescEn = "Compiled shader caches (games rebuild shaders on next launch if cleared)",
+                IsSelected = false
             };
             gpuShaders.TargetFolders.Add(Path.Combine(localApp, "D3DSCache"));
             gpuShaders.TargetFolders.Add(Path.Combine(localApp, @"NVIDIA\DXCache"));

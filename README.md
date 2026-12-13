@@ -1,137 +1,135 @@
-# PulseWin11
+<div align="center">
 
-Windows 10 ve 11 için açık kaynak sistem bakım aracı: sistem sağlık raporu, güç profilleri, gizlilik ayarları, disk temizliği ve isteğe bağlı otomasyon kuralları. Tek bir `.exe` dosyasıdır, kurulum ve hesap gerektirmez, veri toplamaz.
+🌐 **Language / Dil:** [🇹🇷 Türkçe](docs/README.tr.md) | [🇬🇧 English](README.md) | [🇩🇪 Deutsch](docs/README.de.md) | [🇪🇸 Español](docs/README.es.md) | [🇫🇷 Français](docs/README.fr.md) | [🇸🇦 العربية](docs/README.ar.md) | [🇨🇳 中文](docs/README.zh.md) | [🇯🇵 日本語](docs/README.ja.md)
+
+# ⚡ PulseWin11
+
+**Make Windows 10 & 11 faster, quieter, and cleaner in one click — a single ~305 KB open-source `.exe` with zero installer, zero telemetry, and full undo snapshots.**
 
 [![Build](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml/badge.svg)](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/huseyinyalciinn/pulsewin11)](https://github.com/huseyinyalciinn/pulsewin11/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**İndir:** [PulseWin11.exe (son kararlı sürüm)](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [Tüm sürümler](https://github.com/huseyinyalciinn/pulsewin11/releases) · [English](README.en.md)
+[**⬇️ Download PulseWin11.exe (Latest Stable)**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🌐 Official Website**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 All Releases**](https://github.com/huseyinyalciinn/pulsewin11/releases) · [**📋 Changelog**](CHANGELOG.md)
 
-![PulseWin11 ana ekranı](screenshots/01_self_audit_dashboard.png)
+</div>
 
-> Bu sayfa `main` dalını anlatır. Son kararlı sürümle arasındaki farklar için [CHANGELOG.md](CHANGELOG.md) dosyasına bakın.
+![PulseWin11 main window](screenshots/01_self_audit_dashboard.png)
 
-## Ne yapar
+> This page describes the `main` branch. See [CHANGELOG.md](CHANGELOG.md) for what differs from the latest stable release.
 
-| Alan | Özellik |
+## What it does
+
+| Area | Capabilities |
 | --- | --- |
-| Sağlık raporu | Bellek, güç, disk, güvenlik ve ayar durumunu tarar; 0–100 arası bir puan ve bulgu listesi verir. HTML rapor olarak dışa aktarılabilir. |
-| Güç profilleri | Windows güç planının işlemci alt/üst sınırı ve enerji tercihi ayarlarını dört hazır profille değiştirir. |
-| Bellek | Arka plandaki uygulamaların çalışma kümesini boşaltır; öndeki pencereye ve sistem süreçlerine dokunmaz. |
-| Gizlilik ve arayüz ayarları | Telemetri, reklam, Copilot, Bing araması ve benzeri ayarları kayıt defterinden değiştirir. Her değişiklikten önce özgün değer yedeklenir. |
-| Uygulama kaldırma | Windows ile gelen bazı uygulamaları (Clipchamp, Haberler, Solitaire vb.) geçerli kullanıcıdan kaldırır. |
-| Disk temizliği | Geçici dosyaları, çökme dökümlerini, güncelleme artıklarını ve tarayıcı önbelleklerini siler. Çerezlere, parolalara ve geçmişe dokunmaz. |
-| Başlangıç ve servisler | Açılışta çalışan programları ve arka plan servislerini dijital imzalarıyla listeler; seçtiklerinizi kapatır. |
-| Süreç ve ağ görünümü | Çalışan süreçleri, kaynak kullanımlarını ve ağ bağlantılarını gösterir. |
-| Risk taraması | İmzasız çalışan süreçleri, IFEO kayıtlarını ve hosts dosyasını denetler; dosyaları karantinaya alabilir. |
-| DNS | Hazır DNS sunucuları arasında gecikme ölçer ve seçileni uygular. |
-| Otopilot | "Eğer → O zaman" kurallarıyla yukarıdaki işlemleri otomatikleştirir. **Varsayılan olarak kapalıdır.** |
+| **Health report** | Scans memory, power, disk, security, and Windows settings; produces a 0–100 score with findings and exports to HTML. |
+| **Power profiles** | Four ready-made presets for processor min/max limits and energy preference in the active Windows power plan. |
+| **Memory** | Trims the working set of background apps while skipping the foreground window and critical system processes. |
+| **Privacy & UI tweaks** | Registry settings for telemetry, ads, Copilot, Bing search, and more — original values are backed up first. |
+| **App removal** | Removes selected preinstalled apps (Clipchamp, News, Solitaire, etc.) for the current user. |
+| **Disk cleanup** | Clears temporary files, crash dumps, update leftovers, and browser caches without touching cookies, passwords, or history. |
+| **Startup & services** | Lists startup entries and background services with their digital signatures so you can disable only what you choose. |
+| **Process & network view** | Displays running processes, resource usage, and active network connections. |
+| **Risk scan** | Checks unsigned running processes, IFEO entries, and the `hosts` file; lets you quarantine suspicious files. |
+| **DNS** | Benchmarks latency across preset DNS resolvers and applies your chosen one. |
+| **Autopilot** | "If → Then" automation rules for the actions above. **Off by default.** |
 
-## Ne yapmaz
+## What it does not do
 
-- İşlemciye hız aşırtma (overclock) yapmaz; yalnızca Windows'un güç ayarlarını değiştirir.
-- Donanım kaynaklı sorunları (ısınma, bitmiş pil, yavaş disk) çözmez.
-- Bellek boşaltma kalıcı bir hız kazancı sağlamaz; Windows boş belleği zaten önbellek olarak kullanır.
-- "Sessiz & Serin" profili fan sesini azaltırken tepe performansı da düşürür.
-- Sağlıklı ve güncel bir sistemde fark küçük olabilir.
+- Does not overclock the CPU; it only adjusts standard Windows power plan settings.
+- Does not fix hardware issues (overheating paste, worn battery, failing disk).
+- Trimming memory is not a permanent speed-up; Windows already uses free memory as cache.
+- The "Silent & Cool" profile lowers fan noise and peak performance together.
+- On an already healthy, up-to-date system, the difference may be small.
 
-## Güvenlik modeli
+## Safety model
 
-- **Telemetri yok.** Program hiçbir veri göndermez. Tek ağ isteği, "Güncelleme" düğmesine bastığınızda GitHub'a yapılan sürüm sorgusudur.
-- **Windows güvenliğine dokunmaz.** Defender, Güvenlik Duvarı, UAC ve Windows Update ayarlarını değiştiren kod yoktur.
-- **Önce sorar.** Uygulama kaldırma, servis durdurma, disk temizliği, karantina, profil içe aktarma ve tek tık iyileştirme, ne yapılacağını listeleyen bir onay penceresiyle başlar. Hiçbir öğe ön seçili gelmez.
-- **Önce yedekler.** Kayıt defteri ve servis değişikliklerinde özgün değer `%LOCALAPPDATA%\PulseWin11\Snapshots` altına yazılmadan değişiklik uygulanmaz.
-- **Gerçeği söyler.** İşlem sonuçları yeniden okunarak doğrulanır; "3/5 servis durduruldu" gibi gerçek sayı gösterilir.
-- **Bağımlılık yok.** Yalnızca Windows ile gelen .NET Framework ve Win32 API'leri kullanılır.
+- **No telemetry.** Zero data collection. The only network request is the GitHub version check triggered when you click Update.
+- **Windows security stays untouched.** No code alters Defender, Firewall, UAC, or Windows Update.
+- **Asks before acting.** App removal, service stops, disk cleanup, quarantine, profile import, and one-click self-heal all open a confirmation dialog listing exact changes. Nothing is pre-selected.
+- **Backs up before changing.** Registry and service changes are not applied unless the original value is saved under `%LOCALAPPDATA%\PulseWin11\Snapshots`.
+- **Verifies real results.** Operations are read back and verified (e.g., "3/5 services stopped").
+- **Zero external dependencies.** Built purely with the .NET Framework and Win32 APIs that ship with Windows.
 
-### Geri alınabilen ve alınamayan değişiklikler
+### Reversible vs. non-reversible changes
 
-| Değişiklik | Program içinden geri alınır mı? |
+| Change | Reversible inside PulseWin11? |
 | --- | --- |
-| Kayıt defteri ayarları | Evet |
-| Servis başlangıç türü | Evet |
-| Başlangıç öğeleri | Evet |
-| Karantinaya alınan dosya | Evet (son dosya) |
-| Güç planı ayarları | Hayır; Windows güç ayarlarından düzeltilir |
-| DNS sunucuları | Hayır; "Otomatik (DHCP)" seçeneği ile sıfırlanır |
-| Kaldırılan uygulamalar | Hayır; Microsoft Store'dan yeniden kurulur |
-| Silinen dosyalar | Hayır |
+| Registry tweaks | Yes |
+| Service startup type | Yes |
+| Startup items | Yes |
+| Quarantined file | Yes (last file) |
+| Power plan settings | No — reset from Windows Power Options |
+| DNS servers | No — reset with "Automatic (DHCP)" |
+| Removed apps | No — reinstall from Microsoft Store |
+| Deleted files | No |
 
-Büyük değişikliklerden önce programdaki **Geri Yükleme Noktası** düğmesini kullanın.
+Use the built-in **Create Restore Point** button before making major changes.
 
-### İndirdiğiniz dosyayı doğrulama
+### Verify your download
 
-Sürümler GitHub Actions üzerinde kaynak koddan derlenir. Dosyalar **henüz dijital olarak imzalanmıyor**; bu yüzden Windows SmartScreen ilk çalıştırmada uyarı gösterir.
+Releases are compiled from source on GitHub Actions. Binaries are **not digitally code-signed yet**, so Windows SmartScreen shows a warning on first run.
 
 ```powershell
-# SHA-256 değerini sürüm sayfasındaki SHA256SUMS.txt ile karşılaştırın
+# Compare SHA-256 against SHA256SUMS.txt on the release page
 Get-FileHash .\PulseWin11.exe -Algorithm SHA256
 
-# Derleme kanıtını doğrulayın (GitHub CLI gerekir)
+# Verify GitHub build attestation (requires GitHub CLI)
 gh attestation verify .\PulseWin11.exe --owner huseyinyalciinn
 ```
 
-Ayrıntılar: [SECURITY.md](SECURITY.md)
+Details: [SECURITY.md](SECURITY.md) · **VirusTotal (`v2.4.0`):** [66/69 clean](https://www.virustotal.com/gui/file/da56bd406cc6179d0f7ebad68d240fe8e2d3dcca763c4bb3897a9293c234a135) *(Microsoft Defender, Kaspersky, Bitdefender, ESET, Malwarebytes, and CrowdStrike all report clean; the 3 heuristic flags are common false positives on unsigned `.NET` binaries).*
 
-## Kullanım
+## Quick start & CLI
 
-`PulseWin11.exe` dosyasını çalıştırmak yeterlidir. Kayıt defterinin sistem bölümünü, servisleri ve DNS'i değiştiren işlemler için program yönetici olarak yeniden başlatılabilir.
+Just run `PulseWin11.exe`. Operations that modify HKLM registry keys, services, or DNS will prompt to relaunch as administrator.
 
-### Komut satırı
-
-```
-PulseWin11.exe                Ana pencereyi açar
-PulseWin11.exe --tray         Sistem tepsisinde başlar
-PulseWin11.exe --self-audit   Sağlık puanını ve bulguları yazdırır (hiçbir şeyi değiştirmez)
-PulseWin11.exe --clean-ram    Arka plan belleğini boşaltır
-PulseWin11.exe --clean-disk   Geçici dosyaları ve önbellekleri kalıcı olarak siler
-PulseWin11.exe --auto-heal    Bellek + disk temizliği + önerilen ayarlar (sormadan uygular)
-PulseWin11.exe --version      Sürümü yazdırır
-PulseWin11.exe --help         Seçenekleri listeler
+```text
+PulseWin11.exe                Open the main window
+PulseWin11.exe --tray         Start minimized in the system tray
+PulseWin11.exe --self-audit   Print health score and findings (read-only)
+PulseWin11.exe --clean-ram    Trim background memory
+PulseWin11.exe --clean-disk   Permanently delete temporary files and caches
+PulseWin11.exe --auto-heal    Memory + disk cleanup + recommended tweaks (no prompt)
+PulseWin11.exe --version      Print version
+PulseWin11.exe --help         List options
 ```
 
-Komut satırı kipleri onay penceresi göstermez. Çıkış kodu `0` başarı, `2` bilinmeyen seçenektir.
+CLI modes do not show confirmation dialogs. Exit code `0` means success, `2` means an unknown option.
 
-### Kalıcı kurulum (isteğe bağlı)
+### Optional install / uninstall
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\install.ps1                    # kısayolları oluşturur
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -EnableAutostart   # oturum açılışında tepside başlatır
-powershell -ExecutionPolicy Bypass -File .\uninstall.ps1                  # kaldırır
+powershell -ExecutionPolicy Bypass -File .\install.ps1                    # create shortcuts
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -EnableAutostart   # start in tray at sign-in
+powershell -ExecutionPolicy Bypass -File .\uninstall.ps1                  # remove PulseWin11
 ```
 
-`uninstall.ps1` yalnızca programı kaldırır. Uygulanmış ayarları geri almak için önce program içindeki "Geri Al" düğmelerini kullanın.
+## Screenshots
 
-## Diller
-
-Arayüz Türkçe ve İngilizce olarak eksiksizdir. Arapça, Almanca, İspanyolca, Fransızca, Rusça ve Çince çevirileri şimdilik ana menü ve başlıkları kapsar; kalan metinler İngilizce görünür. Çeviri katkıları memnuniyetle karşılanır.
-
-## Ekran görüntüleri
-
-| Otopilot ve kurallar | Bellek | Güç profilleri |
+| Autopilot & rules | Smart RAM Guard | Power & thermal profiles |
 | --- | --- | --- |
-| ![Otopilot](screenshots/02_autopilot_programmable_rules.png) | ![Bellek](screenshots/03_smart_ram_guard.png) | ![Güç](screenshots/04_laptop_thermal_power.png) |
+| ![Autopilot](screenshots/02_autopilot_programmable_rules.png) | ![Memory](screenshots/03_smart_ram_guard.png) | ![Power](screenshots/04_laptop_thermal_power.png) |
 
-## Kaynaktan derleme
+## Build from source
 
-Ek bir araç gerekmez; Windows ile gelen C# derleyicisi kullanılır.
+No external SDK or NuGet packages needed — compiles with the C# compiler built into Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-Her pull request GitHub Actions üzerinde derlenir ve derlenen program bir Windows makinesinde çalıştırılarak denenir (komut satırı, ana pencere, tepsi kipi ve disk temizliğinin klasör bağlantılarını izlemediğini doğrulayan test). Ayrıntılar: [CONTRIBUTING.md](CONTRIBUTING.md)
+Every pull request is compiled and tested on a Windows runner via GitHub Actions. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Yol haritası
+## Roadmap
 
-- Sürümlerin dijital olarak imzalanması
-- Yönetici işlemlerinin okuduğu yedeklerin korumalı bir konuma taşınması
-- Güç planı ve DNS değişikliklerinin de geri alınabilir olması
-- Kalan altı dilin çevirisinin tamamlanması
-- Birim testleri
+- Digital code signing for releases (SignPath Foundation)
+- Protected storage for snapshots read by elevated operations
+- Built-in undo for power plan and DNS changes
+- Complete UI translations for the remaining 6 languages
+- Expanded unit test suite
 
-## Katkı ve lisans
+---
 
-Hata bildirimleri ve katkılar için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakın. Güvenlik açıklarını [SECURITY.md](SECURITY.md) dosyasındaki yolla bildirin.
-
-Geliştirici: Hüseyin Yalçın ([@Huseyinyallcin](https://x.com/Huseyinyallcin)) · Lisans: [MIT](LICENSE)
+👨‍💻 **Developed by Hüseyin Yalçın** · License: [MIT](LICENSE)
+🌐 [yalcinailesi.org.tr](https://yalcinailesi.org.tr) · 𝕏 [@Huseyinyallcin](https://x.com/Huseyinyallcin) · 💻 [GitHub](https://github.com/huseyinyalciinn) · ✉️ [huseyinyalciinn@gmail.com](mailto:huseyinyalciinn@gmail.com)

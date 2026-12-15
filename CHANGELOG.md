@@ -2,6 +2,15 @@
 
 Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izler. Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) kurallarına uyar.
 
+## [2.4.1] - 2026-12-13
+
+Şeffaf doğrulama ve paket dağıtım hazırlıkları odaklı küçük bakım sürümü.
+
+### Eklenenler
+
+- `packaging/scoop/pulsewin11.json` Scoop paket manifesti (`checkver` ve `autoupdate` destekli).
+- `README.md`, `docs/README.tr.md` ve `SECURITY.md` içine şeffaf VirusTotal doğrulama bağlantısı ve imzasız `.NET` sezgisel uyarı açıklaması.
+
 ## [2.4.0] - 2026-12-06
 
 Güvenlik, güvenilirlik ve güvenli varsayılanlar odaklı kararlı sürüm (`v2.4.0-rc.1` üzerindeki son düzenlemelerle).

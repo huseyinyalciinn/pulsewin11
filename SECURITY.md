@@ -42,7 +42,7 @@ Derleme bit düzeyinde tekrarlanabilir değildir: Windows'un yerleşik derleyici
 
 ## Kod imzalama
 
-Sürümler **henüz dijital olarak imzalanmıyor**. Bu nedenle Windows SmartScreen ilk çalıştırmada uyarı gösterir. Açık kaynak projelere ücretsiz imzalama sağlayan [SignPath Foundation](https://signpath.org) üzerinden imzalama planlanıyor. İmzalama başladığında bu bölüm, imzalayan sertifikanın bilgileriyle güncellenecek.
+Sürümler **henüz dijital olarak imzalanmıyor**. Bu nedenle Windows SmartScreen ilk çalıştırmada uyarı gösterir ve bazı küçük antivirüs motorları imzasız `.NET` dosyaları için sezgisel uyarı (`MSIL_Heur`) üretebilir. Örnek olarak `v2.4.0` [VirusTotal raporunda](https://www.virustotal.com/gui/file/da56bd406cc6179d0f7ebad68d240fe8e2d3dcca763c4bb3897a9293c234a135) 66/69 motor temizdir (Microsoft Defender, Kaspersky, Bitdefender, ESET, Malwarebytes ve CrowdStrike dahil). Açık kaynak projelere ücretsiz imzalama sağlayan [SignPath Foundation](https://signpath.org) üzerinden imzalama planlanıyor. İmzalama başladığında bu bölüm, imzalayan sertifikanın bilgileriyle güncellenecek.
 
 ## Bilinen sınırlamalar
 

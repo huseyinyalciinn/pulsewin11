@@ -1,10 +1,10 @@
 <div align="center">
 
-🌐 **Language / Dil:** [🇹🇷 Türkçe](docs/README.tr.md) | [🇬🇧 English](README.md) | [🇩🇪 Deutsch](docs/README.de.md) | [🇪🇸 Español](docs/README.es.md) | [🇫🇷 Français](docs/README.fr.md) | [🇸🇦 العربية](docs/README.ar.md) | [🇨🇳 中文](docs/README.zh.md) | [🇯🇵 日本語](docs/README.ja.md)
+🌐 **Language / Dil:** [🇹🇷 Türkçe](docs/README.tr.md) | [🇬🇧 English](README.md) | [🇩🇪 Deutsch](docs/README.de.md) | [🇪🇸 Español](docs/README.es.md) | [🇫🇷 Français](docs/README.fr.md) | [🇸🇦 العربية](docs/README.ar.md) | [🇷🇺 Русский](docs/README.ru.md) | [🇨🇳 中文](docs/README.zh.md) | [🇯🇵 日本語](docs/README.ja.md)
 
 # ⚡ PulseWin11
 
-**Make Windows 10 & 11 faster, quieter, and cleaner in one click — a single ~305 KB open-source `.exe` with zero installer, zero telemetry, and full undo snapshots.**
+**Make Windows 10 & 11 faster, quieter, and cleaner in one click — a single ~312 KB open-source `.exe` with zero installer, zero telemetry, and full undo snapshots.**
 
 [![Build](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml/badge.svg)](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/huseyinyalciinn/pulsewin11)](https://github.com/huseyinyalciinn/pulsewin11/releases/latest)
@@ -78,7 +78,7 @@ Get-FileHash .\PulseWin11.exe -Algorithm SHA256
 gh attestation verify .\PulseWin11.exe --owner huseyinyalciinn
 ```
 
-Details: [SECURITY.md](SECURITY.md) · **VirusTotal (`v2.4.0`):** [66/69 clean](https://www.virustotal.com/gui/file/da56bd406cc6179d0f7ebad68d240fe8e2d3dcca763c4bb3897a9293c234a135) *(Microsoft Defender, Kaspersky, Bitdefender, ESET, Malwarebytes, and CrowdStrike all report clean; the 3 heuristic flags are common false positives on unsigned `.NET` binaries).*
+Details: [SECURITY.md](SECURITY.md) · **VirusTotal (`v2.4.1`):** [66/69 clean](https://www.virustotal.com/gui/file/e24056ecb06a9f50f82fb562962366063eea0306a49fde2737c527c08c70b141) · **VirusTotal (`v2.4.0`):** [66/69 clean](https://www.virustotal.com/gui/file/da56bd406cc6179d0f7ebad68d240fe8e2d3dcca763c4bb3897a9293c234a135) *(Kaspersky, Bitdefender, ESET, Malwarebytes, and CrowdStrike all report clean; the 3 heuristic flags are common false positives on freshly compiled unsigned `.NET` binaries).*
 
 ## Quick start & CLI
 

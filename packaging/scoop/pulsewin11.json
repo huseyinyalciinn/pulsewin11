@@ -1,10 +1,10 @@
 {
-    "version": "2.4.0",
+    "version": "2.4.1",
     "description": "Lightweight open-source Windows 10/11 self-audit, disk cleanup, privacy tweaks, and thermal/power suite with atomic undo snapshots.",
     "homepage": "https://huseyinyalciinn.github.io/pulsewin11/",
     "license": "MIT",
-    "url": "https://github.com/huseyinyalciinn/pulsewin11/releases/download/v2.4.0/PulseWin11.exe",
-    "hash": "da56bd406cc6179d0f7ebad68d240fe8e2d3dcca763c4bb3897a9293c234a135",
+    "url": "https://github.com/huseyinyalciinn/pulsewin11/releases/download/v2.4.1/PulseWin11.exe",
+    "hash": "e24056ecb06a9f50f82fb562962366063eea0306a49fde2737c527c08c70b141",
     "bin": "PulseWin11.exe",
     "shortcuts": [
         [

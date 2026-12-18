@@ -2,15 +2,30 @@
 
 Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izler. Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) kurallarına uyar.
 
-## [Yayınlanmadı]
+## [Unreleased] – 2.4.2
 
 ### Eklenenler
 
 - **Windows 11 25H2/26H2 AI kalkanı** (`Raphire/Win11Debloat` `2026.12.09` ile uyumlu, MIT referans; anahtar adları ve değerleri upstream `Regfiles/*.reg` ile doğrulandı):
   - `ai_clicktodo_user`: Click to Do ekran analizini kapatır, Recall görev çubuğu sabitlemesini kaldırır (HKCU).
   - `ai_copilot_nudges`: Copilot PWA sabitlemesi, Taskbar Companion ve Copilot dürtmelerini gizler (HKCU).
-  - `ai_recall_machine_policy`: Recall anlık görüntüleri, Click to Do, M365 Copilot kurulum ekranı ve Başlat web site önerilerini makine politikasıyla engeller (HKLM, yönetici gerekir).
-  - `ai_start_webview2_off`: Başlat aramasında WebView2 katmanını kapatır (opt-in, yeniden başlatma gerekir).
+  - `ai_recall_machine_policy`: Recall anlık görüntüleri, Click to Do ve M365 Copilot kurulum sabitleme ekranını makine politikasıyla engeller (HKLM, yönetici gerekir).
+  - `priv_getstarted_policy` ve `priv_start_websites_policy`: Başlarken tanıtımı (`DisableGetStarted`) ve Başlat web önerileri (`HideRecommendedPersonalizedSites`) anahtarları `ai_recall_machine_policy` içinden ayrı ayarlara bölündü (HKLM).
+  - `ai_start_webview2_off`: Başlat aramasında WebView2 katmanını kapatır (opt-in, yeniden başlatma gerekir; yedek yoksa geri almada anahtarı temiz siler `DeleteOnUndoIfNoSnapshot = true`).
+- `build.ps1` içine repo kökünü kirletmeden derleme almak için isteğe bağlı `-OutputDir` parametresi eklendi (varsayılan davranış değişmedi).
+- `SECURITY.md` içine SignPath Foundation uyumlu **Code Signing Policy** (roller, 2FA, gizlilik beyanı) ve `v2.4.1` VirusTotal doğrulama bağlantısı eklendi.
+- `docs/README.ru.md` eklendi ve tüm README dil çubukları `ru`/`ja` dahil tam uyumlu hale getirildi.
+
+### Düzeltilenler
+
+- **Tab 4 şeffaflığı:** Çoklu aksiyonlu ayarların yalnızca `Actions[0]` öğesi yerine tüm kayıt defteri yolları alt alta listelenir hale getirildi.
+- **UI thread donma & GPU pil koruması:** `HardwareMonitor` içindeki `nvidia-smi.exe` ve `powercfg.exe` çağrıları zaman aşımlı arka plan `Task`'larına taşındı, UI güncellemesi `Dispatcher` ile ayrıştırıldı ve NVIDIA GPU yoksa `nvidia-smi` sorgusu tamamen atlandı.
+- **HTML rapor güvenliği:** `ExportHtmlHealthReport` ve `ExportTechnicianCustomerReport` içine `SecurityElement.Escape` uygulandı.
+- **Derleyici uyarısı `CS0414`:** `_allowRealExit` alanı `OnClosing` içinde anlamlı hale getirildi (Otopilot aktifken tepsiye küçültür; 0 derleyici uyarısı).
+- **Sürüm, lisans & boyut tutarlılığı:** `docs/index.html` ve uygulama içi `$4.99 Plus / $29 Pro` ticari metinleri kaldırılıp `Ücretsiz & MIT · GitHub Sponsors (yakında)` ile değiştirildi; `docs/index.html` JSON-LD `2.4.1` yapıldı; `packaging/scoop/pulsewin11.json` `v2.4.1` SHA-256 değerine güncellendi; PNG skor kartı `920×460` ve dinamik `.exe` boyutuyla düzeltildi.
+
+### Notlar
+
 - Tüm yeni ayarlar mevcut yedek/geri alma mekanizmasıyla geri alınabilir.
 
 ## [2.4.1] - 2026-12-13

@@ -42,7 +42,19 @@ Derleme bit düzeyinde tekrarlanabilir değildir: Windows'un yerleşik derleyici
 
 ## Kod imzalama
 
-Sürümler **henüz dijital olarak imzalanmıyor**. Bu nedenle Windows SmartScreen ilk çalıştırmada uyarı gösterir ve bazı küçük antivirüs motorları imzasız `.NET` dosyaları için sezgisel uyarı (`MSIL_Heur`) üretebilir. Örnek olarak `v2.4.0` [VirusTotal raporunda](https://www.virustotal.com/gui/file/da56bd406cc6179d0f7ebad68d240fe8e2d3dcca763c4bb3897a9293c234a135) 66/69 motor temizdir (Microsoft Defender, Kaspersky, Bitdefender, ESET, Malwarebytes ve CrowdStrike dahil). Açık kaynak projelere ücretsiz imzalama sağlayan [SignPath Foundation](https://signpath.org) üzerinden imzalama planlanıyor. İmzalama başladığında bu bölüm, imzalayan sertifikanın bilgileriyle güncellenecek.
+Sürümler **henüz dijital olarak imzalanmıyor**. Bu nedenle Windows SmartScreen ilk çalıştırmada uyarı gösterir ve bazı küçük antivirüs motorları imzasız `.NET` dosyaları için sezgisel uyarı (`MSIL_Heur` / `Wacatac.B!ml`) üretebilir. Örnek olarak `v2.4.0` [VirusTotal raporunda](https://www.virustotal.com/gui/file/da56bd406cc6179d0f7ebad68d240fe8e2d3dcca763c4bb3897a9293c234a135) ve `v2.4.1` [VirusTotal raporunda](https://www.virustotal.com/gui/file/e24056ecb06a9f50f82fb562962366063eea0306a49fde2737c527c08c70b141) 66/69 motor temizdir (Microsoft Defender, Kaspersky, Bitdefender, ESET, Malwarebytes ve CrowdStrike dahil). Açık kaynak projelere ücretsiz imzalama sağlayan [SignPath Foundation](https://signpath.org) üzerinden imzalama planlanıyor. İmzalama başladığında bu bölüm, imzalayan sertifikanın bilgileriyle güncellenecek.
+
+### Code Signing Policy (SignPath Foundation)
+
+PulseWin11 is a 100% free, MIT-licensed open-source project. Once accepted into the [SignPath Foundation](https://signpath.org) program, free code signing will be provided by [SignPath.io](https://signpath.io), using a certificate issued by the SignPath Foundation.
+
+- **Team Roles & Responsibilities (Roller ve Sorumluluklar):**
+  - **Committers / Authors (Yazarlar):** Repository maintainers (`Hüseyin Yalçın` — `@huseyinyalciinn`) and external open-source contributors submitting changes via pull requests. Direct pushes to the protected `main` branch are disabled.
+  - **Reviewers (İnceleyiciler):** `Hüseyin Yalçın` (`@huseyinyalciinn`) reviews every pull request alongside mandatory Windows CI compilation and regression checks ([`build.yml`](.github/workflows/build.yml)).
+  - **Approvers (Onaylayıcılar):** `Hüseyin Yalçın` (`@huseyinyalciinn`, protected with two-factor authentication / 2FA) reviews and explicitly approves signing requests only for tagged release builds compiled directly from source via [`release.yml`](.github/workflows/release.yml) on GitHub Actions.
+- **Privacy Policy (Gizlilik Politikası):**
+  - This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+  - Specifically: PulseWin11 collects zero telemetry, analytics, usage metrics, or crash dumps. The only network operations are (1) querying the GitHub Releases API when the user explicitly clicks the Update check button, and (2) sending ICMP ping packets to the listed public DNS resolvers when the user explicitly runs the DNS latency benchmark.
 
 ## Bilinen sınırlamalar
 

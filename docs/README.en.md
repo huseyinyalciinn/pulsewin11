@@ -1,6 +1,6 @@
 <div align="center">
 
-🌐 **Language / Dil:** [🇹🇷 Türkçe](README.tr.md) | [🇬🇧 English](README.en.md) | [🇩🇪 Deutsch](README.de.md) | [🇪🇸 Español](README.es.md) | [🇫🇷 Français](README.fr.md) | [🇸🇦 العربية](README.ar.md) | [🇨🇳 中文](README.zh.md) | [🇯🇵 日本語](README.ja.md)
+🌐 **Language / Dil:** [🇹🇷 Türkçe](README.tr.md) | [🇬🇧 English](README.en.md) | [🇩🇪 Deutsch](README.de.md) | [🇪🇸 Español](README.es.md) | [🇫🇷 Français](README.fr.md) | [🇸🇦 العربية](README.ar.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 中文](README.zh.md) | [🇯🇵 日本語](README.ja.md)
 
 # ⚡ PulseWin11
 

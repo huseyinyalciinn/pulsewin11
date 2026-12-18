@@ -10,7 +10,7 @@
 [![Release](https://img.shields.io/github/v/release/huseyinyalciinn/pulsewin11)](https://github.com/huseyinyalciinn/pulsewin11/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[**⬇️ Download PulseWin11.exe (Latest Stable)**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🌐 Official Website**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 All Releases**](https://github.com/huseyinyalciinn/pulsewin11/releases) · [**📋 Changelog**](CHANGELOG.md)
+[**⬇️ Download PulseWin11.exe (Latest Stable)**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🎬 60s YouTube Demo**](https://youtu.be/2fhcsi9lLJ8) · [**🌐 Official Website**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 All Releases**](https://github.com/huseyinyalciinn/pulsewin11/releases) · [**📋 Changelog**](CHANGELOG.md)
 
 </div>
 

@@ -156,6 +156,29 @@ namespace PulseWin11
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
         public static extern uint SHEmptyRecycleBin(IntPtr hwnd, string pszRootPath, uint dwFlags);
 
+        // Windows Security Center (wscapi.dll) — read-only antivirus health detection
+        public const uint WSC_SECURITY_PROVIDER_ANTIVIRUS = 0x4;
+        public const int WSC_SECURITY_PROVIDER_HEALTH_GOOD = 0;
+        public const int WSC_SECURITY_PROVIDER_HEALTH_NOTMONITORED = 1;
+        public const int WSC_SECURITY_PROVIDER_HEALTH_POOR = 2;
+        public const int WSC_SECURITY_PROVIDER_HEALTH_SNOOZE = 3;
+
+        [DllImport("wscapi.dll")]
+        private static extern int WscGetSecurityProviderHealth(uint Providers, out int pHealth);
+
+        public static bool TryGetAntivirusHealth(out int health)
+        {
+            health = WSC_SECURITY_PROVIDER_HEALTH_NOTMONITORED;
+            try
+            {
+                return WscGetSecurityProviderHealth(WSC_SECURITY_PROVIDER_ANTIVIRUS, out health) == 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         // WinVerifyTrust for Authenticode verification
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
         public struct WINTRUST_FILE_INFO

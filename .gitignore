@@ -2,3 +2,7 @@ PulseWin11.exe
 pulse.ico
 PulseWin11-portable.zip
 SHA256SUMS.txt
+
+# Local release archives & large media (published via Releases / YouTube)
+PulseWin11-v*-portable.zip
+docs/*.mp4

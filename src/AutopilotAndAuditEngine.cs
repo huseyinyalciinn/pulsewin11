@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Security;
 using System.Text;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
@@ -449,6 +450,7 @@ namespace PulseWin11
             if (actionType == "RunSelfAudit")
             {
                 HardwareMonitor hm = new HardwareMonitor();
+                hm.RefreshSlowTelemetrySync();
                 SystemHealthReport rep = RunComprehensiveSelfAudit(hm.Sample());
                 return string.Format(Loc.T("Sağlık Skoru: {0}/100 ({1}) — {2} bulgu", "Health Score: {0}/100 ({1}) — {2} issues"),
                     rep.OverallScore, rep.Grade, rep.Issues.Count);
@@ -730,6 +732,11 @@ namespace PulseWin11
             return bundle;
         }
 
+        private static string HtmlEsc(string value)
+        {
+            return SecurityElement.Escape(value ?? "");
+        }
+
         public static string ExportHtmlHealthReport(SystemHealthReport rep, HardwareSnapshot snap)
         {
             string outPath = Path.Combine(StorageManager.BaseDir, "PulseWin11_Health_Report_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".html");
@@ -740,14 +747,19 @@ namespace PulseWin11
             sb.AppendLine(".score{font-size:44px;font-weight:800;color:#38bdf8;} table{width:100%;border-collapse:collapse;} th,td{padding:10px;border-bottom:1px solid #243252;text-align:left;}</style></head><body>");
             sb.AppendLine("<h1>⚡ PulseWin11 — Otonom Sistem & Güvenlik Denetim Raporu</h1>");
             sb.AppendFormat("<div class='card'><div class='score'>Sağlık Skoru: {0} / 100 ({1})</div><p>{2} · {3} · GPU: {4}</p>",
-                rep.OverallScore, rep.Grade, snap.OsSummary, snap.CpuName, snap.GpuSummary);
+                rep.OverallScore,
+                HtmlEsc(rep.Grade),
+                HtmlEsc(snap != null ? snap.OsSummary : ""),
+                HtmlEsc(snap != null ? snap.CpuName : ""),
+                HtmlEsc(snap != null ? snap.GpuSummary : ""));
             sb.AppendFormat("<p>Bellek: {0}/100 · Termal/Güç: {1}/100 · Disk: {2}/100 · Güvenlik: {3}/100 · Hızlandırma: {4}/100</p></div>",
                 rep.MemoryScore, rep.ThermalPowerScore, rep.DiskScore, rep.SecurityScore, rep.StartupTweakScore);
             sb.AppendLine("<div class='card'><h2>Tespit Edilen Bulgular & Öneriler</h2><table><tr><th>Alan</th><th>Önem</th><th>Bulgu</th><th>Öneri</th></tr>");
             for (int i = 0; i < rep.Issues.Count; i++)
             {
                 AuditIssueItem it = rep.Issues[i];
-                sb.AppendFormat("<tr><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td></tr>", it.Pillar, it.Severity, it.Title, it.Recommendation);
+                sb.AppendFormat("<tr><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td></tr>",
+                    HtmlEsc(it.Pillar), HtmlEsc(it.Severity), HtmlEsc(it.Title), HtmlEsc(it.Recommendation));
             }
             sb.AppendLine("</table></div></body></html>");
             File.WriteAllText(outPath, sb.ToString(), Encoding.UTF8);

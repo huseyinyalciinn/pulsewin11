@@ -1,6 +1,6 @@
 <div align="center">
 
-🌐 **Dil / Language:** [🇹🇷 Türkçe](README.tr.md) | [🇬🇧 English](../README.md) | [🇩🇪 Deutsch](README.de.md) | [🇪🇸 Español](README.es.md) | [🇫🇷 Français](README.fr.md) | [🇸🇦 العربية](README.ar.md) | [🇨🇳 中文](README.zh.md) | [🇯🇵 日本語](README.ja.md)
+🌐 **Dil / Language:** [🇹🇷 Türkçe](README.tr.md) | [🇬🇧 English](../README.md) | [🇩🇪 Deutsch](README.de.md) | [🇪🇸 Español](README.es.md) | [🇫🇷 Français](README.fr.md) | [🇸🇦 العربية](README.ar.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 中文](README.zh.md) | [🇯🇵 日本語](README.ja.md)
 
 # ⚡ PulseWin11
 
@@ -63,7 +63,7 @@ Get-FileHash .\PulseWin11.exe -Algorithm SHA256
 gh attestation verify .\PulseWin11.exe --owner huseyinyalciinn
 ```
 
-Ayrıntılar: [SECURITY.md](../SECURITY.md) · **VirusTotal (`v2.4.0`):** [66/69 temiz](https://www.virustotal.com/gui/file/da56bd406cc6179d0f7ebad68d240fe8e2d3dcca763c4bb3897a9293c234a135) *(Microsoft Defender, Kaspersky, Bitdefender, ESET, Malwarebytes ve CrowdStrike temizdir; 3 sezgisel uyarı imzasız `.NET` dosyalarında sık görülen yanlış pozitiflerdir).*
+Ayrıntılar: [SECURITY.md](../SECURITY.md) · **VirusTotal (`v2.4.1`):** [66/69 temiz](https://www.virustotal.com/gui/file/e24056ecb06a9f50f82fb562962366063eea0306a49fde2737c527c08c70b141) · **VirusTotal (`v2.4.0`):** [66/69 temiz](https://www.virustotal.com/gui/file/da56bd406cc6179d0f7ebad68d240fe8e2d3dcca763c4bb3897a9293c234a135) *(Kaspersky, Bitdefender, ESET, Malwarebytes ve CrowdStrike temizdir; 3 sezgisel uyarı imzasız `.NET` dosyalarında sık görülen yanlış pozitiflerdir).*
 
 ## Komut satırı & kurulum
 

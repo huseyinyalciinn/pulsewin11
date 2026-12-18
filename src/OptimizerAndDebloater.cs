@@ -140,6 +140,20 @@ namespace PulseWin11
                 "Hides app promotions and tips in the Windows 11 Start Menu.",
                 true, false, "HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_IrisRecommendations", 0, 1);
 
+            AddDwordTweak("priv_getstarted_policy",
+                "Gizlilik ve Telemetri", "Privacy & Telemetry",
+                "Windows 'Başlarken' (Get Started) Tanıtımını Kapat (HKLM)", "Disable Windows 'Get Started' Onboarding Policy (HKLM)",
+                "Makine politikasıyla Windows Başlarken ipuçları ve kurulum tanıtım ekranlarını kapatır.",
+                "Disables Windows Get Started onboarding tips and welcome screens via HKLM policy.",
+                true, true, "HKLM", @"SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableGetStarted", 1, 0);
+
+            AddDwordTweak("priv_start_websites_policy",
+                "Gizlilik ve Telemetri", "Privacy & Telemetry",
+                "Başlat Menüsü Önerilen Web Sitelerini Gizle (HKLM)", "Hide Recommended Websites in Start Menu (HKLM)",
+                "Başlat menüsünün Önerilenler bölümünde kişiselleştirilmiş web sitesi bağlantılarını makine politikasıyla gizler.",
+                "Hides personalized recommended website links in the Start Menu Recommended section via HKLM policy.",
+                true, true, "HKLM", @"SOFTWARE\Policies\Microsoft\Windows\Explorer", "HideRecommendedPersonalizedSites", 1, 0);
+
             AddDwordTweak("priv_telemetry_min",
                 "Gizlilik ve Telemetri", "Privacy & Telemetry",
                 "Sistem Telemetri Düzeyini En Aza İndir", "Minimize OS Telemetry Level",
@@ -217,6 +231,83 @@ namespace PulseWin11
                 "Tarayıcıyı kapattığınızda Edge'in arka planda çalışmaya devam etmesini önler.",
                 "Prevents Edge extensions/services from running after closing Edge.",
                 true, false, "HKCU", @"Software\Policies\Microsoft\Edge", "BackgroundModeEnabled", 0, 1);
+
+            // === WIN11DEBLOAT 2026.12.09 ADDITIONS (Click to Do, M365 Copilot Setup, Start WebView2) ===
+            SystemTweak clickToDoUser = new SystemTweak
+            {
+                Id = "ai_clicktodo_user",
+                CategoryTr = "Copilot, Recall ve Yapay Zeka",
+                CategoryEn = "Copilot, Recall & AI Load",
+                TitleTr = "Click to Do AI Analizini ve Recall Sabitlemesini Kapat",
+                TitleEn = "Disable Click to Do AI & Unpin Recall",
+                DescTr = "Windows 11 25H2/26H2 'Click to Do' ekran metin/gorsel analizini ve görev çubuğu Recall sabitlemesini kapatır.",
+                DescEn = "Disables Windows 11 Click to Do AI screen analysis and unpins Recall from the taskbar.",
+                Recommended = true,
+                RequiresAdmin = false
+            };
+            clickToDoUser.Actions.Add(new RegActionSpec { Hive = "HKCU", SubKey = @"Software\Policies\Microsoft\Windows\WindowsAI", ValueName = "DisableClickToDo", Kind = RegistryValueKind.DWord, TargetValue = 1, DefaultUndoValue = 0 });
+            clickToDoUser.Actions.Add(new RegActionSpec { Hive = "HKCU", SubKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", ValueName = "RecallPin", Kind = RegistryValueKind.DWord, TargetValue = 0, DefaultUndoValue = 1 });
+            _tweaks.Add(clickToDoUser);
+
+            SystemTweak copilotNudges = new SystemTweak
+            {
+                Id = "ai_copilot_nudges",
+                CategoryTr = "Copilot, Recall ve Yapay Zeka",
+                CategoryEn = "Copilot, Recall & AI Load",
+                TitleTr = "Copilot Sabitleme, Taskbar Companion ve Önerileri Gizle",
+                TitleEn = "Disable Copilot PWA Pin, Companion & Nudges",
+                DescTr = "Copilot PWA görev çubuğu sabitlemesini, yan yardımcı (Companion) çağrısını ve sistem içi Copilot dürtmelerini kapatır.",
+                DescEn = "Turns off Copilot PWA pin, Taskbar Companion, and promotional Copilot nudges.",
+                Recommended = true,
+                RequiresAdmin = false
+            };
+            copilotNudges.Actions.Add(new RegActionSpec { Hive = "HKCU", SubKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", ValueName = "CopilotPWAPin", Kind = RegistryValueKind.DWord, TargetValue = 0, DefaultUndoValue = 1 });
+            copilotNudges.Actions.Add(new RegActionSpec { Hive = "HKCU", SubKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", ValueName = "TaskbarCompanion", Kind = RegistryValueKind.DWord, TargetValue = 0, DefaultUndoValue = 1 });
+            copilotNudges.Actions.Add(new RegActionSpec { Hive = "HKCU", SubKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", ValueName = "ShowCopilotNudges", Kind = RegistryValueKind.DWord, TargetValue = 0, DefaultUndoValue = 1 });
+            _tweaks.Add(copilotNudges);
+
+            SystemTweak recallMachinePolicy = new SystemTweak
+            {
+                Id = "ai_recall_machine_policy",
+                CategoryTr = "Copilot, Recall ve Yapay Zeka",
+                CategoryEn = "Copilot, Recall & AI Load",
+                TitleTr = "Recall, Click to Do ve M365 Copilot Kurulum Ekranını Makine Düzeyinde Engelle",
+                TitleEn = "Enforce Recall, Click to Do & M365 Copilot Policies (HKLM)",
+                DescTr = "Makine politikası olarak Recall anlık ekran görüntüsü kaydını, Click to Do ekran analizini ve M365 Copilot sabitleme ekranını engeller.",
+                DescEn = "Applies HKLM policies to block Recall snapshots, Click to Do screen analysis, and the M365 Copilot setup pin screen.",
+                Recommended = true,
+                RequiresAdmin = true
+            };
+            recallMachinePolicy.Actions.Add(new RegActionSpec { Hive = "HKLM", SubKey = @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", ValueName = "DisableAIDataAnalysis", Kind = RegistryValueKind.DWord, TargetValue = 1, DefaultUndoValue = 0 });
+            recallMachinePolicy.Actions.Add(new RegActionSpec { Hive = "HKLM", SubKey = @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", ValueName = "AllowRecallEnablement", Kind = RegistryValueKind.DWord, TargetValue = 0, DefaultUndoValue = 1 });
+            recallMachinePolicy.Actions.Add(new RegActionSpec { Hive = "HKLM", SubKey = @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", ValueName = "TurnOffSavingSnapshots", Kind = RegistryValueKind.DWord, TargetValue = 1, DefaultUndoValue = 0 });
+            recallMachinePolicy.Actions.Add(new RegActionSpec { Hive = "HKLM", SubKey = @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", ValueName = "DisableClickToDo", Kind = RegistryValueKind.DWord, TargetValue = 1, DefaultUndoValue = 0 });
+            recallMachinePolicy.Actions.Add(new RegActionSpec { Hive = "HKLM", SubKey = @"SOFTWARE\Policies\Microsoft\Windows\CloudContent", ValueName = "DisableCopilotPinScreen", Kind = RegistryValueKind.DWord, TargetValue = 1, DefaultUndoValue = 0 });
+            _tweaks.Add(recallMachinePolicy);
+
+            SystemTweak startWebView2Off = new SystemTweak
+            {
+                Id = "ai_start_webview2_off",
+                CategoryTr = "Copilot, Recall ve Yapay Zeka",
+                CategoryEn = "Copilot, Recall & AI Load",
+                TitleTr = "Başlat Aramasında WebView2 Bellek Yükünü Kapat (Yeniden Başlatma Gerekir)",
+                TitleEn = "Disable WebView2 Rendering in Windows Search (Reboot Required)",
+                DescTr = "Windows Başlat aramasının WebView2 tabanlı web katmanını devre dışı bırakarak arka plan RAM kullanımını azaltır.",
+                DescEn = "Disables WebView2-based rendering in Windows Search to reduce background RAM overhead (requires reboot).",
+                Recommended = false,
+                RequiresAdmin = true
+            };
+            startWebView2Off.Actions.Add(new RegActionSpec
+            {
+                Hive = "HKLM",
+                SubKey = @"SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1694661260",
+                ValueName = "EnabledState",
+                Kind = RegistryValueKind.DWord,
+                TargetValue = 1,
+                DefaultUndoValue = 0,
+                DeleteOnUndoIfNoSnapshot = true
+            });
+            _tweaks.Add(startWebView2Off);
 
             // === CATEGORY 3: PERFORMANCE, GAMING & RESPONSIVENESS ===
             AddDwordTweak("perf_gamedvr",
@@ -512,10 +603,10 @@ namespace PulseWin11
                             }
                             backups.Remove(bKey);
                         }
-                        else if (a.SubKey.IndexOf(@"\Policies\", StringComparison.OrdinalIgnoreCase) >= 0)
+                        else if (a.DeleteOnUndoIfNoSnapshot || a.SubKey.IndexOf(@"\Policies\", StringComparison.OrdinalIgnoreCase) >= 0)
                         {
-                            // No snapshot for a policy value: removing it returns Windows to
-                            // "not configured". Writing a default would leave a policy behind.
+                            // No snapshot for a policy or override value: removing it returns
+                            // Windows to "not configured". Writing a default would leave a key behind.
                             writable.DeleteValue(a.ValueName, false);
                         }
                         else

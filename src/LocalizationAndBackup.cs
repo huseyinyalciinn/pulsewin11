@@ -78,6 +78,20 @@ namespace PulseWin11
         }
 
         private static readonly Dictionary<string, string[]> _phrases = BuildPhraseTable();
+        private static readonly Dictionary<string, string[]> _trMap = BuildTrMap(_phrases);
+
+        private static Dictionary<string, string[]> BuildTrMap(Dictionary<string, string[]> source)
+        {
+            Dictionary<string, string[]> map = new Dictionary<string, string[]>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, string[]> kv in source)
+            {
+                if (kv.Value != null && kv.Value.Length > 0 && !string.IsNullOrEmpty(kv.Value[0]) && !map.ContainsKey(kv.Value[0]))
+                {
+                    map[kv.Value[0]] = kv.Value;
+                }
+            }
+            return map;
+        }
 
         private static Dictionary<string, string[]> BuildPhraseTable()
         {
@@ -117,7 +131,7 @@ namespace PulseWin11
             d["nav_9"] = new string[] { "🔧  Arka Plan Servisleri", "🔧  Background Services", "🔧  خدمات الخلفية", "🔧  Hintergrunddienste", "🔧  Servicios de Fondo", "🔧  Services d'arrière-plan", "🔧  Фоновые службы", "🔧  后台服务优化" };
             d["nav_10"] = new string[] { "💾  Diskte Yer Aç", "💾  Free Up Disk Space", "💾  توفير مساحة القرص", "💾  Speicherplatz freigeben", "💾  Liberar Espacio en Disco", "💾  Libérer de l'espace disque", "💾  Очистка диска и папок", "💾  磁盘清理与大文件夹" };
             d["nav_11"] = new string[] { "🛡  Risk Tarama & Hızlı DNS", "🛡  Threat Scan & Fast DNS", "🛡  فحص المخاطر وأسرع DNS", "🛡  Risikoscan & Schnelles DNS", "🛡  Escaneo de Riesgos y DNS", "🛡  Scan Sécurité & DNS Rapide", "🛡  Проверка угроз и DNS", "🛡  风险查杀与极速 DNS" };
-            d["nav_12"] = new string[] { "💎  Plus & Servis Paketi", "💎  Plus & IT Pro Plans", "💎  باقات Plus والشركات", "💎  Plus & IT-Pro Pakete", "💎  Planes Plus y Técnico", "💎  Offres Plus & IT Pro", "💎  Пакеты Plus и IT Pro", "💎  Plus 与技术员专业版" };
+            d["nav_12"] = new string[] { "💎  Destek & Teknik Servis", "💎  Support & IT Report", "💎  الدعم وتقرير الصيانة", "💎  Support & IT-Bericht", "💎  Soporte e Informe IT", "💎  Soutien & Rapport IT", "💎  Поддержка и отчёт IT", "💎  开源支持与技术报告" };
 
             // 3-Second Instant Hook Headlines & Buttons
             d["hero_hook_title"] = new string[] {
@@ -155,6 +169,27 @@ namespace PulseWin11
             d["admin_yes"] = new string[] { "✓ Yönetici", "✓ Admin", "✓ مسؤول", "✓ Admin", "✓ Admin", "✓ Admin", "✓ Админ", "✓ 管理员" };
             d["admin_no"] = new string[] { "▲ Yönetici Başlat", "▲ Run Admin", "▲ تشغيل كمسؤول", "▲ Als Admin", "▲ Modo Admin", "▲ Mode Admin", "▲ От админа", "▲ 管理员运行" };
 
+            // System Tray Menu, Tooltip & Balloons (8 Languages)
+            d["tray_open"] = new string[] { "PulseWin11 Panelini Aç", "Open PulseWin11 Panel", "فتح لوحة PulseWin11", "PulseWin11-Panel öffnen", "Abrir panel de PulseWin11", "Ouvrir le panneau PulseWin11", "Открыть панель PulseWin11", "打开 PulseWin11 面板" };
+            d["tray_ram"] = new string[] { "⚡ Akıllı RAM Temizle", "⚡ Smart RAM Clean", "⚡ تنظيف الذاكرة الذكي", "⚡ Intelligente RAM-Bereinigung", "⚡ Limpieza inteligente de RAM", "⚡ Nettoyage intelligent de la RAM", "⚡ Умная очистка ОЗУ", "⚡ 智能内存清理" };
+            d["tray_autoheal"] = new string[] { "✨ Tek Tık Otonom İyileştir (Auto-Heal)", "✨ 1-Click Autonomous Self-Heal", "✨ إصلاح تلقائي بنقرة واحدة", "✨ 1-Klick-Selbstheilung (Auto-Heal)", "✨ Auto-reparación en 1 clic", "✨ Auto-réparation en 1 clic", "✨ Авто-лечение в 1 клик", "✨ 一键自动修复 (Auto-Heal)" };
+            d["tray_silent"] = new string[] { "🤫 Sessiz & Serin Güç Modu", "🤫 Silent & Cool Power Mode", "🤫 وضع الطاقة الهادئ والبارد", "🤫 Leiser & kühler Energiemodus", "🤫 Modo Silencioso y Frío", "🤫 Mode Silencieux & Froid", "🤫 Тихий и прохладный режим", "🤫 静音降温电源模式" };
+            d["tray_gaming"] = new string[] { "🔥 Akıllı Tam Güç (Oyun Modu)", "🔥 Smart Full Power (Gaming Mode)", "🔥 طاقة كاملة ذكية (وضع الألعاب)", "🔥 Volle Leistung (Spielemodus)", "🔥 Máxima potencia inteligente (Juegos)", "🔥 Pleine puissance (Mode Jeu)", "🔥 Полная мощность (Игровой режим)", "🔥 智能全速模式（游戏）" };
+            d["tray_exit"] = new string[] { "Çıkış (Tamamen Kapat)", "Exit (Quit Completely)", "خروج (إغلاق كامل)", "Beenden (Vollständig schließen)", "Salir (Cerrar por completo)", "Quitter (Fermer complètement)", "Выход (Закрыть полностью)", "退出（完全关闭）" };
+            d["tray_tip_fmt"] = new string[] { "PulseWin11 | CPU %{0:0} | RAM %{1} | Otopilot: {2}", "PulseWin11 | CPU {0:0}% | RAM {1}% | Autopilot: {2}", "PulseWin11 | المعالج {0:0}% | الذاكرة {1}% | آلي: {2}", "PulseWin11 | CPU {0:0}% | RAM {1}% | Autopilot: {2}", "PulseWin11 | CPU {0:0}% | RAM {1}% | Piloto: {2}", "PulseWin11 | CPU {0:0}% | RAM {1}% | Pilote: {2}", "PulseWin11 | ЦП {0:0}% | ОЗУ {1}% | Автопилот: {2}", "PulseWin11 | CPU {0:0}% | 内存 {1}% | 自动: {2}" };
+            d["state_on"] = new string[] { "AÇIK", "ON", "مفعل", "AN", "ON", "ACTIF", "ВКЛ", "开启" };
+            d["state_off"] = new string[] { "KAPALI", "OFF", "متوقف", "AUS", "OFF", "ARRÊT", "ВЫКЛ", "关闭" };
+            d["tray_title"] = new string[] { "PulseWin11 Otopilot", "PulseWin11 Autopilot", "الطيار الآلي PulseWin11", "PulseWin11 Autopilot", "Piloto Automático PulseWin11", "Pilote Automatique PulseWin11", "Автопилот PulseWin11", "PulseWin11 自动驾驶" };
+            d["tray_boot"] = new string[] { "Arka planda otonom koruma ve öz-denetim aktif.", "Autonomous protection & self-audit active in tray.", "الحماية التلقائية والتدقيق الذاتي نشطان في الخلفية.", "Autonomer Schutz & Selbstprüfung im Infobereich aktiv.", "Protección autónoma y autoauditoría activas en segundo plano.", "Protection autonome et auto-audit actifs en arrière-plan.", "Автономная защита и самопроверка активны в трее.", "后台自动守护与自检已激活。" };
+            d["tray_min"] = new string[] { "Uygulama sistem tepsisinde otonom denetime devam ediyor. Çift tıklayarak açabilirsiniz.", "PulseWin11 continues autonomous guarding in the system tray.", "يواصل التطبيق الحماية التلقائية في علبة النظام. انقر مرتين للفتح.", "PulseWin11 läuft im Infobereich weiter. Doppelklick zum Öffnen.", "PulseWin11 sigue protegiendo el equipo en la bandeja del sistema.", "PulseWin11 poursuit la surveillance autonome dans la zone de notification.", "PulseWin11 продолжает автономную защиту в системном трее.", "PulseWin11 正在系统托盘中继续自动守护。双击图标即可打开。" };
+
+            // Shareable PNG Health Score Card (8 Languages)
+            d["card_title"] = new string[] { "⚡ PulseWin11 {0} · KIZILELMA — Sistem Sağlık Karnesi", "⚡ PulseWin11 {0} · KIZILELMA — System Health Card", "⚡ PulseWin11 {0} · KIZILELMA — بطاقة صحة النظام", "⚡ PulseWin11 {0} · KIZILELMA — System-Gesundheitskarte", "⚡ PulseWin11 {0} · KIZILELMA — Tarjeta de Salud", "⚡ PulseWin11 {0} · KIZILELMA — Bilan de Santé PC", "⚡ PulseWin11 {0} · KIZILELMA — Карта здоровья ПК", "⚡ PulseWin11 {0} · KIZILELMA — 系统健康评分卡" };
+            d["card_score"] = new string[] { "Sistem Sağlık Skoru:  {0} / 100   (Derece: {1})", "System Health Score:  {0} / 100   (Grade: {1})", "نقاط صحة النظام:  {0} / 100   (التقييم: {1})", "System-Gesundheitsscore:  {0} / 100   (Note: {1})", "Puntuación de Salud:  {0} / 100   (Nivel: {1})", "Score de Santé Système :  {0} / 100   (Note : {1})", "Индекс здоровья ПК:  {0} / 100   (Оценка: {1})", "系统健康总评分： {0} / 100   （评级：{1}）" };
+            d["card_pillars"] = new string[] { "Bellek: {0}/100  ·  Termal & C-State: {1}/100  ·  Disk: {2}/100  ·  Güvenlik: {3}/100  ·  Hızlandırma: {4}/100", "Memory: {0}/100  ·  Thermal & C-State: {1}/100  ·  Disk: {2}/100  ·  Security: {3}/100  ·  Tuning: {4}/100", "الذاكرة: {0}/100  ·  الحرارة: {1}/100  ·  القرص: {2}/100  ·  الأمان: {3}/100  ·  التحسين: {4}/100", "RAM: {0}/100  ·  Thermik & C-State: {1}/100  ·  Disk: {2}/100  ·  Sicherheit: {3}/100  ·  Tuning: {4}/100", "RAM: {0}/100  ·  Térmica & C-State: {1}/100  ·  Disco: {2}/100  ·  Seguridad: {3}/100  ·  Ajustes: {4}/100", "RAM : {0}/100  ·  Thermique : {1}/100  ·  Disque : {2}/100  ·  Sécurité : {3}/100  ·  Optim. : {4}/100", "ОЗУ: {0}/100  ·  Охлаждение: {1}/100  ·  Диск: {2}/100  ·  Защита: {3}/100  ·  Твики: {4}/100", "内存: {0}/100  ·  散热温控: {1}/100  ·  磁盘: {2}/100  ·  安全: {3}/100  ·  提速: {4}/100" };
+            d["card_totals"] = new string[] { "Toplam Kazanılan RAM: {0}   ·   Temizlenen Disk Çöpü: {1}   ·   {2}", "Total RAM Reclaimed: {0}   ·   Disk Junk Cleaned: {1}   ·   {2}", "إجمالي الذاكرة المحررة: {0}   ·   القرص المنظف: {1}   ·   {2}", "Freigegebener RAM: {0}   ·   Bereinigter Speicher: {1}   ·   {2}", "RAM liberada: {0}   ·   Espacio limpiado: {1}   ·   {2}", "RAM libérée : {0}   ·   Disque nettoyé : {1}   ·   {2}", "Освобождено ОЗУ: {0}   ·   Очищено на диске: {1}   ·   {2}", "累计释放内存: {0}   ·   累计清理垃圾: {1}   ·   {2}" };
+            d["card_footer"] = new string[] { "Ücretsiz & MIT Açık Kaynak ({0} Tek Exe):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin", "Free & MIT Open Source ({0} Single Exe):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin", "مجاني ومفتوح المصدر MIT ({0}):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin", "Kostenlos & MIT Open Source ({0} Exe):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin", "Gratis y Open Source MIT ({0} Exe único):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin", "Gratuit & Open Source MIT ({0} Exe) :  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin", "Бесплатно и Open Source MIT ({0} .exe):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin", "免费 MIT 开源（{0} 单文件）： github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin" };
+
             return d;
         }
 
@@ -188,7 +223,17 @@ namespace PulseWin11
 
         public static string T(string tr, string en)
         {
-            return CurrentLang == "tr" ? tr : en;
+            if (string.Equals(CurrentLang, "tr", StringComparison.OrdinalIgnoreCase)) return tr;
+            if (!string.Equals(CurrentLang, "en", StringComparison.OrdinalIgnoreCase))
+            {
+                string[] arr;
+                if (tr != null && _trMap.TryGetValue(tr, out arr))
+                {
+                    int idx = LangIndex();
+                    if (idx >= 0 && idx < arr.Length && !string.IsNullOrEmpty(arr[idx])) return arr[idx];
+                }
+            }
+            return en;
         }
 
         public static string FormatBytes(long bytes)

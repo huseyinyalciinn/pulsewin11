@@ -22,6 +22,7 @@ namespace PulseWin11
         private readonly DispatcherTimer _liveTimer;
         private System.Windows.Forms.NotifyIcon _trayIcon;
         private bool _allowRealExit = false;
+        private bool _isClosed = false;
         private int _autopilotTickCounter = 0;
 
         // Top Telemetry Labels
@@ -73,10 +74,10 @@ namespace PulseWin11
         public MainWindow(bool startHiddenInTray)
         {
             Title = "PulseWin11 " + SystemExtraTools.AppVersionShort + " (KIZILELMA Global) — 8-Language Autonomous PC Booster & Guard";
-            Width = 1320;
-            Height = 850;
-            MinWidth = 1080;
-            MinHeight = 700;
+            Width = Math.Min(1320, Math.Max(960, SystemParameters.WorkArea.Width - 40));
+            Height = Math.Min(850, Math.Max(580, SystemParameters.WorkArea.Height - 40));
+            MinWidth = 960;
+            MinHeight = 580;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             Background = UiTheme.BgWindow;
             Foreground = UiTheme.TextPrimary;
@@ -106,6 +107,7 @@ namespace PulseWin11
                 FlowDirection = Loc.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
                 StorageManager.SaveConfig();
                 RebuildNavLabels();
+                RebuildTrayMenu();
                 SwitchTab(_activeTabIndex);
                 OnLiveTimerTick(null, null);
             };
@@ -115,7 +117,9 @@ namespace PulseWin11
                 Loaded += delegate
                 {
                     Hide();
-                    ShowTrayBalloon("PulseWin11 Otopilot", Loc.T("Arka planda otonom koruma ve öz-denetim aktif.", "Autonomous protection & self-audit active in tray."));
+                    ShowTrayBalloon(
+                        Loc.T("PulseWin11 Otopilot", "PulseWin11 Autopilot"),
+                        Loc.T("Arka planda otonom koruma ve öz-denetim aktif.", "Autonomous protection & self-audit active in tray."));
                 };
             }
         }
@@ -138,29 +142,41 @@ namespace PulseWin11
                 _trayIcon.Visible = true;
                 _trayIcon.DoubleClick += delegate { RestoreFromTray(); };
 
+                RebuildTrayMenu();
+            }
+            catch { }
+        }
+
+        private void RebuildTrayMenu()
+        {
+            try
+            {
+                if (_trayIcon == null) return;
+                System.Windows.Forms.ContextMenu oldMenu = _trayIcon.ContextMenu;
                 System.Windows.Forms.ContextMenu menu = new System.Windows.Forms.ContextMenu();
-                menu.MenuItems.Add("PulseWin11 Panelini Aç", delegate { RestoreFromTray(); });
+                menu.MenuItems.Add(Loc.T("PulseWin11 Panelini Aç", "Open PulseWin11 Panel"), delegate { RestoreFromTray(); });
                 menu.MenuItems.Add("-");
-                menu.MenuItems.Add("⚡ Akıllı RAM Temizle", delegate { TriggerSmartRamClean(); });
-                menu.MenuItems.Add("✨ Tek Tık Otonom İyileştir (Auto-Heal)", delegate
+                menu.MenuItems.Add(Loc.T("⚡ Akıllı RAM Temizle", "⚡ Smart RAM Clean"), delegate { TriggerSmartRamClean(); });
+                menu.MenuItems.Add(Loc.T("✨ Tek Tık Otonom İyileştir (Auto-Heal)", "✨ 1-Click Autonomous Self-Heal"), delegate
                 {
                     if (!ConfirmAutoHeal()) return;
                     Task.Run(delegate
                     {
                         string res = AutopilotAndAuditEngine.RunOneClickAutoHeal();
-                        ShowTrayBalloon("PulseWin11 Auto-Heal", res);
+                        ShowTrayBalloon(Loc.T("PulseWin11 Otopilot", "PulseWin11 Autopilot"), res);
                     });
                 });
-                menu.MenuItems.Add("🤫 Sessiz & Serin Güç Modu", delegate { PowerPlanEngine.ApplyPreset(PowerProfilePreset.SilentEco); });
-                menu.MenuItems.Add("🔥 Akıllı Tam Güç (Oyun Modu)", delegate { PowerPlanEngine.ApplyPreset(PowerProfilePreset.MaxGamingSafeIdle); });
+                menu.MenuItems.Add(Loc.T("🤫 Sessiz & Serin Güç Modu", "🤫 Silent & Cool Power Mode"), delegate { PowerPlanEngine.ApplyPreset(PowerProfilePreset.SilentEco); });
+                menu.MenuItems.Add(Loc.T("🔥 Akıllı Tam Güç (Oyun Modu)", "🔥 Smart Full Power (Gaming Mode)"), delegate { PowerPlanEngine.ApplyPreset(PowerProfilePreset.MaxGamingSafeIdle); });
                 menu.MenuItems.Add("-");
-                menu.MenuItems.Add("Çıkış (Tamamen Kapat)", delegate
+                menu.MenuItems.Add(Loc.T("Çıkış (Tamamen Kapat)", "Exit (Quit Completely)"), delegate
                 {
                     _allowRealExit = true;
                     if (_trayIcon != null) _trayIcon.Visible = false;
                     Application.Current.Shutdown();
                 });
                 _trayIcon.ContextMenu = menu;
+                if (oldMenu != null) oldMenu.Dispose();
             }
             catch { }
         }
@@ -181,7 +197,8 @@ namespace PulseWin11
         public void MinimizeToTray()
         {
             Hide();
-            ShowTrayBalloon("PulseWin11 Otopilot",
+            ShowTrayBalloon(
+                Loc.T("PulseWin11 Otopilot", "PulseWin11 Autopilot"),
                 Loc.T("Uygulama sistem tepsisinde otonom denetime devam ediyor. Çift tıklayarak açabilirsiniz.",
                       "PulseWin11 continues autonomous guarding in the system tray."));
         }
@@ -198,8 +215,27 @@ namespace PulseWin11
             catch { }
         }
 
+        public void AllowRealExitAndClose()
+        {
+            _allowRealExit = true;
+            Close();
+        }
+
+        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+        {
+            if (!_allowRealExit && AutopilotAndAuditEngine.AutopilotMasterEnabled && _trayIcon != null && _trayIcon.Visible)
+            {
+                e.Cancel = true;
+                MinimizeToTray();
+                return;
+            }
+            base.OnClosing(e);
+        }
+
         protected override void OnClosed(EventArgs e)
         {
+            _isClosed = true;
+            if (_liveTimer != null) _liveTimer.Stop();
             if (_trayIcon != null)
             {
                 _trayIcon.Visible = false;
@@ -555,10 +591,9 @@ namespace PulseWin11
             OnLiveTimerTick(null, null);
         }
 
-        private void OnLiveTimerTick(object sender, EventArgs e)
+        private void ApplySnapToHeader(HardwareSnapshot snap)
         {
-            HardwareSnapshot snap = _hw.Sample();
-            _lastSnap = snap;
+            if (snap == null) return;
 
             _hdrCpuVal.Text = string.Format("%{0:0}  ·  {1} MHz", snap.CpuPercent, snap.CpuMhz);
             _hdrCpuSub.Text = snap.CpuName;
@@ -591,11 +626,32 @@ namespace PulseWin11
             // Update System Tray Tooltip
             if (_trayIcon != null)
             {
-                string tip = string.Format("PulseWin11 | CPU %{0:0} | RAM %{1} | Otopilot: {2}",
-                    snap.CpuPercent, snap.RamLoadPercent, AutopilotAndAuditEngine.AutopilotMasterEnabled ? "AÇIK" : "KAPALI");
+                string stateStr = AutopilotAndAuditEngine.AutopilotMasterEnabled
+                    ? Loc.T("AÇIK", "ON")
+                    : Loc.T("KAPALI", "OFF");
+                string tip = string.Format(
+                    Loc.T("PulseWin11 | CPU %{0:0} | RAM %{1} | Otopilot: {2}", "PulseWin11 | CPU {0:0}% | RAM {1}% | Autopilot: {2}"),
+                    snap.CpuPercent, snap.RamLoadPercent, stateStr);
                 if (tip.Length > 63) tip = tip.Substring(0, 63);
                 _trayIcon.Text = tip;
             }
+        }
+
+        private void OnLiveTimerTick(object sender, EventArgs e)
+        {
+            HardwareSnapshot snap = _hw.Sample();
+            _lastSnap = snap;
+            ApplySnapToHeader(snap);
+
+            _hw.TriggerBackgroundPollIfDue(delegate
+            {
+                Dispatcher.BeginInvoke(new Action(delegate
+                {
+                    if (_isClosed || _lastSnap == null) return;
+                    _hw.ApplyCachedSlowTelemetry(_lastSnap);
+                    ApplySnapToHeader(_lastSnap);
+                }));
+            });
 
             // Evaluate Autonomous Rules every 4 ticks (~6 seconds) on background thread
             _autopilotTickCounter++;
@@ -611,7 +667,7 @@ namespace PulseWin11
                         {
                             string msg = "[Otopilot] " + fired[0];
                             SetStatus(msg);
-                            ShowTrayBalloon("PulseWin11 Otopilot", fired[0]);
+                            ShowTrayBalloon(Loc.T("PulseWin11 Otopilot", "PulseWin11 Autopilot"), fired[0]);
                         }));
                     }
                 });
@@ -720,11 +776,15 @@ namespace PulseWin11
                 Margin = new Thickness(0, 6, 0, 12)
             });
 
-            StackPanel heroBtns = new StackPanel { Orientation = Orientation.Horizontal };
+            WrapPanel heroBtns = new WrapPanel();
             Button btnAutoHeal = UiTheme.MakePrimaryButton(Loc.K("btn_autoheal"));
             Button btnReAudit = UiTheme.MakeSecondaryButton(Loc.K("btn_reaudit"));
             Button btnHtmlRep = UiTheme.MakeSecondaryButton(Loc.K("btn_html"));
             Button btnShareCard = UiTheme.MakeSecondaryButton(Loc.K("btn_share"));
+            btnAutoHeal.Margin = new Thickness(0, 0, 8, 6);
+            btnReAudit.Margin = new Thickness(0, 0, 8, 6);
+            btnHtmlRep.Margin = new Thickness(0, 0, 8, 6);
+            btnShareCard.Margin = new Thickness(0, 0, 0, 6);
             heroBtns.Children.Add(btnAutoHeal);
             heroBtns.Children.Add(btnReAudit);
             heroBtns.Children.Add(btnHtmlRep);
@@ -1532,18 +1592,22 @@ namespace PulseWin11
                 StackPanel txtStack = new StackPanel();
                 txtStack.Children.Add(UiTheme.MakeTitle(Loc.IsEnglish ? currentTweak.TitleEn : currentTweak.TitleTr, 13.5));
                 txtStack.Children.Add(UiTheme.MakeMuted(Loc.IsEnglish ? currentTweak.DescEn : currentTweak.DescTr, 12));
-                if (currentTweak.Actions != null && currentTweak.Actions.Count > 0)
+                if (currentTweak.Actions != null)
                 {
-                    RegActionSpec spec0 = currentTweak.Actions[0];
-                    txtStack.Children.Add(new TextBlock
+                    for (int ai = 0; ai < currentTweak.Actions.Count; ai++)
                     {
-                        Text = string.Format("🔍 {0}\\{1}  →  {2} = {3}", spec0.Hive, spec0.SubKey, spec0.ValueName, spec0.TargetValue),
-                        FontFamily = new FontFamily("Consolas"),
-                        FontSize = 10.8,
-                        Foreground = UiTheme.AccentCyan,
-                        Opacity = 0.8,
-                        Margin = new Thickness(0, 3, 0, 0)
-                    });
+                        RegActionSpec spec = currentTweak.Actions[ai];
+                        txtStack.Children.Add(new TextBlock
+                        {
+                            Text = string.Format("🔍 {0}\\{1}  →  {2} = {3}", spec.Hive, spec.SubKey, spec.ValueName, spec.TargetValue),
+                            FontFamily = new FontFamily("Consolas"),
+                            FontSize = 10.8,
+                            Foreground = UiTheme.AccentCyan,
+                            Opacity = 0.85,
+                            TextWrapping = TextWrapping.Wrap,
+                            Margin = new Thickness(0, ai == 0 ? 4 : 2, 0, 0)
+                        });
+                    }
                 }
                 rowDock.Children.Add(txtStack);
 
@@ -2311,91 +2375,93 @@ namespace PulseWin11
         }
 
         // =========================================================================
-        // TAB 12: PLUS (MID-TIER) & PRO TECHNICIAN PLANS + WHITE-LABEL DEMO
+        // TAB 12: OPEN SOURCE (MIT), GITHUB SPONSORS & TECHNICIAN REPORT DEMO
         // =========================================================================
         private UIElement BuildPlansAndTechnicianTab()
         {
             ScrollViewer sv = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             StackPanel sp = new StackPanel();
 
+            int tweakCount = OptimizerEngine.GetAllTweaks().Count;
+
             Border intro = UiTheme.MakeCard(new Thickness(18), new Thickness(0, 0, 0, 12));
             StackPanel isp = new StackPanel();
             isp.Children.Add(UiTheme.MakeTitle(
-                Loc.T("💎 Temel Sürüm Sonsuza Dek Ücretsizdir — Otomasyon & Teknik Servis İçin Plus / Pro",
-                      "💎 Core App is 100% Free Forever — Upgrade to Plus or IT Technician for More"), 17));
+                Loc.T("💎 Ücretsiz & MIT · GitHub Sponsors (yakında)",
+                      "💎 Free & MIT Open Source · GitHub Sponsors (coming soon)"), 17));
             isp.Children.Add(UiTheme.MakeMuted(
-                Loc.T("Sıradan hızlandırıcılar gibi temizlik butonlarını asla kilitlemiyoruz. Temel aracın tamamı ücretsiz ve açık kaynaktır; ekstra konfor, otomatik mağaza güncellemesi veya kurumsal müşteri raporlaması isterseniz destek paketlerimizi seçebilirsiniz.",
-                      "Unlike bloatware cleaners, we never lock core repairs behind a paywall. Choose Plus for effortless auto-updates & gamer packs, or Pro Technician for white-label client service reports."), 12.5));
+                Loc.T("PulseWin11'in tüm özellikleri (RAM koruma, C-State termal profilleri, JSON yedekli ayarlar, 7/24 otopilot ve teknisyen teslim karnesi) istisnasız herkese ücretsiz ve MIT açık kaynaklıdır. Hiçbir özellik ücretli katman arkasında kilitlenmez.",
+                      "Every capability in PulseWin11 (RAM guard, C-State thermal profiles, JSON-backed tweaks, 24/7 autopilot, and technician handover reports) is 100% free and MIT open source. No features are locked behind paid tiers."), 12.5));
             intro.Child = isp;
             sp.Children.Add(intro);
 
-            UniformGrid tiers = new UniformGrid { Columns = 3, Margin = new Thickness(0, 0, 0, 14) };
+            UniformGrid tiers = new UniformGrid { Columns = 2, Margin = new Thickness(0, 0, 0, 14) };
 
-            // Tier 1: Community Free
-            Border t1 = UiTheme.MakeCard(new Thickness(16), new Thickness(0, 0, 8, 0));
+            // Card 1: Free & MIT Open Source
+            Border t1 = UiTheme.MakeCard(new Thickness(16), new Thickness(0, 0, 6, 0));
+            t1.BorderBrush = UiTheme.Emerald;
             StackPanel s1 = new StackPanel();
-            s1.Children.Add(UiTheme.MakeTitle(Loc.T("🌱 Ücretsiz (Community)", "🌱 Free (Community)"), 15.5));
-            s1.Children.Add(new TextBlock { Text = "$0", FontSize = 26, FontWeight = FontWeights.Bold, Foreground = UiTheme.Emerald, Margin = new Thickness(0, 6, 0, 8) });
-            s1.Children.Add(UiTheme.MakeMuted(Loc.T(
-                "✓ Tek Tık Hızlandırma & RAM Koruma\n✓ 4 Termal Güç Modu & Pil Sağlığı\n✓ 34 JSON Yedekli Windows Ayarı\n✓ 7/24 Temel Otopilot & Ping DNS\n✓ %100 Açık Kaynak & Reklamsız",
-                "✓ 1-Click Boost & Foreground RAM Guard\n✓ 4 Thermal Power Modes & Battery Check\n✓ 34 JSON-Backed Reversible Tweaks\n✓ 24/7 Autopilot & Ping DNS Benchmark\n✓ 100% Open-Source & Ad-Free"), 12));
-            Button b1 = UiTheme.MakeSecondaryButton(Loc.T("✓ Şu An Aktif", "✓ Currently Active"));
+            s1.Children.Add(UiTheme.MakeTitle(Loc.T("🌱 Ücretsiz & MIT Açık Kaynak", "🌱 Free & MIT Open Source"), 15.5));
+            s1.Children.Add(new TextBlock
+            {
+                Text = Loc.T("Ücretsiz & MIT", "Free & MIT ($0)"),
+                FontSize = 24,
+                FontWeight = FontWeights.Bold,
+                Foreground = UiTheme.Emerald,
+                Margin = new Thickness(0, 6, 0, 8)
+            });
+            s1.Children.Add(UiTheme.MakeMuted(string.Format(Loc.T(
+                "✓ Tek Tık Hızlandırma & Ön Plan Korumalı RAM\n✓ 4 Termal Güç Modu & ACPI Pil Sağlığı\n✓ {0} JSON Yedekli Geri Alınabilir Windows Ayarı\n✓ 7/24 İsteğe Bağlı Otopilot & Ping DNS\n✓ Teknisyen / Müşteri HTML Bakım Karnesi (Ücretsiz)\n✓ Sıfır Telemetri · Reklamsız · MIT Lisans",
+                "✓ 1-Click Boost & Foreground-Safe RAM Guard\n✓ 4 Thermal Power Modes & ACPI Battery Check\n✓ {0} JSON-Backed Reversible Windows Tweaks\n✓ Optional 24/7 Autopilot & DNS Ping Benchmark\n✓ Technician / Client HTML Health Report (Free)\n✓ Zero Telemetry · Ad-Free · MIT License"), tweakCount), 12));
+            Button b1 = UiTheme.MakeSecondaryButton(Loc.T("🔍 GitHub Kaynak Kodunu İncele", "🔍 Inspect Source on GitHub"));
             b1.Margin = new Thickness(0, 14, 0, 0);
-            b1.IsEnabled = false;
+            b1.Click += delegate
+            {
+                try { Process.Start(new ProcessStartInfo { FileName = "https://github.com/huseyinyalciinn/pulsewin11", UseShellExecute = true }); } catch { }
+            };
             s1.Children.Add(b1);
             t1.Child = s1;
             tiers.Children.Add(t1);
 
-            // Tier 2: Mid-Tier PLUS (Sweet Spot!)
-            Border t2 = UiTheme.MakeCard(new Thickness(16), new Thickness(4, 0, 4, 0));
+            // Card 2: GitHub Sponsors (coming soon)
+            Border t2 = UiTheme.MakeCard(new Thickness(16), new Thickness(6, 0, 0, 0));
             t2.BorderBrush = UiTheme.AccentCyan;
             t2.BorderThickness = new Thickness(2);
             StackPanel s2 = new StackPanel();
-            s2.Children.Add(UiTheme.MakeTitle(Loc.T("⭐ PulseWin11 Plus (Ara Paket)", "⭐ PulseWin11 Plus (Most Popular)"), 15.5));
-            s2.Children.Add(new TextBlock { Text = Loc.T("$4.99 (₺149 Tek Sefer)", "$4.99 One-Time"), FontSize = 24, FontWeight = FontWeights.Bold, Foreground = UiTheme.AccentCyan, Margin = new Thickness(0, 6, 0, 8) });
+            s2.Children.Add(UiTheme.MakeTitle(Loc.T("❤️ Topluluk Desteği & Açık Kaynak Sürdürülebilirliği", "❤️ Community Support & Open-Source Sustainability"), 15.5));
+            s2.Children.Add(new TextBlock
+            {
+                Text = Loc.T("Ücretsiz & MIT · GitHub Sponsors (yakında)", "Free & MIT · GitHub Sponsors (coming soon)"),
+                FontSize = 18,
+                FontWeight = FontWeights.Bold,
+                Foreground = UiTheme.AccentCyan,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 6, 0, 8)
+            });
             s2.Children.Add(UiTheme.MakeMuted(Loc.T(
-                "✓ Abonelik yok — 1 kahve fiyatına ömür boyu!\n✓ Tek Tık Otomatik Mağaza Güncellemesi\n✓ Hazır E-Spor, Yayıncı (OBS) & Render Profilleri\n✓ İmzalı açık kaynak sürüm herkese ücretsiz kalır\n✓ Bağımsız Açık Kaynak Geliştirici Desteği",
-                "✓ No subscription — lifetime at 1 coffee price!\n✓ Effortless Automatic Store Updates\n✓ Pro Esports, Creator (OBS) & Render Rule Packs\n✓ Signed open-source builds remain free for everyone\n✓ Direct Indie Open-Source Support Badge"), 12));
-            Button b2 = UiTheme.MakePrimaryButton(Loc.T("🚀 Plus Paketini İncele", "🚀 Get Plus Edition"));
+                "✓ Tüm güncellemeler ve gelecekteki imzalı sürümler herkese ücretsiz kalır\n✓ GitHub Sponsors (%0 platform komisyonu) yakında açılıyor\n✓ İsteğe bağlı gönüllü destek, bakım ve kod imzalama sürecine katkı sağlar\n✓ GitHub'da yıldız vermek ve geri bildirim paylaşmak da büyük destektir",
+                "✓ All updates and future signed releases stay free for everyone\n✓ GitHub Sponsors (0% platform fee) is coming soon\n✓ Voluntary support helps fund maintenance and code-signing workflows\n✓ Starring the repository on GitHub and sharing feedback also helps directly"), 12));
+            Button b2 = UiTheme.MakePrimaryButton(Loc.T("⭐ GitHub'da Yıldızla & Takip Et", "⭐ Star & Follow on GitHub"));
             b2.Margin = new Thickness(0, 14, 0, 0);
             b2.Click += delegate
             {
-                try { Process.Start(new ProcessStartInfo { FileName = "https://huseyinyalciinn.github.io/pulsewin11/#pricing", UseShellExecute = true }); } catch { }
+                try { Process.Start(new ProcessStartInfo { FileName = "https://github.com/huseyinyalciinn/pulsewin11", UseShellExecute = true }); } catch { }
             };
             s2.Children.Add(b2);
             t2.Child = s2;
             tiers.Children.Add(t2);
 
-            // Tier 3: Pro Technician / B2B
-            Border t3 = UiTheme.MakeCard(new Thickness(16), new Thickness(8, 0, 0, 0));
-            t3.BorderBrush = UiTheme.Amber;
-            StackPanel s3 = new StackPanel();
-            s3.Children.Add(UiTheme.MakeTitle(Loc.T("🏢 Pro Servis & BT Uzmanı", "🏢 Pro Technician & IT"), 15.5));
-            s3.Children.Add(new TextBlock { Text = Loc.T("$29 / Yıl  (Sınırsız PC)", "$29 / Year  (Unlimited PCs)"), FontSize = 22, FontWeight = FontWeights.Bold, Foreground = UiTheme.Amber, Margin = new Thickness(0, 6, 0, 8) });
-            s3.Children.Add(UiTheme.MakeMuted(Loc.T(
-                "✓ Bilgisayar Tamircileri & Şirket BT Ekipleri\n✓ Sınırsız Müşteri Cihazında USB'den Çalıştırma\n✓ Kendi Servis Logonuzla 'Müşteri Bakım Karnesi'\n✓ Toplu Kurumsal JSON Politika Dağıtımı\n✓ Öncelikli Kurumsal Destek",
-                "✓ Built for PC Repair Shops & MSP / IT Teams\n✓ Portable USB License for Unlimited Client PCs\n✓ White-Label Branded Client Service Certificates\n✓ Bulk Fleet JSON Policy Deployment\n✓ Priority Direct Support"), 12));
-            Button b3 = UiTheme.MakeSecondaryButton(Loc.T("💼 Kurumsal Lisans İletişim", "💼 Request Technician License"));
-            b3.Margin = new Thickness(0, 14, 0, 0);
-            b3.Click += delegate
-            {
-                try { Process.Start(new ProcessStartInfo { FileName = "https://huseyinyalciinn.github.io/pulsewin11/#pricing", UseShellExecute = true }); } catch { }
-            };
-            s3.Children.Add(b3);
-            t3.Child = s3;
-            tiers.Children.Add(t3);
-
             sp.Children.Add(tiers);
 
-            // Interactive White-Label Technician Report Live Preview Demo!
+            // Interactive Technician Report Live Preview Demo!
             Border demoCard = UiTheme.MakeCard(new Thickness(18), new Thickness(0));
             StackPanel dsp = new StackPanel();
             dsp.Children.Add(UiTheme.MakeTitle(
                 Loc.T("🧪 Canlı Deneyin: Kendi Servis Adınızla 'Müşteri Cihaz Teslim Karnesi' Önizlemesi",
                       "🧪 Try Live Preview: Generate a Branded 'Client PC Service Certificate'"), 15));
             dsp.Children.Add(UiTheme.MakeMuted(
-                Loc.T("Bilgisayar servisleri ve BT uzmanları için hazırladığımız raporu kendi dükkan/şirket adınızla hemen test edin:",
-                      "Test how PC repair shops hand customers a professional before/after maintenance certificate with their own brand name:"), 12));
+                Loc.T("Bilgisayar servisleri ve BT uzmanları için de ücretsiz sunulan bu raporu kendi dükkan/şirket adınızla hemen test edin:",
+                      "Test the free HTML maintenance handover certificate for PC repair shops and IT technicians with your own brand name:"), 12));
 
             WrapPanel formRow = new WrapPanel { Margin = new Thickness(0, 10, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             TextBox txtShop = UiTheme.MakeSearchBox(Loc.T("Servis / Şirket Adı", "Shop / Company Name"));
@@ -2448,8 +2514,8 @@ namespace PulseWin11
             return Confirm(
                 Loc.T("Tek Tık İyileştirme", "1-Click Self-Heal"),
                 string.Format(Loc.T(
-                    "Bu işlem şunları yapacak:\n\n• İşlemci alt sınırını %5'e ayarlar\n• Arka plandaki uygulamaların belleğini boşaltır\n• Geçici dosyaları ve önbellekleri kalıcı olarak siler (Windows Update indirmeleri, çökme dökümleri, shader ve tarayıcı önbellekleri dahil)\n• Henüz uygulanmamış {0} önerilen ayarı uygular (yedeklenir, geri alınabilir)\n\nSilinen dosyalar geri getirilemez. Devam edilsin mi?",
-                    "This will:\n\n• Set the minimum processor state to 5%\n• Trim the memory of background apps\n• Permanently delete temporary files and caches (including Windows Update downloads, crash dumps, shader and browser caches)\n• Apply {0} recommended tweaks that are not applied yet (backed up, reversible)\n\nDeleted files cannot be recovered. Continue?"),
+                    "Bu işlem şunları yapacak:\n\n• İşlemci alt sınırını %5'e ayarlar\n• Arka plandaki uygulamaların belleğini boşaltır\n• Varsayılan geçici dosya ve önbellekleri kalıcı olarak siler (%TEMP%, Windows Temp, çökme dökümleri ve tarayıcı medya/kod önbellekleri)\n• Henüz uygulanmamış {0} önerilen ayarı uygular (yedeklenir, geri alınabilir)\n\nSilinen dosyalar geri getirilemez. Devam edilsin mi?",
+                    "This will:\n\n• Set the minimum processor state to 5%\n• Trim the memory of background apps\n• Permanently delete default temporary files and caches (%TEMP%, Windows Temp, crash dumps, and browser media/code caches)\n• Apply {0} recommended tweaks that are not applied yet (backed up, reversible)\n\nDeleted files cannot be recovered. Continue?"),
                     pending));
         }
 
@@ -2478,6 +2544,21 @@ namespace PulseWin11
             return b;
         }
 
+        private static string GetExeKbText()
+        {
+            try
+            {
+                string exePath = Process.GetCurrentProcess().MainModule.FileName;
+                if (File.Exists(exePath))
+                {
+                    long kb = (long)Math.Round(new FileInfo(exePath).Length / 1024.0);
+                    return kb + " KB";
+                }
+            }
+            catch { }
+            return "~309 KB";
+        }
+
         private static string ExportShareableScorePng(SystemHealthReport rep, HardwareSnapshot snap)
         {
             Border card = new Border
@@ -2487,13 +2568,16 @@ namespace PulseWin11
                 Background = UiTheme.BgWindow,
                 BorderBrush = UiTheme.AccentCyan,
                 BorderThickness = new Thickness(2),
-                Padding = new Thickness(32)
+                Padding = new Thickness(32),
+                FlowDirection = Loc.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight
             };
 
             StackPanel root = new StackPanel();
             root.Children.Add(new TextBlock
             {
-                Text = "⚡ PulseWin11 " + SystemExtraTools.AppVersionShort + " · KIZILELMA — Sistem Sağlık Karnesi",
+                Text = string.Format(
+                    Loc.T("⚡ PulseWin11 {0} · KIZILELMA — Sistem Sağlık Karnesi", "⚡ PulseWin11 {0} · KIZILELMA — System Health Card"),
+                    SystemExtraTools.AppVersionShort),
                 FontSize = 24,
                 FontWeight = FontWeights.Bold,
                 Foreground = UiTheme.AccentCyan
@@ -2518,14 +2602,18 @@ namespace PulseWin11
             StackPanel sbSp = new StackPanel();
             sbSp.Children.Add(new TextBlock
             {
-                Text = string.Format("Sistem Sağlık Skoru:  {0} / 100   (Derece: {1})", rep.OverallScore, rep.Grade),
+                Text = string.Format(
+                    Loc.T("Sistem Sağlık Skoru:  {0} / 100   (Derece: {1})", "System Health Score:  {0} / 100   (Grade: {1})"),
+                    rep.OverallScore, rep.Grade),
                 FontSize = 30,
                 FontWeight = FontWeights.Bold,
                 Foreground = UiTheme.Emerald
             });
             sbSp.Children.Add(new TextBlock
             {
-                Text = string.Format("Bellek: {0}/100  ·  Termal & C-State: {1}/100  ·  Disk: {2}/100  ·  Güvenlik: {3}/100  ·  Hızlandırma: {4}/100",
+                Text = string.Format(
+                    Loc.T("Bellek: {0}/100  ·  Termal & C-State: {1}/100  ·  Disk: {2}/100  ·  Güvenlik: {3}/100  ·  Hızlandırma: {4}/100",
+                          "Memory: {0}/100  ·  Thermal & C-State: {1}/100  ·  Disk: {2}/100  ·  Security: {3}/100  ·  Tuning: {4}/100"),
                     rep.MemoryScore, rep.ThermalPowerScore, rep.DiskScore, rep.SecurityScore, rep.StartupTweakScore),
                 FontSize = 14,
                 Foreground = UiTheme.TextPrimary,
@@ -2533,9 +2621,12 @@ namespace PulseWin11
             });
             sbSp.Children.Add(new TextBlock
             {
-                Text = string.Format("Toplam Kazanılan RAM: {0}   ·   Temizlenen Disk Çöpü: {1}   ·   7/24 Otonom Otopilot Aktif",
+                Text = string.Format(
+                    Loc.T("Toplam Kazanılan RAM: {0}   ·   Temizlenen Disk Çöpü: {1}   ·   {2}",
+                          "Total RAM Reclaimed: {0}   ·   Disk Junk Cleaned: {1}   ·   {2}"),
                     Loc.FormatBytes(StorageManager.Config.TotalRamFreedBytes),
-                    Loc.FormatBytes(StorageManager.Config.TotalDiskFreedBytes)),
+                    Loc.FormatBytes(StorageManager.Config.TotalDiskFreedBytes),
+                    AutopilotAndAuditEngine.AutopilotMasterEnabled ? Loc.K("autopilot_on") : Loc.K("autopilot_off")),
                 FontSize = 13,
                 Foreground = UiTheme.AccentCyan
             });
@@ -2544,7 +2635,10 @@ namespace PulseWin11
 
             root.Children.Add(new TextBlock
             {
-                Text = "Ücretsiz & Açık Kaynak İndir (240 KB Tek Exe):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin",
+                Text = string.Format(
+                    Loc.T("Ücretsiz & MIT Açık Kaynak ({0} Tek Exe):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin",
+                          "Free & MIT Open Source ({0} Single Exe):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin"),
+                    GetExeKbText()),
                 FontSize = 14,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = UiTheme.TextPrimary,
@@ -2557,15 +2651,20 @@ namespace PulseWin11
             card.UpdateLayout();
 
             string outFile = Path.Combine(StorageManager.BaseDir, "PulseWin11_Skor_Karti.png");
-            CaptureElementToPng(card, outFile);
+            CaptureElementToPng(card, outFile, 920, 460);
             return outFile;
         }
 
         public static void CaptureElementToPng(FrameworkElement el, string filePath)
         {
+            CaptureElementToPng(el, filePath, 1000, 680);
+        }
+
+        public static void CaptureElementToPng(FrameworkElement el, string filePath, int minWidth, int minHeight)
+        {
             if (el == null) return;
-            int w = Math.Max(1000, (int)el.ActualWidth);
-            int h = Math.Max(680, (int)el.ActualHeight);
+            int w = Math.Max(minWidth, (int)el.ActualWidth);
+            int h = Math.Max(minHeight, (int)el.ActualHeight);
             RenderTargetBitmap rtb = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
             rtb.Render(el);
             PngBitmapEncoder enc = new PngBitmapEncoder();
@@ -2709,6 +2808,7 @@ namespace PulseWin11
         {
             Console.WriteLine("=== PulseWin11 " + SystemExtraTools.AppVersionTag + " Autonomous Self-Test ===");
             HardwareMonitor hw = new HardwareMonitor();
+            hw.RefreshSlowTelemetrySync();
             System.Threading.Thread.Sleep(250);
             HardwareSnapshot snap = hw.Sample();
             Console.WriteLine("OS: " + snap.OsSummary);
@@ -2772,7 +2872,7 @@ namespace PulseWin11
                         MainWindow.CaptureElementToPng(root, Path.Combine(outDir, "04_laptop_thermal_power.png"));
                         seqTimer.Stop();
                         Console.WriteLine("CAPTURED ALL 4 SHOWCASE SCREENSHOTS OK -> " + outDir);
-                        win.Close();
+                        win.AllowRealExitAndClose();
                     }
                 };
                 seqTimer.Start();

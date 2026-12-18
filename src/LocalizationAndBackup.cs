@@ -117,7 +117,7 @@ namespace PulseWin11
             d["nav_9"] = new string[] { "🔧  Arka Plan Servisleri", "🔧  Background Services", "🔧  خدمات الخلفية", "🔧  Hintergrunddienste", "🔧  Servicios de Fondo", "🔧  Services d'arrière-plan", "🔧  Фоновые службы", "🔧  后台服务优化" };
             d["nav_10"] = new string[] { "💾  Diskte Yer Aç", "💾  Free Up Disk Space", "💾  توفير مساحة القرص", "💾  Speicherplatz freigeben", "💾  Liberar Espacio en Disco", "💾  Libérer de l'espace disque", "💾  Очистка диска и папок", "💾  磁盘清理与大文件夹" };
             d["nav_11"] = new string[] { "🛡  Risk Tarama & Hızlı DNS", "🛡  Threat Scan & Fast DNS", "🛡  فحص المخاطر وأسرع DNS", "🛡  Risikoscan & Schnelles DNS", "🛡  Escaneo de Riesgos y DNS", "🛡  Scan Sécurité & DNS Rapide", "🛡  Проверка угроз и DNS", "🛡  风险查杀与极速 DNS" };
-            d["nav_12"] = new string[] { "💎  Plus & Servis Paketi", "💎  Plus & IT Pro Plans", "💎  باقات Plus والشركات", "💎  Plus & IT-Pro Pakete", "💎  Planes Plus y Técnico", "💎  Offres Plus & IT Pro", "💎  Пакеты Plus и IT Pro", "💎  Plus 与技术员专业版" };
+            d["nav_12"] = new string[] { "💎  Destek & Teknik Servis", "💎  Support & IT Report", "💎  الدعم وتقرير الصيانة", "💎  Support & IT-Bericht", "💎  Soporte e Informe IT", "💎  Soutien & Rapport IT", "💎  Поддержка и отчёт IT", "💎  开源支持与技术报告" };
 
             // 3-Second Instant Hook Headlines & Buttons
             d["hero_hook_title"] = new string[] {

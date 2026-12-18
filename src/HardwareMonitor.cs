@@ -4,7 +4,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
+using System.Security;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Win32;
 
 namespace PulseWin11
@@ -42,13 +45,18 @@ namespace PulseWin11
         private long _prevTxBytes = -1;
         private DateTime _prevNetTime = DateTime.UtcNow;
 
+        private readonly object _telemetryLock = new object();
         private DateTime _lastGpuPoll = DateTime.MinValue;
         private DateTime _lastPowerPoll = DateTime.MinValue;
+        private int _gpuPollInFlight = 0;
+        private int _powerPollInFlight = 0;
 
         private string _cachedCpuName = "CPU";
         private int _cachedBaseMhz = 0;
         private string _cachedOsSummary = "Windows 11";
         private string _cachedFallbackGpu = "GPU";
+        private bool _hasNvidiaGpu = false;
+        private string _nvidiaSmiPath = "";
         private string _cachedGpuSummary = "-";
         private int _cachedGpuTemp = -1;
         private int _cachedGpuLoad = 0;
@@ -139,11 +147,33 @@ namespace PulseWin11
                         {
                             _cachedFallbackGpu = string.Join(" + ", gpus.ToArray());
                             _cachedGpuSummary = _cachedFallbackGpu;
+                            for (int gi = 0; gi < gpus.Count; gi++)
+                            {
+                                if (gpus[gi].IndexOf("NVIDIA", StringComparison.OrdinalIgnoreCase) >= 0)
+                                {
+                                    _hasNvidiaGpu = true;
+                                    break;
+                                }
+                            }
                         }
                     }
                 }
             }
             catch { }
+
+            if (_hasNvidiaGpu)
+            {
+                try
+                {
+                    string smi = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "nvidia-smi.exe");
+                    if (!File.Exists(smi))
+                    {
+                        smi = @"C:\Program Files\NVIDIA Corporation\NVSMI\nvidia-smi.exe";
+                    }
+                    if (File.Exists(smi)) _nvidiaSmiPath = smi;
+                }
+                catch { }
+            }
         }
 
         public HardwareSnapshot Sample()
@@ -234,24 +264,15 @@ namespace PulseWin11
                 snap.BatteryPercent = sps.BatteryLifePercent <= 100 ? (int)sps.BatteryLifePercent : 100;
             }
 
-            // 5. GPU Telemetry (every 4 seconds via nvidia-smi if present)
-            if ((DateTime.UtcNow - _lastGpuPoll).TotalSeconds >= 4.0)
+            // 5 & 6. Read cached GPU & Active Power Plan without blocking UI thread
+            lock (_telemetryLock)
             {
-                _lastGpuPoll = DateTime.UtcNow;
-                PollNvidiaGpu();
+                snap.GpuSummary = _cachedGpuSummary;
+                snap.GpuTempC = _cachedGpuTemp;
+                snap.GpuLoadPercent = _cachedGpuLoad;
+                snap.PowerPlanName = _cachedPowerPlan;
+                snap.MinCpuLockedAt100 = _cachedMinCpu100;
             }
-            snap.GpuSummary = _cachedGpuSummary;
-            snap.GpuTempC = _cachedGpuTemp;
-            snap.GpuLoadPercent = _cachedGpuLoad;
-
-            // 6. Active Power Plan & Min CPU 100% check (every 6 seconds)
-            if ((DateTime.UtcNow - _lastPowerPoll).TotalSeconds >= 6.0)
-            {
-                _lastPowerPoll = DateTime.UtcNow;
-                PollActivePowerPlan();
-            }
-            snap.PowerPlanName = _cachedPowerPlan;
-            snap.MinCpuLockedAt100 = _cachedMinCpu100;
 
             // Update histories
             PushHistory(CpuHistory, snap.CpuPercent);
@@ -261,62 +282,168 @@ namespace PulseWin11
             return snap;
         }
 
+        public void ApplyCachedSlowTelemetry(HardwareSnapshot snap)
+        {
+            if (snap == null) return;
+            lock (_telemetryLock)
+            {
+                snap.GpuSummary = _cachedGpuSummary;
+                snap.GpuTempC = _cachedGpuTemp;
+                snap.GpuLoadPercent = _cachedGpuLoad;
+                snap.PowerPlanName = _cachedPowerPlan;
+                snap.MinCpuLockedAt100 = _cachedMinCpu100;
+            }
+        }
+
+        // Used by CLI --self-audit or background callers that want initial GPU/power telemetry immediately.
+        public void RefreshSlowTelemetrySync()
+        {
+            if (_hasNvidiaGpu && !string.IsNullOrEmpty(_nvidiaSmiPath))
+            {
+                _lastGpuPoll = DateTime.UtcNow;
+                PollNvidiaGpu();
+            }
+            _lastPowerPoll = DateTime.UtcNow;
+            PollActivePowerPlan();
+        }
+
+        // Runs nvidia-smi and powercfg on background Tasks and notifies caller when updated.
+        public void TriggerBackgroundPollIfDue(Action onTelemetryUpdated)
+        {
+            DateTime now = DateTime.UtcNow;
+
+            if (_hasNvidiaGpu && !string.IsNullOrEmpty(_nvidiaSmiPath) && (now - _lastGpuPoll).TotalSeconds >= 4.0)
+            {
+                if (Interlocked.CompareExchange(ref _gpuPollInFlight, 1, 0) == 0)
+                {
+                    _lastGpuPoll = now;
+                    Task.Run(delegate
+                    {
+                        try
+                        {
+                            PollNvidiaGpu();
+                            if (onTelemetryUpdated != null) onTelemetryUpdated();
+                        }
+                        finally
+                        {
+                            Interlocked.Exchange(ref _gpuPollInFlight, 0);
+                        }
+                    });
+                }
+            }
+
+            if ((now - _lastPowerPoll).TotalSeconds >= 6.0)
+            {
+                if (Interlocked.CompareExchange(ref _powerPollInFlight, 1, 0) == 0)
+                {
+                    _lastPowerPoll = now;
+                    Task.Run(delegate
+                    {
+                        try
+                        {
+                            PollActivePowerPlan();
+                            if (onTelemetryUpdated != null) onTelemetryUpdated();
+                        }
+                        finally
+                        {
+                            Interlocked.Exchange(ref _powerPollInFlight, 0);
+                        }
+                    });
+                }
+            }
+        }
+
         private static void PushHistory(List<double> list, double val)
         {
             if (list.Count >= 60) list.RemoveAt(0);
             list.Add(val);
         }
 
+        private static string RunProcessWithTimeout(string exePath, string arguments, int timeoutMs)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(exePath) || !File.Exists(exePath)) return "";
+                ProcessStartInfo psi = new ProcessStartInfo();
+                psi.FileName = exePath;
+                psi.Arguments = arguments;
+                psi.CreateNoWindow = true;
+                psi.UseShellExecute = false;
+                psi.RedirectStandardOutput = true;
+                psi.RedirectStandardError = true;
+
+                StringBuilder stdout = new StringBuilder();
+                using (Process p = new Process())
+                {
+                    p.StartInfo = psi;
+                    p.OutputDataReceived += delegate(object sender, DataReceivedEventArgs e)
+                    {
+                        if (e.Data != null) { lock (stdout) { stdout.AppendLine(e.Data); } }
+                    };
+                    p.ErrorDataReceived += delegate(object sender, DataReceivedEventArgs e) { };
+                    p.Start();
+                    p.BeginOutputReadLine();
+                    p.BeginErrorReadLine();
+                    if (!p.WaitForExit(timeoutMs))
+                    {
+                        try { p.Kill(); } catch { }
+                        return "";
+                    }
+                    p.WaitForExit();
+                    lock (stdout) { return stdout.ToString(); }
+                }
+            }
+            catch
+            {
+                return "";
+            }
+        }
+
         private void PollNvidiaGpu()
         {
             try
             {
-                string smi = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "nvidia-smi.exe");
-                if (!File.Exists(smi))
-                {
-                    smi = @"C:\Program Files\NVIDIA Corporation\NVSMI\nvidia-smi.exe";
-                }
-                if (!File.Exists(smi)) return;
+                if (!_hasNvidiaGpu || string.IsNullOrEmpty(_nvidiaSmiPath) || !File.Exists(_nvidiaSmiPath)) return;
 
-                ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = smi;
-                psi.Arguments = "--query-gpu=name,temperature.gpu,utilization.gpu,power.draw,memory.used,memory.total --format=csv,noheader,nounits";
-                psi.CreateNoWindow = true;
-                psi.UseShellExecute = false;
-                psi.RedirectStandardOutput = true;
+                string output = RunProcessWithTimeout(
+                    _nvidiaSmiPath,
+                    "--query-gpu=name,temperature.gpu,utilization.gpu,power.draw,memory.used,memory.total --format=csv,noheader,nounits",
+                    2500);
+                if (string.IsNullOrWhiteSpace(output)) return;
 
-                using (Process p = Process.Start(psi))
+                string line = output.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)[0];
+                if (!string.IsNullOrWhiteSpace(line))
                 {
-                    string line = p.StandardOutput.ReadLine();
-                    p.WaitForExit(1500);
-                    if (!string.IsNullOrWhiteSpace(line))
+                    string[] parts = line.Split(',');
+                    if (parts.Length >= 6)
                     {
-                        string[] parts = line.Split(',');
-                        if (parts.Length >= 6)
-                        {
-                            string name = parts[0].Trim().Replace("NVIDIA GeForce ", "");
-                            int temp = 0;
-                            int.TryParse(parts[1].Trim(), out temp);
-                            int util = 0;
-                            int.TryParse(parts[2].Trim(), out util);
-                            string pwrRaw = parts[3].Trim();
-                            string memUsed = parts[4].Trim();
-                            string memTotal = parts[5].Trim();
+                        string name = parts[0].Trim().Replace("NVIDIA GeForce ", "");
+                        int temp = 0;
+                        int.TryParse(parts[1].Trim(), out temp);
+                        int util = 0;
+                        int.TryParse(parts[2].Trim(), out util);
+                        string pwrRaw = parts[3].Trim();
+                        string memUsed = parts[4].Trim();
+                        string memTotal = parts[5].Trim();
 
+                        double watts;
+                        string summary;
+                        if (double.TryParse(pwrRaw, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out watts))
+                        {
+                            summary = string.Format("{0} · {1} °C · %{2} · {3:0.0} W · {4}/{5} MB",
+                                name, temp, util, watts, memUsed, memTotal);
+                        }
+                        else
+                        {
+                            summary = string.Format("{0} · {1} °C · %{2} · VRAM {3}/{4} MB",
+                                name, temp, util, memUsed, memTotal);
+                        }
+
+                        lock (_telemetryLock)
+                        {
                             _cachedGpuTemp = temp;
                             _cachedGpuLoad = util;
-
-                            double watts;
-                            if (double.TryParse(pwrRaw, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out watts))
-                            {
-                                _cachedGpuSummary = string.Format("{0} · {1} °C · %{2} · {3:0.0} W · {4}/{5} MB",
-                                    name, temp, util, watts, memUsed, memTotal);
-                            }
-                            else
-                            {
-                                _cachedGpuSummary = string.Format("{0} · {1} °C · %{2} · VRAM {3}/{4} MB",
-                                    name, temp, util, memUsed, memTotal);
-                            }
+                            _cachedGpuSummary = summary;
                         }
                     }
                 }
@@ -328,18 +455,21 @@ namespace PulseWin11
         {
             try
             {
-                string output = CommandRunner.RunCapture("powercfg.exe", "/getactivescheme", 1500);
+                string powercfg = CommandRunner.ResolveToolPath("powercfg.exe");
+                string output = RunProcessWithTimeout(powercfg, "/getactivescheme", 2500);
+                string newPlan = null;
                 if (!string.IsNullOrWhiteSpace(output))
                 {
                     int openP = output.IndexOf('(');
                     int closeP = output.LastIndexOf(')');
                     if (openP >= 0 && closeP > openP)
                     {
-                        _cachedPowerPlan = output.Substring(openP + 1, closeP - openP - 1).Trim();
+                        newPlan = output.Substring(openP + 1, closeP - openP - 1).Trim();
                     }
                 }
 
-                string q = CommandRunner.RunCapture("powercfg.exe", "/query SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN", 1500);
+                string q = RunProcessWithTimeout(powercfg, "/query SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN", 2500);
+                bool? newMin100 = null;
                 if (!string.IsNullOrWhiteSpace(q))
                 {
                     // Extract hex values; the last two 0xXXXXXXXX entries are Current AC and Current DC indexes
@@ -355,12 +485,18 @@ namespace PulseWin11
                     if (hexVals.Count >= 2)
                     {
                         string acHex = hexVals[hexVals.Count - 2];
-                        _cachedMinCpu100 = string.Equals(acHex, "0x00000064", StringComparison.OrdinalIgnoreCase);
+                        newMin100 = string.Equals(acHex, "0x00000064", StringComparison.OrdinalIgnoreCase);
                     }
                     else
                     {
-                        _cachedMinCpu100 = false;
+                        newMin100 = false;
                     }
+                }
+
+                lock (_telemetryLock)
+                {
+                    if (!string.IsNullOrEmpty(newPlan)) _cachedPowerPlan = newPlan;
+                    if (newMin100.HasValue) _cachedMinCpu100 = newMin100.Value;
                 }
             }
             catch { }
@@ -539,8 +675,14 @@ namespace PulseWin11
 
         public static string ExportTechnicianCustomerReport(string shopName, string customerName, SystemHealthReport rep, HardwareSnapshot snap)
         {
-            string safeShop = string.IsNullOrWhiteSpace(shopName) ? "PulseWin11 Teknik Servis" : shopName.Trim();
-            string safeCust = string.IsNullOrWhiteSpace(customerName) ? "Sayın Müşterimiz" : customerName.Trim();
+            string rawShop = string.IsNullOrWhiteSpace(shopName) ? "PulseWin11 Teknik Servis" : shopName.Trim();
+            string rawCust = string.IsNullOrWhiteSpace(customerName) ? "Sayın Müşterimiz" : customerName.Trim();
+            string safeShop = SecurityElement.Escape(rawShop);
+            string safeCust = SecurityElement.Escape(rawCust);
+            string safeGrade = SecurityElement.Escape(rep != null && rep.Grade != null ? rep.Grade : "");
+            string safeOs = SecurityElement.Escape(snap != null && snap.OsSummary != null ? snap.OsSummary : "");
+            string safeCpu = SecurityElement.Escape(snap != null && snap.CpuName != null ? snap.CpuName : "");
+            string safeGpu = SecurityElement.Escape(snap != null && snap.GpuSummary != null ? snap.GpuSummary : "");
             string outPath = Path.Combine(StorageManager.BaseDir, "Teknik_Servis_Bakim_Karnesi_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".html");
             System.Text.StringBuilder sb = new System.Text.StringBuilder();
             sb.AppendLine("<!DOCTYPE html><html><head><meta charset='utf-8'><title>" + safeShop + " — Cihaz Bakım Raporu</title>");
@@ -551,7 +693,7 @@ namespace PulseWin11
             sb.AppendFormat("<div class='hdr'><div><h1 style='margin:0;font-size:22px;'>⚡ {0}</h1><p style='margin:4px 0 0;opacity:0.8;'>Resmi Bilgisayar Performans, Termal & Güvenlik Bakım Karnesi</p></div><div style='text-align:right;'><strong>Tarih:</strong> {1:dd.MM.yyyy HH:mm}<br><strong>Müşteri:</strong> {2}</div></div>",
                 safeShop, DateTime.Now, safeCust);
             sb.AppendFormat("<div class='box'><div class='badge'>Teslim Sağlık Skoru: {0} / 100 ({1})</div><p><strong>Donanım:</strong> {2} · {3} · {4}</p>",
-                rep.OverallScore, rep.Grade, snap.OsSummary, snap.CpuName, snap.GpuSummary);
+                rep.OverallScore, safeGrade, safeOs, safeCpu, safeGpu);
             sb.AppendFormat("<p>Bellek Sağlığı: <b>{0}/100</b> | Termal & Soğutma: <b>{1}/100</b> | Disk Sağlığı: <b>{2}/100</b> | Güvenlik: <b>{3}/100</b> | Hızlandırma: <b>{4}/100</b></p></div>",
                 rep.MemoryScore, rep.ThermalPowerScore, rep.DiskScore, rep.SecurityScore, rep.StartupTweakScore);
             sb.AppendFormat("<div class='box'><h3>Uygulanan Bakım Özeti</h3><ul><li>Ön plan korumalı RAM & önbellek optimizasyonu tamamlandı (Toplam kazanılan: {0}).</li><li>Geçici sistem/tarayıcı önbellek temizliği yapıldı (Toplam temizlenen: {1}).</li><li>C-State işlemci termal soğutma ve dijital imza güvenlik denetimi doğrulandı.</li></ul><p style='color:#64748b;font-size:12px;margin-top:18px;'>Powered by PulseWin11 Technician Suite — github.com/huseyinyalciinn/pulsewin11</p></div></body></html>",

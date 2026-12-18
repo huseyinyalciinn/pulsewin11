@@ -1,8 +1,17 @@
+param(
+    [string]$OutputDir = ""
+)
+
 $ErrorActionPreference = "Stop"
 $projDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $srcDir = Join-Path $projDir "src"
-$outExe = Join-Path $projDir "PulseWin11.exe"
-$icoPath = Join-Path $projDir "pulse.ico"
+$targetDir = if ([string]::IsNullOrWhiteSpace($OutputDir)) { $projDir } else { $OutputDir }
+if (-not (Test-Path $targetDir)) {
+    New-Item -ItemType Directory -Path $targetDir -Force | Out-Null
+}
+$targetDir = (Resolve-Path $targetDir).Path
+$outExe = Join-Path $targetDir "PulseWin11.exe"
+$icoPath = Join-Path $targetDir "pulse.ico"
 
 # 1. Generate clean custom 64x64 app icon
 Add-Type -AssemblyName System.Drawing

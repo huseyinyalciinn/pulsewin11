@@ -140,6 +140,20 @@ namespace PulseWin11
                 "Hides app promotions and tips in the Windows 11 Start Menu.",
                 true, false, "HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_IrisRecommendations", 0, 1);
 
+            AddDwordTweak("priv_getstarted_policy",
+                "Gizlilik ve Telemetri", "Privacy & Telemetry",
+                "Windows 'Başlarken' (Get Started) Tanıtımını Kapat (HKLM)", "Disable Windows 'Get Started' Onboarding Policy (HKLM)",
+                "Makine politikasıyla Windows Başlarken ipuçları ve kurulum tanıtım ekranlarını kapatır.",
+                "Disables Windows Get Started onboarding tips and welcome screens via HKLM policy.",
+                true, true, "HKLM", @"SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableGetStarted", 1, 0);
+
+            AddDwordTweak("priv_start_websites_policy",
+                "Gizlilik ve Telemetri", "Privacy & Telemetry",
+                "Başlat Menüsü Önerilen Web Sitelerini Gizle (HKLM)", "Hide Recommended Websites in Start Menu (HKLM)",
+                "Başlat menüsünün Önerilenler bölümünde kişiselleştirilmiş web sitesi bağlantılarını makine politikasıyla gizler.",
+                "Hides personalized recommended website links in the Start Menu Recommended section via HKLM policy.",
+                true, true, "HKLM", @"SOFTWARE\Policies\Microsoft\Windows\Explorer", "HideRecommendedPersonalizedSites", 1, 0);
+
             AddDwordTweak("priv_telemetry_min",
                 "Gizlilik ve Telemetri", "Privacy & Telemetry",
                 "Sistem Telemetri Düzeyini En Aza İndir", "Minimize OS Telemetry Level",
@@ -259,8 +273,8 @@ namespace PulseWin11
                 CategoryEn = "Copilot, Recall & AI Load",
                 TitleTr = "Recall, Click to Do ve M365 Copilot Kurulum Ekranını Makine Düzeyinde Engelle",
                 TitleEn = "Enforce Recall, Click to Do & M365 Copilot Policies (HKLM)",
-                DescTr = "Makine politikası olarak anlık ekran görüntüsü kaydını, Click to Do'yu, M365 Copilot sabitleme ekranını ve Başlat web önerilerini kapatır.",
-                DescEn = "Applies HKLM policies to block Recall snapshots, Click to Do, M365 Copilot setup screen, and Start web site suggestions.",
+                DescTr = "Makine politikası olarak Recall anlık ekran görüntüsü kaydını, Click to Do ekran analizini ve M365 Copilot sabitleme ekranını engeller.",
+                DescEn = "Applies HKLM policies to block Recall snapshots, Click to Do screen analysis, and the M365 Copilot setup pin screen.",
                 Recommended = true,
                 RequiresAdmin = true
             };
@@ -269,16 +283,31 @@ namespace PulseWin11
             recallMachinePolicy.Actions.Add(new RegActionSpec { Hive = "HKLM", SubKey = @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", ValueName = "TurnOffSavingSnapshots", Kind = RegistryValueKind.DWord, TargetValue = 1, DefaultUndoValue = 0 });
             recallMachinePolicy.Actions.Add(new RegActionSpec { Hive = "HKLM", SubKey = @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", ValueName = "DisableClickToDo", Kind = RegistryValueKind.DWord, TargetValue = 1, DefaultUndoValue = 0 });
             recallMachinePolicy.Actions.Add(new RegActionSpec { Hive = "HKLM", SubKey = @"SOFTWARE\Policies\Microsoft\Windows\CloudContent", ValueName = "DisableCopilotPinScreen", Kind = RegistryValueKind.DWord, TargetValue = 1, DefaultUndoValue = 0 });
-            recallMachinePolicy.Actions.Add(new RegActionSpec { Hive = "HKLM", SubKey = @"SOFTWARE\Policies\Microsoft\Windows\CloudContent", ValueName = "DisableGetStarted", Kind = RegistryValueKind.DWord, TargetValue = 1, DefaultUndoValue = 0 });
-            recallMachinePolicy.Actions.Add(new RegActionSpec { Hive = "HKLM", SubKey = @"SOFTWARE\Policies\Microsoft\Windows\Explorer", ValueName = "HideRecommendedPersonalizedSites", Kind = RegistryValueKind.DWord, TargetValue = 1, DefaultUndoValue = 0 });
             _tweaks.Add(recallMachinePolicy);
 
-            AddDwordTweak("ai_start_webview2_off",
-                "Copilot, Recall ve Yapay Zeka", "Copilot, Recall & AI Load",
-                "Başlat Aramasında WebView2 Bellek Yükünü Kapat (Yeniden Başlatma Gerekir)", "Disable WebView2 Rendering in Windows Search (Reboot Required)",
-                "Windows Başlat aramasının WebView2 tabanlı web katmanını devre dışı bırakarak arka plan RAM kullanımını azaltır.",
-                "Disables WebView2-based rendering in Windows Search to reduce background RAM overhead (requires reboot).",
-                false, true, "HKLM", @"SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1694661260", "EnabledState", 1, 0);
+            SystemTweak startWebView2Off = new SystemTweak
+            {
+                Id = "ai_start_webview2_off",
+                CategoryTr = "Copilot, Recall ve Yapay Zeka",
+                CategoryEn = "Copilot, Recall & AI Load",
+                TitleTr = "Başlat Aramasında WebView2 Bellek Yükünü Kapat (Yeniden Başlatma Gerekir)",
+                TitleEn = "Disable WebView2 Rendering in Windows Search (Reboot Required)",
+                DescTr = "Windows Başlat aramasının WebView2 tabanlı web katmanını devre dışı bırakarak arka plan RAM kullanımını azaltır.",
+                DescEn = "Disables WebView2-based rendering in Windows Search to reduce background RAM overhead (requires reboot).",
+                Recommended = false,
+                RequiresAdmin = true
+            };
+            startWebView2Off.Actions.Add(new RegActionSpec
+            {
+                Hive = "HKLM",
+                SubKey = @"SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1694661260",
+                ValueName = "EnabledState",
+                Kind = RegistryValueKind.DWord,
+                TargetValue = 1,
+                DefaultUndoValue = 0,
+                DeleteOnUndoIfNoSnapshot = true
+            });
+            _tweaks.Add(startWebView2Off);
 
             // === CATEGORY 3: PERFORMANCE, GAMING & RESPONSIVENESS ===
             AddDwordTweak("perf_gamedvr",
@@ -574,10 +603,10 @@ namespace PulseWin11
                             }
                             backups.Remove(bKey);
                         }
-                        else if (a.SubKey.IndexOf(@"\Policies\", StringComparison.OrdinalIgnoreCase) >= 0)
+                        else if (a.DeleteOnUndoIfNoSnapshot || a.SubKey.IndexOf(@"\Policies\", StringComparison.OrdinalIgnoreCase) >= 0)
                         {
-                            // No snapshot for a policy value: removing it returns Windows to
-                            // "not configured". Writing a default would leave a policy behind.
+                            // No snapshot for a policy or override value: removing it returns
+                            // Windows to "not configured". Writing a default would leave a key behind.
                             writable.DeleteValue(a.ValueName, false);
                         }
                         else

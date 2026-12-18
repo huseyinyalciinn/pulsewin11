@@ -2,6 +2,17 @@
 
 Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izler. Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) kurallarına uyar.
 
+## [Yayınlanmadı]
+
+### Eklenenler
+
+- **Windows 11 25H2/26H2 AI kalkanı** (`Raphire/Win11Debloat` `2026.12.09` ile uyumlu, MIT referans; anahtar adları ve değerleri upstream `Regfiles/*.reg` ile doğrulandı):
+  - `ai_clicktodo_user`: Click to Do ekran analizini kapatır, Recall görev çubuğu sabitlemesini kaldırır (HKCU).
+  - `ai_copilot_nudges`: Copilot PWA sabitlemesi, Taskbar Companion ve Copilot dürtmelerini gizler (HKCU).
+  - `ai_recall_machine_policy`: Recall anlık görüntüleri, Click to Do, M365 Copilot kurulum ekranı ve Başlat web site önerilerini makine politikasıyla engeller (HKLM, yönetici gerekir).
+  - `ai_start_webview2_off`: Başlat aramasında WebView2 katmanını kapatır (opt-in, yeniden başlatma gerekir).
+- Tüm yeni ayarlar mevcut yedek/geri alma mekanizmasıyla geri alınabilir.
+
 ## [2.4.1] - 2026-12-13
 
 Şeffaf doğrulama ve paket dağıtım hazırlıkları odaklı küçük bakım sürümü.

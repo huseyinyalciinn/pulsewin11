@@ -74,10 +74,10 @@ namespace PulseWin11
         public MainWindow(bool startHiddenInTray)
         {
             Title = "PulseWin11 " + SystemExtraTools.AppVersionShort + " (KIZILELMA Global) — 8-Language Autonomous PC Booster & Guard";
-            Width = 1320;
-            Height = 850;
-            MinWidth = 1080;
-            MinHeight = 700;
+            Width = Math.Min(1320, Math.Max(960, SystemParameters.WorkArea.Width - 40));
+            Height = Math.Min(850, Math.Max(580, SystemParameters.WorkArea.Height - 40));
+            MinWidth = 960;
+            MinHeight = 580;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             Background = UiTheme.BgWindow;
             Foreground = UiTheme.TextPrimary;
@@ -107,6 +107,7 @@ namespace PulseWin11
                 FlowDirection = Loc.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
                 StorageManager.SaveConfig();
                 RebuildNavLabels();
+                RebuildTrayMenu();
                 SwitchTab(_activeTabIndex);
                 OnLiveTimerTick(null, null);
             };
@@ -116,7 +117,9 @@ namespace PulseWin11
                 Loaded += delegate
                 {
                     Hide();
-                    ShowTrayBalloon("PulseWin11 Otopilot", Loc.T("Arka planda otonom koruma ve öz-denetim aktif.", "Autonomous protection & self-audit active in tray."));
+                    ShowTrayBalloon(
+                        Loc.T("PulseWin11 Otopilot", "PulseWin11 Autopilot"),
+                        Loc.T("Arka planda otonom koruma ve öz-denetim aktif.", "Autonomous protection & self-audit active in tray."));
                 };
             }
         }
@@ -139,29 +142,41 @@ namespace PulseWin11
                 _trayIcon.Visible = true;
                 _trayIcon.DoubleClick += delegate { RestoreFromTray(); };
 
+                RebuildTrayMenu();
+            }
+            catch { }
+        }
+
+        private void RebuildTrayMenu()
+        {
+            try
+            {
+                if (_trayIcon == null) return;
+                System.Windows.Forms.ContextMenu oldMenu = _trayIcon.ContextMenu;
                 System.Windows.Forms.ContextMenu menu = new System.Windows.Forms.ContextMenu();
-                menu.MenuItems.Add("PulseWin11 Panelini Aç", delegate { RestoreFromTray(); });
+                menu.MenuItems.Add(Loc.T("PulseWin11 Panelini Aç", "Open PulseWin11 Panel"), delegate { RestoreFromTray(); });
                 menu.MenuItems.Add("-");
-                menu.MenuItems.Add("⚡ Akıllı RAM Temizle", delegate { TriggerSmartRamClean(); });
-                menu.MenuItems.Add("✨ Tek Tık Otonom İyileştir (Auto-Heal)", delegate
+                menu.MenuItems.Add(Loc.T("⚡ Akıllı RAM Temizle", "⚡ Smart RAM Clean"), delegate { TriggerSmartRamClean(); });
+                menu.MenuItems.Add(Loc.T("✨ Tek Tık Otonom İyileştir (Auto-Heal)", "✨ 1-Click Autonomous Self-Heal"), delegate
                 {
                     if (!ConfirmAutoHeal()) return;
                     Task.Run(delegate
                     {
                         string res = AutopilotAndAuditEngine.RunOneClickAutoHeal();
-                        ShowTrayBalloon("PulseWin11 Auto-Heal", res);
+                        ShowTrayBalloon(Loc.T("PulseWin11 Otopilot", "PulseWin11 Autopilot"), res);
                     });
                 });
-                menu.MenuItems.Add("🤫 Sessiz & Serin Güç Modu", delegate { PowerPlanEngine.ApplyPreset(PowerProfilePreset.SilentEco); });
-                menu.MenuItems.Add("🔥 Akıllı Tam Güç (Oyun Modu)", delegate { PowerPlanEngine.ApplyPreset(PowerProfilePreset.MaxGamingSafeIdle); });
+                menu.MenuItems.Add(Loc.T("🤫 Sessiz & Serin Güç Modu", "🤫 Silent & Cool Power Mode"), delegate { PowerPlanEngine.ApplyPreset(PowerProfilePreset.SilentEco); });
+                menu.MenuItems.Add(Loc.T("🔥 Akıllı Tam Güç (Oyun Modu)", "🔥 Smart Full Power (Gaming Mode)"), delegate { PowerPlanEngine.ApplyPreset(PowerProfilePreset.MaxGamingSafeIdle); });
                 menu.MenuItems.Add("-");
-                menu.MenuItems.Add("Çıkış (Tamamen Kapat)", delegate
+                menu.MenuItems.Add(Loc.T("Çıkış (Tamamen Kapat)", "Exit (Quit Completely)"), delegate
                 {
                     _allowRealExit = true;
                     if (_trayIcon != null) _trayIcon.Visible = false;
                     Application.Current.Shutdown();
                 });
                 _trayIcon.ContextMenu = menu;
+                if (oldMenu != null) oldMenu.Dispose();
             }
             catch { }
         }
@@ -182,7 +197,8 @@ namespace PulseWin11
         public void MinimizeToTray()
         {
             Hide();
-            ShowTrayBalloon("PulseWin11 Otopilot",
+            ShowTrayBalloon(
+                Loc.T("PulseWin11 Otopilot", "PulseWin11 Autopilot"),
                 Loc.T("Uygulama sistem tepsisinde otonom denetime devam ediyor. Çift tıklayarak açabilirsiniz.",
                       "PulseWin11 continues autonomous guarding in the system tray."));
         }
@@ -610,8 +626,12 @@ namespace PulseWin11
             // Update System Tray Tooltip
             if (_trayIcon != null)
             {
-                string tip = string.Format("PulseWin11 | CPU %{0:0} | RAM %{1} | Otopilot: {2}",
-                    snap.CpuPercent, snap.RamLoadPercent, AutopilotAndAuditEngine.AutopilotMasterEnabled ? "AÇIK" : "KAPALI");
+                string stateStr = AutopilotAndAuditEngine.AutopilotMasterEnabled
+                    ? Loc.T("AÇIK", "ON")
+                    : Loc.T("KAPALI", "OFF");
+                string tip = string.Format(
+                    Loc.T("PulseWin11 | CPU %{0:0} | RAM %{1} | Otopilot: {2}", "PulseWin11 | CPU {0:0}% | RAM {1}% | Autopilot: {2}"),
+                    snap.CpuPercent, snap.RamLoadPercent, stateStr);
                 if (tip.Length > 63) tip = tip.Substring(0, 63);
                 _trayIcon.Text = tip;
             }
@@ -647,7 +667,7 @@ namespace PulseWin11
                         {
                             string msg = "[Otopilot] " + fired[0];
                             SetStatus(msg);
-                            ShowTrayBalloon("PulseWin11 Otopilot", fired[0]);
+                            ShowTrayBalloon(Loc.T("PulseWin11 Otopilot", "PulseWin11 Autopilot"), fired[0]);
                         }));
                     }
                 });
@@ -756,11 +776,15 @@ namespace PulseWin11
                 Margin = new Thickness(0, 6, 0, 12)
             });
 
-            StackPanel heroBtns = new StackPanel { Orientation = Orientation.Horizontal };
+            WrapPanel heroBtns = new WrapPanel();
             Button btnAutoHeal = UiTheme.MakePrimaryButton(Loc.K("btn_autoheal"));
             Button btnReAudit = UiTheme.MakeSecondaryButton(Loc.K("btn_reaudit"));
             Button btnHtmlRep = UiTheme.MakeSecondaryButton(Loc.K("btn_html"));
             Button btnShareCard = UiTheme.MakeSecondaryButton(Loc.K("btn_share"));
+            btnAutoHeal.Margin = new Thickness(0, 0, 8, 6);
+            btnReAudit.Margin = new Thickness(0, 0, 8, 6);
+            btnHtmlRep.Margin = new Thickness(0, 0, 8, 6);
+            btnShareCard.Margin = new Thickness(0, 0, 0, 6);
             heroBtns.Children.Add(btnAutoHeal);
             heroBtns.Children.Add(btnReAudit);
             heroBtns.Children.Add(btnHtmlRep);
@@ -2544,13 +2568,16 @@ namespace PulseWin11
                 Background = UiTheme.BgWindow,
                 BorderBrush = UiTheme.AccentCyan,
                 BorderThickness = new Thickness(2),
-                Padding = new Thickness(32)
+                Padding = new Thickness(32),
+                FlowDirection = Loc.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight
             };
 
             StackPanel root = new StackPanel();
             root.Children.Add(new TextBlock
             {
-                Text = "⚡ PulseWin11 " + SystemExtraTools.AppVersionShort + " · KIZILELMA — Sistem Sağlık Karnesi",
+                Text = string.Format(
+                    Loc.T("⚡ PulseWin11 {0} · KIZILELMA — Sistem Sağlık Karnesi", "⚡ PulseWin11 {0} · KIZILELMA — System Health Card"),
+                    SystemExtraTools.AppVersionShort),
                 FontSize = 24,
                 FontWeight = FontWeights.Bold,
                 Foreground = UiTheme.AccentCyan
@@ -2575,14 +2602,18 @@ namespace PulseWin11
             StackPanel sbSp = new StackPanel();
             sbSp.Children.Add(new TextBlock
             {
-                Text = string.Format("Sistem Sağlık Skoru:  {0} / 100   (Derece: {1})", rep.OverallScore, rep.Grade),
+                Text = string.Format(
+                    Loc.T("Sistem Sağlık Skoru:  {0} / 100   (Derece: {1})", "System Health Score:  {0} / 100   (Grade: {1})"),
+                    rep.OverallScore, rep.Grade),
                 FontSize = 30,
                 FontWeight = FontWeights.Bold,
                 Foreground = UiTheme.Emerald
             });
             sbSp.Children.Add(new TextBlock
             {
-                Text = string.Format("Bellek: {0}/100  ·  Termal & C-State: {1}/100  ·  Disk: {2}/100  ·  Güvenlik: {3}/100  ·  Hızlandırma: {4}/100",
+                Text = string.Format(
+                    Loc.T("Bellek: {0}/100  ·  Termal & C-State: {1}/100  ·  Disk: {2}/100  ·  Güvenlik: {3}/100  ·  Hızlandırma: {4}/100",
+                          "Memory: {0}/100  ·  Thermal & C-State: {1}/100  ·  Disk: {2}/100  ·  Security: {3}/100  ·  Tuning: {4}/100"),
                     rep.MemoryScore, rep.ThermalPowerScore, rep.DiskScore, rep.SecurityScore, rep.StartupTweakScore),
                 FontSize = 14,
                 Foreground = UiTheme.TextPrimary,
@@ -2590,9 +2621,12 @@ namespace PulseWin11
             });
             sbSp.Children.Add(new TextBlock
             {
-                Text = string.Format("Toplam Kazanılan RAM: {0}   ·   Temizlenen Disk Çöpü: {1}   ·   7/24 Otonom Otopilot Aktif",
+                Text = string.Format(
+                    Loc.T("Toplam Kazanılan RAM: {0}   ·   Temizlenen Disk Çöpü: {1}   ·   {2}",
+                          "Total RAM Reclaimed: {0}   ·   Disk Junk Cleaned: {1}   ·   {2}"),
                     Loc.FormatBytes(StorageManager.Config.TotalRamFreedBytes),
-                    Loc.FormatBytes(StorageManager.Config.TotalDiskFreedBytes)),
+                    Loc.FormatBytes(StorageManager.Config.TotalDiskFreedBytes),
+                    AutopilotAndAuditEngine.AutopilotMasterEnabled ? Loc.K("autopilot_on") : Loc.K("autopilot_off")),
                 FontSize = 13,
                 Foreground = UiTheme.AccentCyan
             });
@@ -2601,7 +2635,10 @@ namespace PulseWin11
 
             root.Children.Add(new TextBlock
             {
-                Text = string.Format("Ücretsiz & MIT Açık Kaynak ({0} Tek Exe):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin", GetExeKbText()),
+                Text = string.Format(
+                    Loc.T("Ücretsiz & MIT Açık Kaynak ({0} Tek Exe):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin",
+                          "Free & MIT Open Source ({0} Single Exe):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin"),
+                    GetExeKbText()),
                 FontSize = 14,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = UiTheme.TextPrimary,

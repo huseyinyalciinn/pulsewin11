@@ -15,6 +15,8 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 - `build.ps1` içine repo kökünü kirletmeden derleme almak için isteğe bağlı `-OutputDir` parametresi eklendi (varsayılan davranış değişmedi).
 - `SECURITY.md` içine SignPath Foundation uyumlu **Code Signing Policy** (roller, 2FA, gizlilik beyanı) ve `v2.4.1` VirusTotal doğrulama bağlantısı eklendi.
 - `docs/README.ru.md` eklendi ve tüm README dil çubukları `ru`/`ja` dahil tam uyumlu hale getirildi.
+- `wscapi.dll` (`WscGetSecurityProviderHealth`) ile 3. parti antivirüsler için **salt okunur** güvenlik merkezi algılaması eklendi (Defender dışı AV kurulu sistemlerde yanlış alarm önlenir).
+- Sistem tepsisi menüsü, tepsi ipuçları ve paylaşılabilir PNG skor kartı metinleri `Loc.T` / `Loc.K` sözlüğüyle 8 dilin tamamına (`tr/en/ar/de/es/fr/ru/zh`) taşındı.
 
 ### Düzeltilenler
 
@@ -22,7 +24,8 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 - **UI thread donma & GPU pil koruması:** `HardwareMonitor` içindeki `nvidia-smi.exe` ve `powercfg.exe` çağrıları zaman aşımlı arka plan `Task`'larına taşındı, UI güncellemesi `Dispatcher` ile ayrıştırıldı ve NVIDIA GPU yoksa `nvidia-smi` sorgusu tamamen atlandı.
 - **HTML rapor güvenliği:** `ExportHtmlHealthReport` ve `ExportTechnicianCustomerReport` içine `SecurityElement.Escape` uygulandı.
 - **Derleyici uyarısı `CS0414`:** `_allowRealExit` alanı `OnClosing` içinde anlamlı hale getirildi (Otopilot aktifken tepsiye küçültür; 0 derleyici uyarısı).
-- **Sürüm, lisans & boyut tutarlılığı:** `docs/index.html` ve uygulama içi `$4.99 Plus / $29 Pro` ticari metinleri kaldırılıp `Ücretsiz & MIT · GitHub Sponsors (yakında)` ile değiştirildi; `docs/index.html` JSON-LD `2.4.1` yapıldı; `packaging/scoop/pulsewin11.json` `v2.4.1` SHA-256 değerine güncellendi; PNG skor kartı `920×460` ve dinamik `.exe` boyutuyla düzeltildi.
+- **Sürüm, lisans & boyut tutarlılığı:** `docs/index.html` ve uygulama içi ticari katman metinleri kaldırılıp `Ücretsiz & MIT · GitHub Sponsors (yakında)` ile değiştirildi; `docs/index.html` JSON-LD `2.4.1` yapıldı; `packaging/scoop/pulsewin11.json` `v2.4.1` SHA-256 değerine güncellendi; PNG skor kartı `920×460` ve dinamik `.exe` boyutuyla düzeltildi.
+- **Küçük ekran / yüksek DPI uyumu:** Pencere alt sınırı `1080×700` yerine `960×580` (`MinWidth`/`MinHeight`) olarak güncellendi ve `1366×768 @ %125` ekranlar için çalışma alanı sığdırması eklendi.
 
 ### Notlar
 

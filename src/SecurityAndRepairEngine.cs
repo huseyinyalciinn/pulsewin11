@@ -47,29 +47,41 @@ namespace PulseWin11
             List<RiskFindingItem> findings = new List<RiskFindingItem>();
             HashSet<string> trusted = new HashSet<string>(StorageManager.Config.TrustedPaths, StringComparer.OrdinalIgnoreCase);
 
-            // 1. Check Microsoft Defender Real-Time Protection status
+            // 1. Read-only Antivirus health check via Windows Security Center (supports 3rd-party AVs)
             try
             {
-                using (RegistryKey defKey = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows Defender\Real-Time Protection", false))
+                int wscHealth;
+                if (NativeMethods.TryGetAntivirusHealth(out wscHealth))
                 {
-                    if (defKey != null)
+                    if (wscHealth == NativeMethods.WSC_SECURITY_PROVIDER_HEALTH_GOOD)
                     {
-                        object dis = defKey.GetValue("DisableRealtimeMonitoring", 0);
-                        if (Convert.ToInt32(dis) == 1)
-                        {
-                            findings.Add(new RiskFindingItem
-                            {
-                                Severity = Loc.T("Yüksek", "High"),
-                                Category = "Microsoft Defender",
-                                Title = Loc.T("Gerçek Zamanlı Antivirüs Koruması Kapalı!", "Real-Time Antivirus Protection Disabled!"),
-                                Detail = Loc.T("Başka bir güvenlik yazılımı kullanmıyorsanız Windows Güvenliği'nden hemen etkinleştirin.",
-                                               "Enable Real-Time Protection in Windows Security unless using another AV."),
-                                FilePath = "",
-                                Sha256Short = "-",
-                                CanQuarantine = false
-                            });
-                        }
+                        // Defender or a 3rd-party AV (Kaspersky, ESET, Bitdefender, etc.) is active and healthy.
                     }
+                    else if (wscHealth == NativeMethods.WSC_SECURITY_PROVIDER_HEALTH_POOR ||
+                             wscHealth == NativeMethods.WSC_SECURITY_PROVIDER_HEALTH_SNOOZE)
+                    {
+                        findings.Add(new RiskFindingItem
+                        {
+                            Severity = Loc.T("Yüksek", "High"),
+                            Category = Loc.T("Antivirüs (WSC)", "Antivirus (WSC)"),
+                            Title = wscHealth == NativeMethods.WSC_SECURITY_PROVIDER_HEALTH_SNOOZE
+                                ? Loc.T("Gerçek Zamanlı Antivirüs Koruması Ertelenmiş (Snoozed)!", "Real-Time Antivirus Protection Snoozed!")
+                                : Loc.T("Aktif Antivirüs Koruması Kapalı veya Riskli!", "Active Antivirus Protection Disabled or At Risk!"),
+                            Detail = Loc.T("Windows Güvenlik Merkezi (WSC) sağlıklı bir gerçek zamanlı antivirüs koruması bildirmiyor.",
+                                           "Windows Security Center (WSC) reports no healthy real-time antivirus protection."),
+                            FilePath = "",
+                            Sha256Short = "-",
+                            CanQuarantine = false
+                        });
+                    }
+                    else
+                    {
+                        CheckDefenderRealtimeFallback(findings);
+                    }
+                }
+                else
+                {
+                    CheckDefenderRealtimeFallback(findings);
                 }
             }
             catch { }
@@ -204,6 +216,35 @@ namespace PulseWin11
             catch { }
 
             return findings;
+        }
+
+        private static void CheckDefenderRealtimeFallback(List<RiskFindingItem> findings)
+        {
+            try
+            {
+                using (RegistryKey defKey = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows Defender\Real-Time Protection", false))
+                {
+                    if (defKey != null)
+                    {
+                        object dis = defKey.GetValue("DisableRealtimeMonitoring", 0);
+                        if (Convert.ToInt32(dis) == 1)
+                        {
+                            findings.Add(new RiskFindingItem
+                            {
+                                Severity = Loc.T("Yüksek", "High"),
+                                Category = "Microsoft Defender",
+                                Title = Loc.T("Gerçek Zamanlı Antivirüs Koruması Kapalı!", "Real-Time Antivirus Protection Disabled!"),
+                                Detail = Loc.T("Başka bir güvenlik yazılımı kullanmıyorsanız Windows Güvenliği'nden hemen etkinleştirin.",
+                                               "Enable Real-Time Protection in Windows Security unless using another AV."),
+                                FilePath = "",
+                                Sha256Short = "-",
+                                CanQuarantine = false
+                            });
+                        }
+                    }
+                }
+            }
+            catch { }
         }
 
         public static bool QuarantineFile(RiskFindingItem item, out string msg)

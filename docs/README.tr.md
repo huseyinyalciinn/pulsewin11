@@ -10,7 +10,7 @@
 [![Release](https://img.shields.io/github/v/release/huseyinyalciinn/pulsewin11)](https://github.com/huseyinyalciinn/pulsewin11/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../LICENSE)
 
-[**⬇️ PulseWin11.exe İndir (Son Kararlı Sürüm)**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🌐 Resmi Web Sitesi**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 Tüm Sürümler**](https://github.com/huseyinyalciinn/pulsewin11/releases) · [**📋 Değişiklik Günlüğü**](../CHANGELOG.md)
+[**⬇️ PulseWin11.exe İndir (Son Kararlı Sürüm)**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🎬 60 sn YouTube Demo**](https://youtu.be/2fhcsi9lLJ8) · [**🌐 Resmi Web Sitesi**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 Tüm Sürümler**](https://github.com/huseyinyalciinn/pulsewin11/releases) · [**📋 Değişiklik Günlüğü**](../CHANGELOG.md)
 
 </div>
 

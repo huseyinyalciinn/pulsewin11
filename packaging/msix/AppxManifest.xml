@@ -3,23 +3,23 @@
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap rescap">
+  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
+  IgnorableNamespaces="uap rescap desktop6">
 
-  <!--
-    Partner Center submission note:
-    Replace Name and Publisher with the exact Package/Identity values assigned by
-    Microsoft Partner Center once your $0 individual developer account is created.
-  -->
+  <!-- Official Microsoft Partner Center Product Identity (Store ID: 9MVJS0HL1HQ6) -->
   <Identity
-    Name="HuseyinYalcin.PulseWin11"
-    Publisher="CN=TEMP_LOCAL_DEV"
+    Name="HuseyinDev.PulseWin11"
+    Publisher="CN=8BBAD36F-67B2-4421-AC39-94E1AFC017D7"
     Version="2.4.2.0"
     ProcessorArchitecture="x64" />
 
   <Properties>
     <DisplayName>PulseWin11</DisplayName>
-    <PublisherDisplayName>Huseyin Yalcin</PublisherDisplayName>
+    <PublisherDisplayName>HuseyinDev</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
+    <!-- Wintoys-grade Flexible Virtualization so opt-in HKCU privacy/AI tweaks and atomic snapshots apply to the real host profile -->
+    <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>
+    <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
   </Properties>
 
   <Dependencies>
@@ -38,15 +38,18 @@
       EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="PulseWin11"
-        Description="Lightweight, transparent, open-source Windows 11 audit, privacy, thermal & cleanup tool. Never touches Defender, Firewall, UAC or Windows Update."
+        Description="Lightweight, transparent, open-source Windows 11 audit, privacy, thermal &amp; cleanup tool. Never touches Defender, Firewall, UAC or Windows Update."
         BackgroundColor="#0F172A"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square310x310Logo="Assets\Square310x310Logo.png" />
       </uap:VisualElements>
     </Application>
   </Applications>
 
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
+    <rescap:Capability Name="allowElevation" />
+    <rescap:Capability Name="unvirtualizedResources" />
   </Capabilities>
 </Package>

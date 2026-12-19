@@ -1,0 +1,41 @@
+name: Microsoft Store MSIX Package Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "packaging/msix/**"
+      - ".github/workflows/msix-store.yml"
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "packaging/msix/**"
+      - ".github/workflows/msix-store.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  pack-msix:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build SystemUtility MSIX (Wintoys standard)
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\packaging\msix\build-msix.ps1 -OutputDir .\msix-out\sysutil -CapabilityMode SystemUtility
+
+      - name: Build Standard runFullTrust MSIX (fallback)
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\packaging\msix\build-msix.ps1 -OutputDir .\msix-out\standard -CapabilityMode Standard
+
+      - name: Upload MSIX Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: PulseWin11-MicrosoftStore-MSIX
+          path: |
+            msix-out\sysutil\*.msix
+            msix-out\standard\*.msix

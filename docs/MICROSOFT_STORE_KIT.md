@@ -1,23 +1,41 @@
-# PulseWin11 — Microsoft Store (`$0` Individual) Submission Kit
+# PulseWin11 — Microsoft Partner Center & Store Playbook (`Store ID: 9MVJS0HL1HQ6`)
 
-> **Why Microsoft Store?** Microsoft removed the `$19` registration fee for individual developers (`https://storedeveloper.microsoft.com/`). Store-submitted `runFullTrust` MSIX packages are **signed by Microsoft for free**, eliminating Windows SmartScreen warnings for end users.
+> **Official Microsoft Store Identity (Provisioned 2026-12-19 — `$0` Individual Account):**
+> - **Store ID:** `9MVJS0HL1HQ6` · **URL:** `https://apps.microsoft.com/detail/9MVJS0HL1HQ6`
+> - **Store Protocol:** `ms-windows-store://pdp/?productid=9MVJS0HL1HQ6`
+> - **WinGet Store Install (once live):** `winget install 9MVJS0HL1HQ6 --source msstore`
+> - **`Package/Identity/Name`:** `HuseyinDev.PulseWin11`
+> - **`Package/Identity/Publisher`:** `CN=8BBAD36F-67B2-4421-AC39-94E1AFC017D7`
+> - **`Package/Properties/PublisherDisplayName`:** `HuseyinDev`
+> - **Package Family Name (PFN):** `HuseyinDev.PulseWin11_3kb6kfx6cbxjr`
 
-## 1. Prerequisites (Founder Action `K-MS`)
-1. Register a free individual developer account at `https://storedeveloper.microsoft.com/`.
-2. Reserve the app name **PulseWin11** in Partner Center.
-3. Copy your assigned `Package/Identity/Name` and `Package/Identity/Publisher` from *Product Management → Product identity*.
+---
 
-## 2. Build the MSIX Package
-```powershell
-.\packaging\msix\build-msix.ps1 -Publisher "CN=<YOUR-PARTNER-CENTER-ID>" -Version "2.4.2.0"
-```
-- Produces `PulseWin11-2.4.2.0.msix` (if Windows SDK `makeappx.exe` is installed) or a verified `msix-layout\` folder.
-- No paid code signing certificate is required for Store submission; Microsoft signs the package during certification.
+## 1. Key Engineering Lessons Learned (MSIX vs EXE/MSI & Wintoys Standard)
+1. **Why `MSIX` (`$0` Free Microsoft Signing) beats `EXE/MSI` (`$300–$500/yr` Paid CA Cert):**
+   - Submitting `EXE or MSI app` requires purchasing a commercial Authenticode HSM certificate from a Microsoft Trusted Root CA (self-signed is rejected).
+   - Submitting `MSIX or PWA app` lets Microsoft host the binary on its global CDN **and sign it with Microsoft's trusted Store certificate for `$0`**, completely eliminating Windows SmartScreen warnings and auto-syncing into `winget --source msstore`.
+2. **Solving the MSIX `HKCU` Registry Virtualization Trap (Wintoys Benchmark):**
+   - Standard `runFullTrust` MSIX packages trap `HKCU` registry writes in an isolated container `user.dat` (invisible to Windows Explorer / Copilot / Edge) and block `Verb = "runas"` elevation.
+   - `packaging/msix/AppxManifest.xml` uses the Wintoys Microsoft Store standard: `runFullTrust` + `allowElevation` + `unvirtualizedResources` with `<desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>` and `<desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>`.
+   - `build-msix.ps1` also supports `-CapabilityMode Standard` (`runFullTrust` only) as a fallback build, and `.github/workflows/msix-store.yml` compiles both `.msix` packages automatically on `windows-latest` (`makeappx.exe`).
 
-## 3. Store Listing Copy (EN / TR)
-- **EN Title:** `PulseWin11 — Windows 11 Audit & Cleanup`
+---
+
+## 2. Store Listing Copy (EN / TR) & Notes for Certification
+- **EN Title:** `PulseWin11`
 - **EN Short Description:** `Lightweight, open-source Windows 11 health audit, privacy, thermal monitor & safe cleanup. Never touches Defender, Firewall, UAC or Windows Update.`
-- **TR Başlık:** `PulseWin11 — Windows 11 Denetim ve Temizlik`
+- **TR Başlık:** `PulseWin11`
 - **TR Kısa Açıklama:** `Açık kaynaklı, hafif Windows 11 sağlık denetimi, gizlilik, termal izleme ve güvenli temizlik aracı. Defender, Firewall, UAC ve Windows Update'e asla dokunmaz.`
 - **Privacy Policy URL:** `https://github.com/huseyinyalciinn/pulsewin11/blob/main/SECURITY.md`
-- **Restricted Capability Justification (`runFullTrust`):** PulseWin11 is a local Windows 11 system audit, thermal telemetry, and opt-in registry backup/restore utility that requires standard desktop Win32 APIs and user-initiated elevation only when applying opt-in tweaks.
+- **Category:** `Utilities & tools` (`System & utilities`) · **Pricing:** `Free` (`$0`) · **Age Rating:** `IARC 3+ / Everyone`
+- **Notes for Certification (copy-paste into Partner Center):**
+  > PulseWin11 is a 100% open-source, MIT-licensed Windows 11 health audit, thermal telemetry, safe temp cleanup, and reversible privacy configuration utility (source: https://github.com/huseyinyalciinn/pulsewin11). It collects zero telemetry and never modifies Windows Defender, Firewall, UAC, or Windows Update. It declares `unvirtualizedResources` (disabling HKCU registry/filesystem write virtualization) so user-selected Explorer/Copilot privacy settings apply to the real host user profile and atomic JSON undo snapshots persist in `%LOCALAPPDATA%\PulseWin11\Snapshots`, and `allowElevation` only when the user explicitly clicks Administrator elevation for HKLM policy or service actions.
+
+---
+
+## 3. Full Partner Center Feature Roadmap
+- **Package Flights & Customer Groups:** Canary ring testing before 100% staged rollout.
+- **Analytics & Health:** Zero-telemetry acquisition funnels, install success rates, and OS-level crash/hang stack traces without adding telemetry code to `PulseWin11.exe`.
+- **Store Badges & `winget --source msstore`:** Official Microsoft Store badge on `README.md` & `docs/index.html` once live.
+- **Optional Future Add-ons (`Windows.Services.Store`) & Promo Codes:** Optional `$4.99` Supporter / Technician Preset Pack add-on keeping base app 100% free MIT.

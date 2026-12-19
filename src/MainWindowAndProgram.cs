@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using PulseWin11.Winter;
 
 namespace PulseWin11
 {
@@ -43,7 +44,12 @@ namespace PulseWin11
         private TextBlock _hdrPwrSub;
         private Button _btnAutopilotPill;
         private Button _btnAdminBadge;
+        private static readonly SolidColorBrush WinterActiveBg = UiTheme.BrushHex("#132944");
         private Button _btnUpdateCheck;
+        private Button _btnWinterToggle;
+        private WinterHeaderSnowOverlay _winterSnow;
+        private int _winterBusyCount = 0;
+        private bool _windowInactive = false;
         private ComboBox _cmbLang;
         private Button _btnHideTray;
         private TextBlock _footerStatus;
@@ -111,6 +117,11 @@ namespace PulseWin11
                 SwitchTab(_activeTabIndex);
                 OnLiveTimerTick(null, null);
             };
+
+            StateChanged += delegate { SyncWinterPauseState(); };
+            Activated += delegate { _windowInactive = false; SyncWinterPauseState(); };
+            Deactivated += delegate { _windowInactive = true; SyncWinterPauseState(); };
+            IsVisibleChanged += delegate { SyncWinterPauseState(); };
 
             if (startHiddenInTray)
             {
@@ -236,6 +247,11 @@ namespace PulseWin11
         {
             _isClosed = true;
             if (_liveTimer != null) _liveTimer.Stop();
+            if (_winterSnow != null)
+            {
+                _winterSnow.Dispose();
+                _winterSnow = null;
+            }
             if (_trayIcon != null)
             {
                 _trayIcon.Visible = false;
@@ -258,10 +274,14 @@ namespace PulseWin11
                 Background = UiTheme.BgSidebar,
                 BorderBrush = UiTheme.BorderSubtle,
                 BorderThickness = new Thickness(0, 0, 0, 1),
-                Padding = new Thickness(14, 10, 14, 10)
+                Padding = new Thickness(0),
+                ClipToBounds = true
             };
 
-            Grid topGrid = new Grid();
+            Grid topGrid = new Grid
+            {
+                Margin = new Thickness(14, 10, 14, 10)
+            };
             for (int c = 0; c < 5; c++)
                 topGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             topGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -351,14 +371,41 @@ namespace PulseWin11
                 });
             };
 
+            bool isWinter = WinterHeaderSnowOverlay.IsWinterSeason();
             topActions.Children.Add(_btnAutopilotPill);
             topActions.Children.Add(_btnAdminBadge);
             topActions.Children.Add(_btnUpdateCheck);
+            if (isWinter)
+            {
+                _btnWinterToggle = UiTheme.MakeButton("❄", UiTheme.BgCardAlt, UiTheme.AccentCyan, new Thickness(8, 6, 8, 6));
+                _btnWinterToggle.FontSize = 13;
+                _btnWinterToggle.Click += delegate
+                {
+                    if (_winterSnow == null) return;
+                    _winterSnow.Toggle();
+                    StorageManager.Config.WinterSnowDisabled = !_winterSnow.Enabled;
+                    StorageManager.SaveConfig();
+                    UpdateWinterToggleUi();
+                };
+                topActions.Children.Add(_btnWinterToggle);
+            }
             topActions.Children.Add(_cmbLang);
             Grid.SetColumn(topActions, 5);
             topGrid.Children.Add(topActions);
 
-            topBar.Child = topGrid;
+            Grid topHost = new Grid();
+            topHost.Children.Add(topGrid);
+            if (isWinter)
+            {
+                _winterSnow = new WinterHeaderSnowOverlay(26);
+                _winterSnow.Enabled = !StorageManager.Config.WinterSnowDisabled;
+                Panel.SetZIndex(_winterSnow, 1);
+                topHost.Children.Add(_winterSnow);
+                UpdateWinterToggleUi();
+                SyncWinterPauseState();
+            }
+
+            topBar.Child = topHost;
             Grid.SetRow(topBar, 0);
             root.Children.Add(topBar);
 
@@ -579,6 +626,37 @@ namespace PulseWin11
             {
                 _btnAdminBadge.Content = isAdmin ? Loc.K("admin_yes") : Loc.K("admin_no");
             }
+            UpdateWinterToggleUi();
+        }
+
+        private void UpdateWinterToggleUi()
+        {
+            if (_btnWinterToggle == null || _winterSnow == null) return;
+            bool on = _winterSnow.Enabled;
+            _btnWinterToggle.Background = on ? WinterActiveBg : UiTheme.BgCardAlt;
+            _btnWinterToggle.BorderBrush = on ? UiTheme.BorderAccent : UiTheme.BorderSubtle;
+            _btnWinterToggle.Foreground = on ? UiTheme.AccentCyan : UiTheme.TextMuted;
+            _btnWinterToggle.Opacity = on ? 1.0 : 0.72;
+            _btnWinterToggle.ToolTip = on ? Loc.K("snow_tip_on") : Loc.K("snow_tip_off");
+        }
+
+        private void SyncWinterPauseState()
+        {
+            if (_winterSnow == null) return;
+            bool shouldPause = _isClosed || _windowInactive || _winterBusyCount > 0 || !IsVisible || WindowState == WindowState.Minimized;
+            _winterSnow.Paused = shouldPause;
+        }
+
+        private void BeginWinterBusyPause()
+        {
+            _winterBusyCount++;
+            SyncWinterPauseState();
+        }
+
+        private void EndWinterBusyPause()
+        {
+            if (_winterBusyCount > 0) _winterBusyCount--;
+            SyncWinterPauseState();
         }
 
         private void SetStatus(string msg)
@@ -855,16 +933,24 @@ namespace PulseWin11
             {
                 SetStatus(Loc.T("Kendi kendine kapsamlı sistem ve güvenlik denetimi yapılıyor...", "Running comprehensive system & security self-audit..."));
                 HardwareSnapshot snapNow = _lastSnap != null ? _lastSnap : _hw.Sample();
+                BeginWinterBusyPause();
                 Task.Run(delegate
                 {
-                    SystemHealthReport rep = AutopilotAndAuditEngine.RunComprehensiveSelfAudit(snapNow);
-                    _cachedHealthReport = rep;
-                    Dispatcher.BeginInvoke(new Action(delegate
+                    try
                     {
-                        applyReportToUi();
-                        SetStatus(string.Format(Loc.T("✓ Öz-Denetim tamamlandı — Sistem Sağlık Skoru: {0}/100 ({1})",
-                                                      "✓ Self-Audit complete — System Health Score: {0}/100 ({1})"), rep.OverallScore, rep.Grade));
-                    }));
+                        SystemHealthReport rep = AutopilotAndAuditEngine.RunComprehensiveSelfAudit(snapNow);
+                        _cachedHealthReport = rep;
+                        Dispatcher.BeginInvoke(new Action(delegate
+                        {
+                            applyReportToUi();
+                            SetStatus(string.Format(Loc.T("✓ Öz-Denetim tamamlandı — Sistem Sağlık Skoru: {0}/100 ({1})",
+                                                          "✓ Self-Audit complete — System Health Score: {0}/100 ({1})"), rep.OverallScore, rep.Grade));
+                        }));
+                    }
+                    finally
+                    {
+                        Dispatcher.BeginInvoke(new Action(EndWinterBusyPause));
+                    }
                 });
             };
 
@@ -874,16 +960,24 @@ namespace PulseWin11
                 if (!ConfirmAutoHeal()) return;
                 SetStatus(Loc.T("✨ Otonom iyileştirme (RAM + Termal + Önbellek + Önerilen Ayarlar) uygulanıyor...",
                                 "✨ Running 1-Click Autonomous Self-Heal..."));
+                BeginWinterBusyPause();
                 Task.Run(delegate
                 {
-                    string summary = AutopilotAndAuditEngine.RunOneClickAutoHeal();
-                    HardwareSnapshot fresh = _hw.Sample();
-                    _cachedHealthReport = AutopilotAndAuditEngine.RunComprehensiveSelfAudit(fresh);
-                    Dispatcher.BeginInvoke(new Action(delegate
+                    try
                     {
-                        applyReportToUi();
-                        SetStatus("✓ Auto-Heal: " + summary);
-                    }));
+                        string summary = AutopilotAndAuditEngine.RunOneClickAutoHeal();
+                        HardwareSnapshot fresh = _hw.Sample();
+                        _cachedHealthReport = AutopilotAndAuditEngine.RunComprehensiveSelfAudit(fresh);
+                        Dispatcher.BeginInvoke(new Action(delegate
+                        {
+                            applyReportToUi();
+                            SetStatus("✓ Auto-Heal: " + summary);
+                        }));
+                    }
+                    finally
+                    {
+                        Dispatcher.BeginInvoke(new Action(EndWinterBusyPause));
+                    }
                 });
             };
 
@@ -1306,32 +1400,40 @@ namespace PulseWin11
         private void TriggerSmartRamClean()
         {
             SetStatus(Loc.T("Akıllı RAM temizliği çalışıyor...", "Running foreground-safe Smart RAM cleanup..."));
+            BeginWinterBusyPause();
             Task.Run(delegate
             {
-                MemoryCleanResult res = MemoryCleanerEngine.CleanMemory(true);
-                AutopilotAndAuditEngine.AppendAuditLog("Manuel", "Akıllı RAM Temizliği",
-                    string.Format("%{0} -> %{1} (+{2})", res.BeforePercent, res.AfterPercent, Loc.FormatBytes(res.GainedBytes)));
-                Dispatcher.BeginInvoke(new Action(delegate
+                try
                 {
-                    List<string> topNames = new List<string>();
-                    for (int i = 0; i < Math.Min(4, res.TopFreedApps.Count); i++)
+                    MemoryCleanResult res = MemoryCleanerEngine.CleanMemory(true);
+                    AutopilotAndAuditEngine.AppendAuditLog("Manuel", "Akıllı RAM Temizliği",
+                        string.Format("%{0} -> %{1} (+{2})", res.BeforePercent, res.AfterPercent, Loc.FormatBytes(res.GainedBytes)));
+                    Dispatcher.BeginInvoke(new Action(delegate
                     {
-                        topNames.Add(res.TopFreedApps[i].ProcessName + " (" + Loc.FormatBytes(res.TopFreedApps[i].FreedBytes) + ")");
-                    }
-                    string appsStr = topNames.Count > 0 ? string.Join(", ", topNames.ToArray()) : "-";
-                    string summary = string.Format(
-                        Loc.T("✓ Son Temizlik ({0:HH:mm:ss}): %{1} -> %{2}  |  +{3} kullanılabilir RAM kazanıldı ({4} süreç rahatlatıldı{5}). En çok bırakanlar: {6}",
-                              "✓ Last Clean ({0:HH:mm:ss}): {1}% -> {2}%  |  +{3} available RAM gained ({4} processes trimmed{5}). Top freed: {6}"),
-                        res.Timestamp, res.BeforePercent, res.AfterPercent,
-                        Loc.FormatBytes(res.GainedBytes), res.TrimmedProcessCount,
-                        res.StandbyPurged ? Loc.T(" + Standby Önbellek temizlendi", " + Standby List purged") : "",
-                        appsStr);
+                        List<string> topNames = new List<string>();
+                        for (int i = 0; i < Math.Min(4, res.TopFreedApps.Count); i++)
+                        {
+                            topNames.Add(res.TopFreedApps[i].ProcessName + " (" + Loc.FormatBytes(res.TopFreedApps[i].FreedBytes) + ")");
+                        }
+                        string appsStr = topNames.Count > 0 ? string.Join(", ", topNames.ToArray()) : "-";
+                        string summary = string.Format(
+                            Loc.T("✓ Son Temizlik ({0:HH:mm:ss}): %{1} -> %{2}  |  +{3} kullanılabilir RAM kazanıldı ({4} süreç rahatlatıldı{5}). En çok bırakanlar: {6}",
+                                  "✓ Last Clean ({0:HH:mm:ss}): {1}% -> {2}%  |  +{3} available RAM gained ({4} processes trimmed{5}). Top freed: {6}"),
+                            res.Timestamp, res.BeforePercent, res.AfterPercent,
+                            Loc.FormatBytes(res.GainedBytes), res.TrimmedProcessCount,
+                            res.StandbyPurged ? Loc.T(" + Standby Önbellek temizlendi", " + Standby List purged") : "",
+                            appsStr);
 
-                    if (_ramLastCleanBox != null) _ramLastCleanBox.Text = summary;
-                    SetStatus(summary);
-                    RefreshTopRamGrid();
-                    OnLiveTimerTick(null, null);
-                }));
+                        if (_ramLastCleanBox != null) _ramLastCleanBox.Text = summary;
+                        SetStatus(summary);
+                        RefreshTopRamGrid();
+                        OnLiveTimerTick(null, null);
+                    }));
+                }
+                finally
+                {
+                    Dispatcher.BeginInvoke(new Action(EndWinterBusyPause));
+                }
             });
         }
 
@@ -2097,23 +2199,31 @@ namespace PulseWin11
             Action runJunkScan = delegate
             {
                 SetStatus(Loc.T("Geçici dosya kategorileri hesaplanıyor...", "Calculating reclaimable junk categories..."));
+                BeginWinterBusyPause();
                 Task.Run(delegate
                 {
-                    if (_diskCategories == null) _diskCategories = DiskCleanupEngine.BuildCategories();
-                    DiskCleanupEngine.ScanCategories(_diskCategories);
-                    long total = 0;
-                    int files = 0;
-                    foreach (DiskCategoryItem c in _diskCategories) { total += c.ScannedBytes; files += c.ScannedFileCount; }
-                    Dispatcher.BeginInvoke(new Action(delegate
+                    try
                     {
-                        dgCats.ItemsSource = null;
-                        dgCats.ItemsSource = _diskCategories;
-                        lblTotalJunk.Text = string.Format(
-                            Loc.T("💾 Kazanılabilir Alan: {0} ({1} dosya)  ·  Bugüne Kadar: {2}",
-                                  "💾 Reclaimable Space: {0} ({1} files)  ·  Lifetime Freed: {2}"),
-                            Loc.FormatBytes(total), files, Loc.FormatBytes(StorageManager.Config.TotalDiskFreedBytes));
-                        SetStatus(Loc.T("Disk önbellek analizi tamamlandı.", "Disk junk scan completed."));
-                    }));
+                        if (_diskCategories == null) _diskCategories = DiskCleanupEngine.BuildCategories();
+                        DiskCleanupEngine.ScanCategories(_diskCategories);
+                        long total = 0;
+                        int files = 0;
+                        foreach (DiskCategoryItem c in _diskCategories) { total += c.ScannedBytes; files += c.ScannedFileCount; }
+                        Dispatcher.BeginInvoke(new Action(delegate
+                        {
+                            dgCats.ItemsSource = null;
+                            dgCats.ItemsSource = _diskCategories;
+                            lblTotalJunk.Text = string.Format(
+                                Loc.T("💾 Kazanılabilir Alan: {0} ({1} dosya)  ·  Bugüne Kadar: {2}",
+                                      "💾 Reclaimable Space: {0} ({1} files)  ·  Lifetime Freed: {2}"),
+                                Loc.FormatBytes(total), files, Loc.FormatBytes(StorageManager.Config.TotalDiskFreedBytes));
+                            SetStatus(Loc.T("Disk önbellek analizi tamamlandı.", "Disk junk scan completed."));
+                        }));
+                    }
+                    finally
+                    {
+                        Dispatcher.BeginInvoke(new Action(EndWinterBusyPause));
+                    }
                 });
             };
 
@@ -2146,30 +2256,46 @@ namespace PulseWin11
                     return;
                 }
                 SetStatus(Loc.T("Seçilen önbellek dosyaları güvenle siliniyor...", "Cleaning selected cache files..."));
+                BeginWinterBusyPause();
                 Task.Run(delegate
                 {
-                    int delFiles;
-                    long freed = DiskCleanupEngine.CleanSelected(_diskCategories, out delFiles);
-                    Dispatcher.BeginInvoke(new Action(delegate
+                    try
                     {
-                        SetStatus(string.Format(Loc.T("✓ {0} alan açıldı ({1} dosya temizlendi).", "✓ Freed {0} ({1} files removed)."),
-                            Loc.FormatBytes(freed), delFiles));
-                        runJunkScan();
-                    }));
+                        int delFiles;
+                        long freed = DiskCleanupEngine.CleanSelected(_diskCategories, out delFiles);
+                        Dispatcher.BeginInvoke(new Action(delegate
+                        {
+                            SetStatus(string.Format(Loc.T("✓ {0} alan açıldı ({1} dosya temizlendi).", "✓ Freed {0} ({1} files removed)."),
+                                Loc.FormatBytes(freed), delFiles));
+                            runJunkScan();
+                        }));
+                    }
+                    finally
+                    {
+                        Dispatcher.BeginInvoke(new Action(EndWinterBusyPause));
+                    }
                 });
             };
 
             btnScanHogs.Click += delegate
             {
                 SetStatus(Loc.T("C:\\ üzerindeki en büyük klasörler taranıyor...", "Scanning largest C:\\ user/AppData folders..."));
+                BeginWinterBusyPause();
                 Task.Run(delegate
                 {
-                    _largeFolders = DiskCleanupEngine.ScanTopUserSpaceHogs();
-                    Dispatcher.BeginInvoke(new Action(delegate
+                    try
                     {
-                        dgHogs.ItemsSource = _largeFolders;
-                        SetStatus(Loc.T("Büyük klasör analizi tamamlandı.", "Large folder scan finished."));
-                    }));
+                        _largeFolders = DiskCleanupEngine.ScanTopUserSpaceHogs();
+                        Dispatcher.BeginInvoke(new Action(delegate
+                        {
+                            dgHogs.ItemsSource = _largeFolders;
+                            SetStatus(Loc.T("Büyük klasör analizi tamamlandı.", "Large folder scan finished."));
+                        }));
+                    }
+                    finally
+                    {
+                        Dispatcher.BeginInvoke(new Action(EndWinterBusyPause));
+                    }
                 });
             };
 

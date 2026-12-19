@@ -38,13 +38,18 @@ foreach ($s in $sizes) {
     $cx = [int]($s.W / 2); $cy = [int]($s.H / 2)
     $span = [int]($minDim * 0.56)
     $x0 = $cx - [int]($span / 2)
-    $pts = @(
+    $x1 = $x0 + [int]($span * 0.28)
+    $x2 = $x0 + [int]($span * 0.42); $y2 = $cy - [int]($minDim * 0.24)
+    $x3 = $x0 + [int]($span * 0.60); $y3 = $cy + [int]($minDim * 0.24)
+    $x4 = $x0 + [int]($span * 0.74)
+    $x5 = $x0 + $span
+    $pts = [System.Drawing.Point[]]@(
         (New-Object System.Drawing.Point($x0, $cy)),
-        (New-Object System.Drawing.Point($x0 + [int]($span * 0.28), $cy)),
-        (New-Object System.Drawing.Point($x0 + [int]($span * 0.42), $cy - [int]($minDim * 0.24))),
-        (New-Object System.Drawing.Point($x0 + [int]($span * 0.60), $cy + [int]($minDim * 0.24))),
-        (New-Object System.Drawing.Point($x0 + [int]($span * 0.74), $cy)),
-        (New-Object System.Drawing.Point($x0 + $span, $cy))
+        (New-Object System.Drawing.Point($x1, $cy)),
+        (New-Object System.Drawing.Point($x2, $y2)),
+        (New-Object System.Drawing.Point($x3, $y3)),
+        (New-Object System.Drawing.Point($x4, $cy)),
+        (New-Object System.Drawing.Point($x5, $cy))
     )
     $g.DrawLines($pen, $pts)
     $g.Dispose(); $pen.Dispose()

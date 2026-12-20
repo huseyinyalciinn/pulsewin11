@@ -4,12 +4,13 @@
 
 # ⚡ PulseWin11
 
-**Rendez Windows 10 et 11 plus rapide, plus silencieux et plus propre en un clic — un seul `.exe` open source d'environ 305 Ko, sans installateur, sans télémétrie et avec sauvegardes de restauration.**
+**Rendez Windows 10 et 11 plus rapide, plus silencieux et plus propre en un clic — un seul `.exe` open source d'environ 325 Ko (ou MSIX signé Microsoft Store), sans télémétrie et avec sauvegardes de restauration.**
 
+[![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-9MVJS0HL1HQ6-0078D4?logo=microsoft&logoColor=white)](https://apps.microsoft.com/detail/9MVJS0HL1HQ6)
 [![Build](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml/badge.svg)](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../LICENSE)
 
-[**⬇️ Télécharger PulseWin11.exe**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🌐 Site Officiel**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 Toutes les versions**](https://github.com/huseyinyalciinn/pulsewin11/releases)
+[**🪟 Télécharger sur le Microsoft Store**](https://apps.microsoft.com/detail/9MVJS0HL1HQ6) · [**⬇️ Télécharger PulseWin11.exe**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🌐 Site Officiel**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 Toutes les versions**](https://github.com/huseyinyalciinn/pulsewin11/releases)
 
 </div>
 
@@ -34,7 +35,10 @@
 - **Zéro dépendance externe :** Compilable avec le compilateur C# intégré à Windows (`.\build.ps1`).
 
 ```powershell
-# Vérifier le SHA-256 avec SHA256SUMS.txt
+# Installation officielle depuis Microsoft Store via WinGet (signé, sans alerte SmartScreen)
+winget install 9MVJS0HL1HQ6 --source msstore
+
+# Vérifier le SHA-256 du .exe portable avec SHA256SUMS.txt
 Get-FileHash .\PulseWin11.exe -Algorithm SHA256
 ```
 

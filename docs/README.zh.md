@@ -4,12 +4,13 @@
 
 # ⚡ PulseWin11
 
-**一键让 Windows 10/11 更流畅、更安静、更清爽 —— 仅 ~305 KB 的单文件开源 `.exe`，免安装、零遥测、支持完整快照撤销。**
+**一键让 Windows 10/11 更流畅、更安静、更清爽 —— 仅 ~325 KB 的单文件开源 `.exe`（或微软商店官方签名版），零遥测、支持完整快照撤销。**
 
+[![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-9MVJS0HL1HQ6-0078D4?logo=microsoft&logoColor=white)](https://apps.microsoft.com/detail/9MVJS0HL1HQ6)
 [![Build](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml/badge.svg)](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../LICENSE)
 
-[**⬇️ 下载 PulseWin11.exe**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🌐 官方网站**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 所有版本**](https://github.com/huseyinyalciinn/pulsewin11/releases)
+[**🪟 前往 Microsoft Store 获取**](https://apps.microsoft.com/detail/9MVJS0HL1HQ6) · [**⬇️ 下载 PulseWin11.exe**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🌐 官方网站**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 所有版本**](https://github.com/huseyinyalciinn/pulsewin11/releases)
 
 </div>
 
@@ -34,7 +35,10 @@
 - **零外部依赖：** 仅使用 Windows 内置的 .NET Framework 与 Win32 API，通过 `.\build.ps1` 即可源码编译。
 
 ```powershell
-# 与发布页的 SHA256SUMS.txt 核对哈希值
+# 通过 WinGet 安装 Microsoft Store 官方签名版（无 SmartScreen 警告）
+winget install 9MVJS0HL1HQ6 --source msstore
+
+# 与发布页的 SHA256SUMS.txt 核对便携版 .exe 哈希值
 Get-FileHash .\PulseWin11.exe -Algorithm SHA256
 ```
 

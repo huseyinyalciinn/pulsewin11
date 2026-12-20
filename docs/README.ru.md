@@ -4,13 +4,14 @@
 
 # ⚡ PulseWin11
 
-**Ускорьте, очистите и сделайте тише Windows 10 и 11 в один клик — один открытый `.exe` файл (~312 КБ) без установки, без телеметрии и с полными снимками отката.**
+**Ускорьте, очистите и сделайте тише Windows 10 и 11 в один клик — один открытый `.exe` файл (~325 КБ) или подписанный пакет Microsoft Store, без телеметрии и с полными снимками отката.**
 
+[![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-9MVJS0HL1HQ6-0078D4?logo=microsoft&logoColor=white)](https://apps.microsoft.com/detail/9MVJS0HL1HQ6)
 [![Build](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml/badge.svg)](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/huseyinyalciinn/pulsewin11)](https://github.com/huseyinyalciinn/pulsewin11/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../LICENSE)
 
-[**⬇️ Скачать PulseWin11.exe**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🌐 Официальный сайт**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 Все релизы**](https://github.com/huseyinyalciinn/pulsewin11/releases) · [**📋 История изменений**](../CHANGELOG.md)
+[**🪟 Скачать в Microsoft Store**](https://apps.microsoft.com/detail/9MVJS0HL1HQ6) · [**⬇️ Скачать PulseWin11.exe**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🌐 Официальный сайт**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 Все релизы**](https://github.com/huseyinyalciinn/pulsewin11/releases) · [**📋 История изменений**](../CHANGELOG.md)
 
 </div>
 
@@ -35,7 +36,10 @@
 - **Ноль внешних зависимостей:** Собирается встроенным компилятором C# в Windows (`.\build.ps1`).
 
 ```powershell
-# Сверить SHA-256 с SHA256SUMS.txt на странице релиза
+# Официальная установка из Microsoft Store через WinGet (с подписью Microsoft, без SmartScreen)
+winget install 9MVJS0HL1HQ6 --source msstore
+
+# Сверить SHA-256 портативного .exe с SHA256SUMS.txt на странице релиза
 Get-FileHash .\PulseWin11.exe -Algorithm SHA256
 
 # Проверить криптографическое подтверждение сборки (требуется GitHub CLI)

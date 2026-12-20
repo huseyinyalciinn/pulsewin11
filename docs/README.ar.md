@@ -4,12 +4,13 @@
 
 # ⚡ PulseWin11
 
-**اجعل ويندوز 10 و11 أسرع وأهدأ وأنقى بنقرة واحدة — ملف `.exe` واحد مفتوح المصدر بحجم ~305 كيلوبايت، بدون تثبيت، بدون تتبّع، ومع نسخ احتياطية كاملة للتراجع.**
+**اجعل ويندوز 10 و11 أسرع وأهدأ وأنقى بنقرة واحدة — ملف `.exe` واحد مفتوح المصدر بحجم ~325 كيلوبايت (أو حزمة MSIX موقّعة من Microsoft Store)، بدون تتبّع ومع نسخ احتياطية كاملة للتراجع.**
 
+[![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-9MVJS0HL1HQ6-0078D4?logo=microsoft&logoColor=white)](https://apps.microsoft.com/detail/9MVJS0HL1HQ6)
 [![Build](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml/badge.svg)](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../LICENSE)
 
-[**⬇️ تحميل PulseWin11.exe**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🌐 الموقع الرسمي**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 جميع الإصدارات**](https://github.com/huseyinyalciinn/pulsewin11/releases)
+[**🪟 التحميل من Microsoft Store**](https://apps.microsoft.com/detail/9MVJS0HL1HQ6) · [**⬇️ تحميل PulseWin11.exe**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🌐 الموقع الرسمي**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 جميع الإصدارات**](https://github.com/huseyinyalciinn/pulsewin11/releases)
 
 </div>
 
@@ -38,7 +39,10 @@
 </div>
 
 ```powershell
-# التحقق من بصمة SHA-256 مقارنة بملف SHA256SUMS.txt
+# التثبيت الرسمي الموقّع من Microsoft Store عبر WinGet (بدون تحذير SmartScreen)
+winget install 9MVJS0HL1HQ6 --source msstore
+
+# التحقق من بصمة SHA-256 لملف .exe المحمول مقارنة بملف SHA256SUMS.txt
 Get-FileHash .\PulseWin11.exe -Algorithm SHA256
 ```
 

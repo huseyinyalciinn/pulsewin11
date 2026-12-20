@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PulseWin11 — Make Windows 10 &amp; 11 Faster, Quieter &amp; Cleaner in One Click</title>
-  <meta name="description" content="Zero-installer, ad-free, single ~305 KB open-source Windows 11/10 utility. Frees background RAM without game stutters, quiets laptop fans, checks battery wear, and runs optional 24/7 Autopilot.">
+  <meta name="description" content="Zero-installer, ad-free, single ~325 KB open-source Windows 11/10 utility — live on Microsoft Store (9MVJS0HL1HQ6) and WinGet. Frees background RAM without game stutters, quiets laptop fans, checks battery wear, and runs optional 24/7 Autopilot.">
   <link rel="canonical" href="https://huseyinyalciinn.github.io/pulsewin11/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230f1626' stroke='%2338bdf8' stroke-width='3'/%3E%3Cpolygon points='36,10 18,35 31,35 26,54 46,28 33,28' fill='%2338bdf8'/%3E%3C/svg%3E">
 
   <!-- OpenGraph & Social Viral Preview Cards -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="⚡ PulseWin11 — Make Windows 10 &amp; 11 Faster, Quieter &amp; Cleaner">
-  <meta property="og:description" content="No installer, no ads, single ~305 KB open-source .exe! Frees RAM safely, quiets laptop fans, audits security &amp; backs up every change.">
+  <meta property="og:description" content="No ads, zero telemetry, ~325 KB open-source .exe &amp; Microsoft Store (9MVJS0HL1HQ6)! Frees RAM safely, quiets laptop fans, audits security &amp; backs up every change.">
   <meta property="og:url" content="https://huseyinyalciinn.github.io/pulsewin11/">
   <meta property="og:image" content="https://raw.githubusercontent.com/huseyinyalciinn/pulsewin11/main/screenshots/01_self_audit_dashboard.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@Huseyinyallcin">
   <meta name="twitter:title" content="⚡ PulseWin11 — Open-Source Windows 11/10 Maintenance &amp; Thermal Shield">
-  <meta name="twitter:description" content="Single ~305 KB open-source .exe: frees RAM without game stutters, cools laptop fans, and backs up every tweak.">
+  <meta name="twitter:description" content="Single ~325 KB open-source .exe &amp; Microsoft Store app: frees RAM without game stutters, cools laptop fans, and backs up every tweak.">
   <meta name="twitter:image" content="https://raw.githubusercontent.com/huseyinyalciinn/pulsewin11/main/screenshots/01_self_audit_dashboard.png">
 
   <!-- Google Rich Result Structured Data (SoftwareApplication) -->
@@ -29,9 +29,10 @@
     "operatingSystem": "Windows 11, Windows 10",
     "applicationCategory": "UtilitiesApplication",
     "softwareVersion": "2.4.2",
-    "fileSize": "312KB",
+    "fileSize": "325KB",
     "inLanguage": ["tr", "en", "ar", "de", "es", "fr", "ru", "zh", "ja"],
     "license": "https://opensource.org/licenses/MIT",
+    "installUrl": "https://apps.microsoft.com/detail/9MVJS0HL1HQ6",
     "downloadUrl": "https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe",
     "author": {
       "@type": "Person",
@@ -182,6 +183,21 @@
     }
     .btn-primary:hover { transform: translateY(-2px); }
 
+    .btn-store {
+      background: linear-gradient(135deg, #0067b8, #005a9e);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.06rem;
+      padding: 0.95rem 1.65rem;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      box-shadow: 0 10px 28px rgba(0, 103, 184, 0.42);
+      transition: transform 0.15s ease;
+      display: inline-block;
+    }
+    .btn-store:hover { transform: translateY(-2px); }
+
     .btn-secondary {
       background: var(--bg-card);
       color: var(--text);
@@ -193,6 +209,38 @@
       border: 1px solid var(--border);
       display: inline-block;
     }
+
+    .winget-bar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.5rem 0.75rem 0.5rem 1rem;
+      margin-block: 0.25rem 1.25rem;
+      max-inline-size: 100%;
+    }
+    .winget-bar code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, 'Cascadia Mono', monospace;
+      font-size: 0.9rem;
+      color: #7dd3fc;
+      word-break: break-all;
+      direction: ltr;
+    }
+    .winget-copy {
+      background: var(--bg-card-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .winget-copy:hover { border-color: var(--accent); color: var(--accent); }
 
     .trust-strip {
       display: flex;
@@ -428,13 +476,19 @@
 
 <main class="container">
   <section class="hero">
-    <div class="pill-badge" data-i18n="badge">✓ No Installer · No Ads · Tiny ~305 KB Single File</div>
+    <div class="pill-badge" data-i18n="badge">✓ Microsoft Store Signed · No Ads · Tiny ~325 KB Single File</div>
     <h1 data-i18n="heroTitle">Stop the lag, silence the fan &amp; free your RAM in one click.</h1>
     <p class="hero-sub" data-i18n="heroSub">Zero tech skills needed: Download and click. Free memory without game stutters, cool noisy laptop fans, check battery wear, and let 24/7 Autopilot keep Windows fast automatically.</p>
 
     <div class="cta-group">
-      <a class="btn-primary" href="https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe" data-i18n="ctaDownload">⬇ Free Download — PulseWin11.exe</a>
+      <a class="btn-store" href="https://apps.microsoft.com/detail/9MVJS0HL1HQ6" target="_blank" rel="noopener" data-i18n="ctaStore">🪟 Get from Microsoft Store (Signed)</a>
+      <a class="btn-primary" href="https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe" data-i18n="ctaDownload">⬇ Portable .exe — Free Download</a>
       <a class="btn-secondary" href="https://github.com/huseyinyalciinn/pulsewin11" target="_blank" rel="noopener" data-i18n="ctaSource">🔍 Inspect Open-Source Code</a>
+    </div>
+
+    <div class="winget-bar" aria-label="WinGet Install Command">
+      <code id="wingetCmd">winget install 9MVJS0HL1HQ6 --source msstore</code>
+      <button type="button" id="copyWingetBtn" class="winget-copy" data-i18n="copyWinget">📋 Copy</button>
     </div>
 
     <div class="trust-strip">
@@ -484,7 +538,7 @@
             <li data-i18n="p1F2">✓ 4 Thermal Power Profiles &amp; Battery Wear Report</li>
             <li data-i18n="p1F3">✓ 40 Reversible Windows Tweaks with JSON Backups</li>
             <li data-i18n="p1F4">✓ Optional 24/7 Tray Autopilot &amp; DNS Ping Benchmark</li>
-            <li data-i18n="p1F5">✓ Ad-Free, Account-Free, ~312 KB Single .exe</li>
+            <li data-i18n="p1F5">✓ Ad-Free, Account-Free, ~325 KB Single .exe or Store MSIX</li>
           </ul>
         </div>
         <a class="btn-secondary" style="text-align:center;" href="https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe" data-i18n="p1Btn">⬇ Free Download Now</a>
@@ -588,7 +642,7 @@
     <details>
       <summary data-i18n="q3">What if Windows SmartScreen shows a warning on first launch?</summary>
       <div class="faq-body" data-i18n="a3">
-        Click "More info" -> "Run anyway". Because binaries are not digitally code-signed yet, SmartScreen shows a standard warning for new open-source executables. You can verify the exact SHA-256 hash against SHA256SUMS.txt or run gh attestation verify on every release.
+        Install from the Microsoft Store (9MVJS0HL1HQ6) or run winget install 9MVJS0HL1HQ6 --source msstore for the Microsoft-signed MSIX package with zero SmartScreen warnings. For the portable GitHub .exe (unsigned), click "More info" -> "Run anyway" and verify SHA-256 against SHA256SUMS.txt or gh attestation verify.
       </div>
     </details>
   </section>
@@ -612,11 +666,14 @@
       dir: "ltr",
       pageTitle: "PulseWin11 — Kasan, Isınan ve Şişen Windows'u Tek Tıkla Rahatlatın",
       navPricing: "Açık Kaynak",
-      badge: "✓ Kurulum Yok · Reklam Yok · Sadece ~312 KB Tek Dosya",
+      badge: "✓ Microsoft Store İmzalı · Reklam Yok · Sadece ~325 KB Tek Dosya",
       heroTitle: "Kasan, ısınan ve şişen Windows'u tek tıkla rahatlatın.",
       heroSub: "Teknik bilgi gerekmez: İndirin ve tıklayın. Oyununuzu dondurmadan RAM'i boşaltsın, laptop fan sesini kessin, pil sağlığınızı ölçsün ve isteğe bağlı 7/24 Otopilot ile bilgisayarınızı korusun.",
-      ctaDownload: "⬇ Ücretsiz İndir — PulseWin11.exe",
+      ctaStore: "🪟 Microsoft Store'dan İndir (İmzalı)",
+      ctaDownload: "⬇ Taşınabilir .exe İndir",
       ctaSource: "🔍 Açık Kaynak Kodunu İncele",
+      copyWinget: "📋 Kopyala",
+      copiedWinget: "✓ Kopyalandı",
       t1: "Sıfır Veri Toplama (Zero-Telemetry)",
       t2: "Ayarlar Yedeklenir ve Geri Alınabilir",
       t3: "GitHub Actions Doğrulanabilir Derleme",
@@ -641,7 +698,7 @@
       p1F2: "✓ 4 Termal Güç Modu & Laptop Pil Sağlığı Ölçümü",
       p1F3: "✓ 40 JSON Yedekli Geri Alınabilir Windows Ayarı",
       p1F4: "✓ İsteğe Bağlı 7/24 Otopilot & Canlı Ping DNS",
-      p1F5: "✓ Reklamsız, Üyeliksiz, ~312 KB Tek Dosya",
+      p1F5: "✓ Reklamsız, Üyeliksiz, ~325 KB Tek Dosya / Store MSIX",
       p1Btn: "⬇ Hemen Ücretsiz İndir",
       p2Name: "❤️ Topluluk & Sponsorluk",
       p2Price: "Ücretsiz & MIT · GitHub Sponsors (yakında)",
@@ -676,7 +733,7 @@
       q2: "PulseWin11 tamamen ücretsiz mi? Proje nasıl sürdürülüyor?",
       a2: "Evet — Ücretsiz & MIT · GitHub Sponsors (yakında). Hiçbir özellik ücretli değildir; temizlik, otopilot, CLI ve teknisyen HTML raporları dahil her araç sonsuza dek ücretsiz ve açık kaynaktır. Gönüllü GitHub Sponsors desteği (yakında) yalnızca geliştirme ve kod imzalama giderlerine katkı sağlar.",
       q3: "Windows ilk açılışta SmartScreen bilgi ekranı gösterirse ne yapmalıyım?",
-      a3: "Bağımsız açık kaynak araçlarda 'Ek Bilgi (More info)' -> 'Yine de Çalıştır (Run anyway)' diyerek açabilirsiniz. Sürümler henüz dijital olarak imzalanmadığı için bu uyarı beklenen bir durumdur. İndirdiğiniz dosyayı sürüm sayfasındaki SHA256SUMS.txt ile doğrulayabilirsiniz.",
+      a3: "SmartScreen uyarısı olmadan kurmak için Microsoft Store (9MVJS0HL1HQ6) veya 'winget install 9MVJS0HL1HQ6 --source msstore' üzerinden Microsoft imzalı sürümü yükleyebilirsiniz. Taşınabilir GitHub .exe sürümü için 'Ek Bilgi' -> 'Yine de Çalıştır' diyebilir ve SHA256SUMS.txt ile doğrulayabilirsiniz.",
       footerDev: "👨‍💻 Hüseyin Yalçın tarafından geliştirilmiştir",
       footerSource: "GitHub Açık Kaynak"
     },
@@ -684,11 +741,14 @@
       dir: "ltr",
       pageTitle: "PulseWin11 — Make Windows 10 & 11 Faster, Quieter & Cleaner in One Click",
       navPricing: "Open Source",
-      badge: "✓ No Installer · No Ads · Tiny ~312 KB Single File",
+      badge: "✓ Microsoft Store Signed · No Ads · Tiny ~325 KB Single File",
       heroTitle: "Stop the lag, silence the fan & free your RAM in one click.",
       heroSub: "Zero tech skills needed: Download and click. Free memory without game stutters, cool noisy laptop fans, check battery wear, and let 24/7 Autopilot keep Windows fast automatically.",
-      ctaDownload: "⬇ Free Download — PulseWin11.exe",
+      ctaStore: "🪟 Get from Microsoft Store (Signed)",
+      ctaDownload: "⬇ Portable .exe — Free Download",
       ctaSource: "🔍 Inspect Open-Source Code",
+      copyWinget: "📋 Copy",
+      copiedWinget: "✓ Copied",
       t1: "Zero Data Collection (Zero-Telemetry)",
       t2: "Settings Backed Up & Reversible",
       t3: "GitHub Actions Verifiable Build",
@@ -713,7 +773,7 @@
       p1F2: "✓ 4 Thermal Power Profiles & Battery Wear Report",
       p1F3: "✓ 40 Reversible Windows Tweaks with JSON Backups",
       p1F4: "✓ Optional 24/7 Tray Autopilot & DNS Ping Benchmark",
-      p1F5: "✓ Ad-Free, Account-Free, ~312 KB Single .exe",
+      p1F5: "✓ Ad-Free, Account-Free, ~325 KB Single .exe or Store MSIX",
       p1Btn: "⬇ Free Download Now",
       p2Name: "❤️ Community & Sponsors",
       p2Price: "Free & MIT · GitHub Sponsors (coming soon)",
@@ -748,7 +808,7 @@
       q2: "Is PulseWin11 completely free? How is the project sustained?",
       a2: "Yes — PulseWin11 is 100% free and MIT open source forever, with zero paywalls, ads, or paid editions. Every feature (including technician HTML reports and CLI automation) is included. Voluntary support via GitHub Sponsors (coming soon) helps sustain maintenance and code signing.",
       q3: "What if Windows SmartScreen shows a warning on first launch?",
-      a3: "Click 'More info' -> 'Run anyway'. Because binaries are not digitally code-signed yet, SmartScreen shows a standard warning for new open-source executables. You can verify the exact SHA-256 hash against SHA256SUMS.txt or run gh attestation verify on every release.",
+      a3: "Install from the Microsoft Store (9MVJS0HL1HQ6) or run 'winget install 9MVJS0HL1HQ6 --source msstore' for the Microsoft-signed MSIX package with zero SmartScreen warnings. For the portable GitHub .exe, click 'More info' -> 'Run anyway' and verify SHA-256 against SHA256SUMS.txt.",
       footerDev: "👨‍💻 Developed by Hüseyin Yalçın",
       footerSource: "GitHub Open Source"
     },
@@ -756,11 +816,14 @@
       dir: "rtl",
       pageTitle: "PulseWin11 — اجعل ويندوز 10 و11 أسرع وأهدأ بنقرة واحدة",
       navPricing: "مفتوح المصدر",
-      badge: "✓ بدون تثبيت · بدون إعلانات · ملف واحد ~312 كيلوبايت",
+      badge: "✓ موقّع في Microsoft Store · بدون إعلانات · ملف ~325 كيلوبايت",
       heroTitle: "تخلّص من البطء وصوت المروحة المزعج وحرّر الذاكرة بنقرة واحدة.",
       heroSub: "لا حاجة لخبرة تقنية: حمّل واضغط فقط. يحرّر الذاكرة دون تجميد ألعابك، يهدّئ المروحة، يفحص صحة البطارية ويحمي جهازك تلقائياً.",
-      ctaDownload: "⬇ تحميل مجاني — PulseWin11.exe",
+      ctaStore: "🪟 التحميل من Microsoft Store (موقّع)",
+      ctaDownload: "⬇ تحميل محمول — PulseWin11.exe",
       ctaSource: "🔍 تصفّح المصدر المفتوح",
+      copyWinget: "📋 نسخ",
+      copiedWinget: "✓ تم النسخ",
       t1: "بدون أي جمع للبيانات", t2: "نسخ احتياطي قابل للاسترجاع", t3: "بناء موثّق عبر GitHub Actions",
       c1Title: "🚀 سرعة فورية دون تقطيع", c1Body: "ينظّف ذاكرة التطبيقات الخلفية في ثوانٍ دون تجميد اللعبة أو المتصفح النشط.", c1Tech: "حماية النافذة النشطة ومحرك الصوت dwm/audiodg",
       c2Title: "❄️ هدوء المروحة وصحة البطارية", c2Body: "يمنع ضجيج المروحة في الخمول مع كامل الأداء عند الضغط، ويقيس تآكل البطارية.", c2Tech: "أوضاع C-State %5 + ملفات EPP الحرارية + تقرير ACPI",
@@ -772,7 +835,7 @@
       p1Name: "🌱 مجاني ومفتوح المصدر (MIT)", p1Note: "مجانية للأبد ومفتوحة المصدر (MIT)",
       p1F1: "✓ تسريع بنقرة واحدة وتحرير آمن للذاكرة", p1F2: "✓ 4 أوضاع طاقة حرارية وتقرير صحة البطارية",
       p1F3: "✓ 40 تعديلاً قابلاً للاسترجاع مع نسخ JSON", p1F4: "✓ طيار آلي اختياري وقياس سرعة DNS",
-      p1F5: "✓ بدون إعلانات أو حساب · ملف ~312 كيلوبايت", p1Btn: "⬇ تحميل مجاني الآن",
+      p1F5: "✓ بدون إعلانات أو حساب · ملف ~325 كيلوبايت / Store MSIX", p1Btn: "⬇ تحميل مجاني الآن",
       p2Name: "❤️ المجتمع والداعمون", p2Price: "مجاني وMIT · GitHub Sponsors (قريباً)", p2Note: "بدون اشتراك أو رسوم — دعم طوعي بالكامل",
       p2F1: "✓ جميع الميزات مفتوحة للجميع تحت رخصة MIT", p2F2: "✓ إعدادات جاهزة للألعاب والبث واللابتوب",
       p2F3: "✓ بناء شفاف وإثبات تشفيري عبر GitHub Actions", p2F4: "✓ الدعم الطوعي يساهم في الصيانة وتوقيع الشيفرة",
@@ -796,7 +859,7 @@
       q2: "هل PulseWin11 مجاني بالكامل؟ وكيف يستمر المشروع؟",
       a2: "نعم — البرنامج مجاني 100% ومفتوح المصدر (MIT) للأبد بدون أي باقات مدفوعة أو إعلانات، ويشمل تقارير الصيانة وCLI. سيساعد الدعم الطوعي عبر GitHub Sponsors (قريباً) في استمرارية الصيانة وتوقيع الشيفرة.",
       q3: "ماذا أفعل إذا ظهر تنبيه Windows SmartScreen عند التشغيل الأول؟",
-      a3: "اضغط 'More info' ثم 'Run anyway'. يظهر هذا التنبيه المعتاد لأن الملف التنفيذي لم يحصل على توقيع رقمي تجاري بعد، ويمكنك التحقق من بصمة SHA-256 عبر SHA256SUMS.txt.",
+      a3: "ثبّت النسخة الرسمية الموقّعة من Microsoft Store (9MVJS0HL1HQ6) أو عبر 'winget install 9MVJS0HL1HQ6 --source msstore' بدون أي تحذير SmartScreen. وللملف المحمول من GitHub اضغط 'More info' ثم 'Run anyway' وتحقق من SHA256SUMS.txt.",
       footerDev: "👨‍💻 طُوّر بواسطة حسين يالتشين (Hüseyin Yalçın)",
       footerSource: "المصدر المفتوح على GitHub"
     },
@@ -804,11 +867,14 @@
       dir: "ltr",
       pageTitle: "PulseWin11 — Windows 10 & 11 mit einem Klick schneller & leiser machen",
       navPricing: "Open Source",
-      badge: "✓ Keine Installation · Keine Werbung · ~312 KB Einzeldatei",
+      badge: "✓ Microsoft Store signiert · Keine Werbung · ~325 KB Einzeldatei",
       heroTitle: "Schluss mit Rucklern, lauten Lüftern & vollem RAM mit einem Klick.",
       heroSub: "Herunterladen und starten: Gibt RAM ohne Spiel-Ruckler frei, beruhigt Laptop-Lüfter, prüft den Akku-Zustand und schützt Windows per optionalem 24/7-Autopilot.",
-      ctaDownload: "⬇ Kostenlos Laden — PulseWin11.exe",
+      ctaStore: "🪟 Im Microsoft Store laden (Signiert)",
+      ctaDownload: "⬇ Portable .exe laden",
       ctaSource: "🔍 Quellcode auf GitHub",
+      copyWinget: "📋 Kopieren",
+      copiedWinget: "✓ Kopiert",
       t1: "Null Telemetrie", t2: "Automatische Backups & Undo", t3: "Verifizierter GitHub-Actions-Build",
       c1Title: "🚀 Sofort-Speed ohne Ruckler", c1Body: "Bereinigt Hintergrund-RAM in Sekunden, ohne das aktive Spiel oder den Browser einzufrieren.", c1Tech: "Schutz für Vordergrundfenster & dwm/audiodg-Audio",
       c2Title: "❄️ Leise Lüfter & Akkugesundheit", c2Body: "Kein Lüfterdröhnen im Leerlauf, voller Turbo unter Last und echter Akku-Verschleißbericht.", c2Tech: "5 % C-State-Leerlauf + EPP-Profile + ACPI-Akku-Report",
@@ -820,7 +886,7 @@
       p1Name: "🌱 Kostenlos & MIT Open Source", p1Note: "Dauerhaft kostenlos & Open Source (MIT)",
       p1F1: "✓ Ein-Klick-Boost & geschützte RAM-Bereinigung", p1F2: "✓ 4 thermische Energieprofile & Akku-Diagnose",
       p1F3: "✓ 40 umkehrbare Windows-Tweaks mit JSON-Backup", p1F4: "✓ Optionaler Tray-Autopilot & DNS-Latenztest",
-      p1F5: "✓ Werbefrei, ohne Konto, ~312 KB Einzeldatei", p1Btn: "⬇ Jetzt kostenlos laden",
+      p1F5: "✓ Werbefrei, ohne Konto, ~325 KB Einzeldatei / Store MSIX", p1Btn: "⬇ Jetzt kostenlos laden",
       p2Name: "❤️ Community & Sponsoren", p2Price: "Kostenlos & MIT · GitHub Sponsors (bald verfügbar)", p2Note: "Kein Abo, keine Paywall — rein freiwillige Unterstützung",
       p2F1: "✓ Alle Funktionen für alle unter MIT freigeschaltet", p2F2: "✓ Voreinstellungen für Gaming, Streaming & Laptops",
       p2F3: "✓ Nachvollziehbare GitHub-Actions-Builds & Attest", p2F4: "✓ Freiwillige Hilfe unterstützt Pflege & Code-Signing",
@@ -844,7 +910,7 @@
       q2: "Ist PulseWin11 wirklich komplett kostenlos?",
       a2: "Ja — PulseWin11 ist zu 100 % kostenlos und MIT Open Source ohne Bezahlstufen oder Werbung, inklusive Techniker-HTML-Bericht und CLI. Freiwillige Unterstützung über GitHub Sponsors (bald verfügbar) hilft bei Pflege und Code-Signing.",
       q3: "Was tun bei einer Windows-SmartScreen-Meldung?",
-      a3: "Klicken Sie auf 'Weitere Informationen' -> 'Trotzdem ausführen'. Da Releases noch nicht digital signiert sind, erscheint dieser Standardhinweis. Prüfen Sie jederzeit den SHA-256-Hash in SHA256SUMS.txt.",
+      a3: "Installieren Sie die von Microsoft signierte Version über den Microsoft Store (9MVJS0HL1HQ6) oder 'winget install 9MVJS0HL1HQ6 --source msstore' ganz ohne SmartScreen-Warnung. Für die portable GitHub-.exe klicken Sie auf 'Weitere Informationen' -> 'Trotzdem ausführen' und prüfen SHA256SUMS.txt.",
       footerDev: "👨‍💻 Entwickelt von Hüseyin Yalçın",
       footerSource: "GitHub Open Source"
     },
@@ -852,11 +918,14 @@
       dir: "ltr",
       pageTitle: "PulseWin11 — Windows 10 y 11 más rápido, silencioso y limpio en un clic",
       navPricing: "Código Abierto",
-      badge: "✓ Sin Instalador · Sin Anuncios · ~312 KB Único Archivo",
+      badge: "✓ Firmado en Microsoft Store · Sin Anuncios · ~325 KB Archivo Único",
       heroTitle: "Elimina la lentitud, silencia el ventilador y libera RAM en un clic.",
       heroSub: "Descarga y haz clic: libera memoria sin tirones al jugar, enfría tu portátil, mide la salud de la batería y protege tu PC con Piloto Automático opcional.",
-      ctaDownload: "⬇ Descarga Gratis — PulseWin11.exe",
+      ctaStore: "🪟 Obtener en Microsoft Store (Firmado)",
+      ctaDownload: "⬇ Descargar .exe portátil",
       ctaSource: "🔍 Ver Código Abierto",
+      copyWinget: "📋 Copiar",
+      copiedWinget: "✓ Copiado",
       t1: "Cero Telemetría", t2: "Copias de Seguridad Reversibles", t3: "Compilación Verificada en GitHub",
       c1Title: "🚀 Velocidad al Instante", c1Body: "Libera memoria en segundo plano sin congelar tu juego o navegador activo.", c1Tech: "Protección de ventana activa y motor de audio dwm/audiodg",
       c2Title: "❄️ Ventiladores Silenciosos", c2Body: "Evita el ruido en reposo manteniendo todo el Turbo bajo carga y revisa el desgaste de batería.", c2Tech: "Reposo C-State 5% + perfiles EPP + informe ACPI",
@@ -868,7 +937,7 @@
       p1Name: "🌱 Gratis y Open Source (MIT)", p1Note: "Gratis para siempre y código abierto (MIT)",
       p1F1: "✓ Optimización en un clic y limpieza segura de RAM", p1F2: "✓ 4 perfiles térmicos e informe de batería",
       p1F3: "✓ 40 ajustes reversibles con respaldo JSON", p1F4: "✓ Piloto automático opcional y test de ping DNS",
-      p1F5: "✓ Sin anuncios ni cuenta · Archivo único ~312 KB", p1Btn: "⬇ Descargar Gratis",
+      p1F5: "✓ Sin anuncios ni cuenta · ~325 KB o Store MSIX", p1Btn: "⬇ Descargar Gratis",
       p2Name: "❤️ Comunidad y Patrocinio", p2Price: "Gratis y MIT · GitHub Sponsors (próximamente)", p2Note: "Sin suscripciones ni pagos obligatorios — apoyo voluntario",
       p2F1: "✓ Todas las funciones desbloqueadas bajo licencia MIT", p2F2: "✓ Reglas predefinidas para juegos, streaming y portátiles",
       p2F3: "✓ Compilaciones verificables y transparencia total en GitHub", p2F4: "✓ El apoyo voluntario financia mantenimiento y firma digital",
@@ -892,7 +961,7 @@
       q2: "¿Es PulseWin11 totalmente gratuito? ¿Cómo se mantiene el proyecto?",
       a2: "Sí — es 100% gratis y de código abierto (MIT) para siempre, sin muros de pago ni ediciones comerciales; incluye informes técnicos HTML y CLI. El apoyo voluntario mediante GitHub Sponsors (próximamente) ayudará a financiar el mantenimiento y la firma digital.",
       q3: "¿Qué hago si aparece la alerta de Windows SmartScreen?",
-      a3: "Haz clic en 'Más información' -> 'Ejecutar de todas formas'. Los binarios aún no están firmados digitalmente; puedes verificar el hash SHA-256 con SHA256SUMS.txt.",
+      a3: "Instala la versión oficial firmada desde Microsoft Store (9MVJS0HL1HQ6) o 'winget install 9MVJS0HL1HQ6 --source msstore' sin avisos de SmartScreen. Para el .exe portátil de GitHub, haz clic en 'Más información' -> 'Ejecutar de todas formas' y verifica SHA256SUMS.txt.",
       footerDev: "👨‍💻 Desarrollado por Hüseyin Yalçın",
       footerSource: "Código Abierto en GitHub"
     },
@@ -900,11 +969,14 @@
       dir: "ltr",
       pageTitle: "PulseWin11 — Rendez Windows 10 & 11 plus rapide et silencieux en un clic",
       navPricing: "Open Source",
-      badge: "✓ Sans Installation · Sans Pub · Fichier Unique ~312 Ko",
+      badge: "✓ Signé Microsoft Store · Sans Pub · Fichier Unique ~325 Ko",
       heroTitle: "Fini les lenteurs, le ventilateur bruyant et la RAM saturée en un clic.",
       heroSub: "Téléchargez et cliquez : libérez la RAM sans saccades, refroidissez votre portable, testez la batterie et laissez le Pilote Automatique optionnel veiller.",
-      ctaDownload: "⬇ Télécharger — PulseWin11.exe",
+      ctaStore: "🪟 Obtenir sur Microsoft Store (Signé)",
+      ctaDownload: "⬇ Télécharger .exe portable",
       ctaSource: "🔍 Voir le Code Open-Source",
+      copyWinget: "📋 Copier",
+      copiedWinget: "✓ Copié",
       t1: "Zéro Télémétrie", t2: "Sauvegardes Réversibles", t3: "Compilation Vérifiée GitHub Actions",
       c1Title: "🚀 Rapidité Sans Saccade", c1Body: "Libère la mémoire d'arrière-plan en quelques secondes sans figer votre jeu ou navigateur actif.", c1Tech: "Protection fenêtre active et audio dwm/audiodg",
       c2Title: "❄️ Ventilateur Discret & Batterie", c2Body: "Coupe le bruit au repos tout en gardant le Turbo en charge et mesure l'usure batterie.", c2Tech: "Veille C-State 5% + profils EPP + rapport ACPI",
@@ -916,7 +988,7 @@
       p1Name: "🌱 Gratuit & Open Source (MIT)", p1Note: "Gratuit à vie & open source (MIT)",
       p1F1: "✓ Boost en un clic & nettoyage RAM sécurisé", p1F2: "✓ 4 profils thermiques & diagnostic batterie",
       p1F3: "✓ 40 réglages réversibles avec sauvegarde JSON", p1F4: "✓ Autopilote optionnel & benchmark DNS",
-      p1F5: "✓ Sans pub, sans compte, ~312 Ko", p1Btn: "⬇ Télécharger Gratuitement",
+      p1F5: "✓ Sans pub, sans compte, ~325 Ko ou Store MSIX", p1Btn: "⬇ Télécharger Gratuitement",
       p2Name: "❤️ Communauté & Sponsors", p2Price: "Gratuit & MIT · GitHub Sponsors (bientôt)", p2Note: "Aucun abonnement, aucun mur payant — soutien volontaire",
       p2F1: "✓ Toutes les fonctionnalités ouvertes sous licence MIT", p2F2: "✓ Préréglages pour jeux, streaming & PC portables",
       p2F3: "✓ Builds vérifiables et provenance GitHub Actions", p2F4: "✓ Le soutien volontaire finance maintenance & signature",
@@ -940,7 +1012,7 @@
       q2: "PulseWin11 est-il entièrement gratuit ?",
       a2: "Oui — PulseWin11 est 100 % gratuit et open-source (MIT) à vie, sans version payante ni publicité, rapports techniciens HTML et CLI inclus. Le soutien volontaire via GitHub Sponsors (bientôt disponible) aide à financer la maintenance et la signature de code.",
       q3: "Que faire si Windows SmartScreen affiche un avertissement ?",
-      a3: "Cliquez sur 'Informations complémentaires' -> 'Exécuter quand même'. Comme le binaire n'est pas encore signé numériquement, cet avertissement est normal ; vérifiez le SHA-256 via SHA256SUMS.txt.",
+      a3: "Installez la version signée par Microsoft via le Microsoft Store (9MVJS0HL1HQ6) ou 'winget install 9MVJS0HL1HQ6 --source msstore' sans aucune alerte SmartScreen. Pour le .exe portable GitHub, cliquez sur 'Informations complémentaires' -> 'Exécuter quand même' et vérifiez SHA256SUMS.txt.",
       footerDev: "👨‍💻 Développé par Hüseyin Yalçın",
       footerSource: "Code Source GitHub"
     },
@@ -948,11 +1020,14 @@
       dir: "ltr",
       pageTitle: "PulseWin11 — Ускорьте и сделайте тише Windows 10 и 11 в один клик",
       navPricing: "Open Source",
-      badge: "✓ Без установки · Без рекламы · Один файл ~312 КБ",
+      badge: "✓ Подписано в Microsoft Store · Без рекламы · ~325 КБ",
       heroTitle: "Уберите тормоза, шум кулера и нехватку ОЗУ в один клик.",
       heroSub: "Скачайте и запустите: очищает ОЗУ без фризов в играх, охлаждает ноутбук, проверяет износ батареи и поддерживает скорость ПК с опциональным автопилотом 24/7.",
-      ctaDownload: "⬇ Скачать бесплатно — PulseWin11.exe",
+      ctaStore: "🪟 Скачать в Microsoft Store (С подписью)",
+      ctaDownload: "⬇ Портативный .exe — Скачать",
       ctaSource: "🔍 Открытый исходный код",
+      copyWinget: "📋 Копировать",
+      copiedWinget: "✓ Скопировано",
       t1: "Ноль телеметрии", t2: "Резервные копии и откат", t3: "Сборка проверена в GitHub Actions",
       c1Title: "🚀 Мгновенное ускорение", c1Body: "Очищает фоновую память за секунды, не замораживая активную игру или браузер.", c1Tech: "Защита активного окна и звука dwm/audiodg",
       c2Title: "❄️ Тихий кулер и батарея", c2Body: "Снижает шум в простое при сохранении Turbo под нагрузкой и измеряет износ аккумулятора.", c2Tech: "Режим C-State 5% + профили EPP + отчёт ACPI",
@@ -964,7 +1039,7 @@
       p1Name: "🌱 Бесплатно и Open Source (MIT)", p1Note: "Бесплатно навсегда · Лицензия MIT",
       p1F1: "✓ Ускорение в один клик и безопасная очистка ОЗУ", p1F2: "✓ 4 профиля питания и отчёт о батарее",
       p1F3: "✓ 40 обратимых настроек Windows с JSON-бэкапом", p1F4: "✓ Опциональный автопилот и тест DNS",
-      p1F5: "✓ Без рекламы и аккаунта · ~312 КБ", p1Btn: "⬇ Скачать бесплатно",
+      p1F5: "✓ Без рекламы и аккаунта · ~325 КБ или Store MSIX", p1Btn: "⬇ Скачать бесплатно",
       p2Name: "❤️ Сообщество и спонсорство", p2Price: "Бесплатно и MIT · GitHub Sponsors (скоро)", p2Note: "Без подписок и ограничений — только добровольная поддержка",
       p2F1: "✓ Все функции открыты для всех по лицензии MIT", p2F2: "✓ Готовые пресеты для игр, стримов и ноутбуков",
       p2F3: "✓ Прозрачная сборка и подтверждение в GitHub Actions", p2F4: "✓ Добровольная помощь поддерживает проект и подпись кода",
@@ -988,7 +1063,7 @@
       q2: "PulseWin11 полностью бесплатен? Как поддерживается проект?",
       a2: "Да — PulseWin11 на 100% бесплатен и открыт (MIT) навсегда, без платных версий и рекламы, включая HTML-отчёты и CLI. Добровольная поддержка через GitHub Sponsors (скоро) поможет оплачивать развитие и цифровую подпись кода.",
       q3: "Что делать при предупреждении Windows SmartScreen?",
-      a3: "Нажмите «Подробнее» -> «Выполнить в любом случае». Бинарный файл пока без коммерческой подписи; проверьте SHA-256 через SHA256SUMS.txt.",
+      a3: "Установите официальную версию с подписью Microsoft из Microsoft Store (9MVJS0HL1HQ6) или через 'winget install 9MVJS0HL1HQ6 --source msstore' без предупреждений SmartScreen. Для портативного .exe с GitHub нажмите «Подробнее» -> «Выполнить в любом случае» и сверьте SHA256SUMS.txt.",
       footerDev: "👨‍💻 Разработчик: Hüseyin Yalçın",
       footerSource: "Исходный код на GitHub"
     },
@@ -996,11 +1071,14 @@
       dir: "ltr",
       pageTitle: "PulseWin11 — 一键让 Windows 10/11 更流畅、更安静、更清爽",
       navPricing: "开源免费",
-      badge: "✓ 免安装 · 无广告 · 仅 ~312 KB 单文件",
+      badge: "✓ 微软商店官方签名 · 无广告 · 仅 ~325 KB 单文件",
       heroTitle: "一键告别卡顿、风扇狂转与内存爆满。",
       heroSub: "下载即用：不卡前台游戏秒清后台内存，解决笔记本发烫噪音，检测电池寿命损耗，支持可选 7x24 自动巡航守护系统流畅。",
-      ctaDownload: "⬇ 免费下载 — PulseWin11.exe",
+      ctaStore: "🪟 前往 Microsoft Store 获取（官方签名）",
+      ctaDownload: "⬇ 便携版 .exe 免费下载",
       ctaSource: "🔍 查看 GitHub 开源代码",
+      copyWinget: "📋 复制",
+      copiedWinget: "✓ 已复制",
       t1: "零遥测数据收集", t2: "修改前自动快照可回滚", t3: "GitHub Actions 透明构建验证",
       c1Title: "🚀 不卡前台极速释放", c1Body: "秒级清理臃肿后台内存，绝不冻结当前正在运行的游戏或浏览器。", c1Tech: "保护前台窗口与 dwm/audiodg 音频引擎",
       c2Title: "❄️ 静音降噪与电池体检", c2Body: "待机时不再狂转风扇，高负载满血 Turbo；一键查看电池真实损耗。", c2Tech: "5% C-State 休眠 + EPP 温控配置 + ACPI 电池报告",
@@ -1012,7 +1090,7 @@
       p1Name: "🌱 免费版 & MIT 开源", p1Note: "永久免费 & MIT 开源协议",
       p1F1: "✓ 一键加速 & 前台保护内存清理", p1F2: "✓ 4 套温控电源方案 & 电池损耗报告",
       p1F3: "✓ 40 项可回滚系统优化（JSON 备份）", p1F4: "✓ 可选托盘自动巡航 & DNS 测速",
-      p1F5: "✓ 无广告免注册 · ~312 KB 单文件", p1Btn: "⬇ 立即免费下载",
+      p1F5: "✓ 无广告免注册 · ~325 KB 单文件 / Store MSIX", p1Btn: "⬇ 立即免费下载",
       p2Name: "❤️ 社区支持与赞助", p2Price: "免费 & MIT · GitHub Sponsors（即将开通）", p2Note: "无订阅、无付费门槛 — 完全自愿支持",
       p2F1: "✓ MIT 协议下所有功能向所有人开放", p2F2: "✓ 游戏、直播与笔记本静音预设规则",
       p2F3: "✓ GitHub Actions 透明构建与证明验证", p2F4: "✓ 自愿赞助用于支持长期维护与代码签名",
@@ -1036,7 +1114,7 @@
       q2: "PulseWin11 完全免费吗？项目如何维持？",
       a2: "是的 — PulseWin11 永久 100% 免费且 MIT 开源，没有任何付费版本或广告，技术员 HTML 报告和 CLI 也全部包含。即将开通的 GitHub Sponsors 自愿赞助将用于协助项目维护与代码签名。",
       q3: "首次打开出现 Windows SmartScreen 提示怎么办？",
-      a3: "点击“更多信息” -> “仍要运行”。由于发布文件尚未购买商业数字签名，系统会显示常规提示；你随时可以用 SHA256SUMS.txt 校验哈希。",
+      a3: "通过 Microsoft Store（9MVJS0HL1HQ6）或执行 'winget install 9MVJS0HL1HQ6 --source msstore' 安装微软官方签名版本，完全不会触发 SmartScreen 警告。如使用 GitHub 便携版 .exe，请点击“更多信息” -> “仍要运行”并核对 SHA256SUMS.txt。",
       footerDev: "👨‍💻 由 Hüseyin Yalçın 开发",
       footerSource: "GitHub 开源仓库"
     },
@@ -1044,11 +1122,14 @@
       dir: "ltr",
       pageTitle: "PulseWin11 — Windows 10 / 11 をワンクリックで軽快・静音・クリーンに",
       navPricing: "オープンソース",
-      badge: "✓ インストール不要 · 広告なし · 約312 KB 単一ファイル",
+      badge: "✓ Microsoft Store 署名済み · 広告なし · 約 325 KB 単一ファイル",
       heroTitle: "重い・うるさい Windows をワンクリックで軽快に。",
       heroSub: "ダウンロードして実行するだけ。ゲームを止めずにメモリ解放、ノートPCのファン静音化、バッテリー診断、任意の24時間オートパイロットで快適に保ちます。",
-      ctaDownload: "⬇ 無料ダウンロード — PulseWin11.exe",
+      ctaStore: "🪟 Microsoft Store で入手（署名済み）",
+      ctaDownload: "⬇ ポータブル .exe をダウンロード",
       ctaSource: "🔍 オープンソースを見る",
+      copyWinget: "📋 コピー",
+      copiedWinget: "✓ コピー済み",
       t1: "テレメトリ完全ゼロ", t2: "変更前の自動バックアップ＆復元", t3: "GitHub Actions 検証済みビルド",
       c1Title: "🚀 カクつかない高速メモリ解放", c1Body: "実行中のゲームやブラウザを止めずに、バックグラウンドの不要メモリだけを数秒で解放します。", c1Tech: "アクティブウィンドウ + dwm/audiodg 音声保護",
       c2Title: "❄️ ファン静音化＆バッテリー診断", c2Body: "アイドル時のファン騒音を抑えつつ負荷時はフル Turbo を維持し、バッテリー劣化率も測定します。", c2Tech: "5% C-State 休止 + EPP プロファイル + ACPI 診断",
@@ -1060,7 +1141,7 @@
       p1Name: "🌱 無料 & MIT オープンソース", p1Note: "永久無料 · MIT オープンソース",
       p1F1: "✓ ワンクリック高速化＆安全メモリ解放", p1F2: "✓ 4 種類の電源プロファイル＆バッテリー診断",
       p1F3: "✓ JSON バックアップ付き 40 項目の復元可能設定", p1F4: "✓ 任意オートパイロット＆DNS レイテンシ計測",
-      p1F5: "✓ 広告なし・登録不要・約 312 KB 単一 .exe", p1Btn: "⬇ 今すぐ無料ダウンロード",
+      p1F5: "✓ 広告なし・登録不要・約 325 KB 単一 .exe / Store MSIX", p1Btn: "⬇ 今すぐ無料ダウンロード",
       p2Name: "❤️ コミュニティ & スポンサー", p2Price: "無料 & MIT · GitHub Sponsors（準備中）", p2Note: "サブスクリプションや課金壁なし — 完全任意の支援",
       p2F1: "✓ MIT ライセンスですべての機能を全員に開放", p2F2: "✓ ゲーム・配信・ノート PC 向けのスマート設定",
       p2F3: "✓ 透明な GitHub Actions ビルドと証明", p2F4: "✓ 任意の支援は開発維持とコード署名に活用",
@@ -1084,7 +1165,7 @@
       q2: "PulseWin11 は本当に完全無料ですか？",
       a2: "はい — PulseWin11 は永久に 100% 無料の MIT オープンソースであり、有料版や広告は一切なく、技術者向け HTML レポートや CLI も含まれます。GitHub Sponsors（準備中）による任意の支援は開発維持やコード署名に役立てられます。",
       q3: "初回起動時に Windows SmartScreen の警告が出たら？",
-      a3: "「詳細情報」→「実行」をクリックしてください。まだ商用コード署名がないため標準の警告が表示されます。SHA256SUMS.txt でハッシュを検証できます。",
+      a3: "SmartScreen の警告なしで導入するには Microsoft Store（9MVJS0HL1HQ6）または 'winget install 9MVJS0HL1HQ6 --source msstore' から公式署名版をインストールしてください。GitHub のポータブル .exe は「詳細情報」→「実行」を選び SHA256SUMS.txt で照合できます。",
       footerDev: "👨‍💻 開発者: Hüseyin Yalçın",
       footerSource: "GitHub オープンソース"
     }
@@ -1092,9 +1173,13 @@
 
   const sel = document.getElementById("langSelect");
   const compTable = document.getElementById("compTable");
+  const copyWingetBtn = document.getElementById("copyWingetBtn");
+  const wingetCmd = document.getElementById("wingetCmd");
+  let activeLang = "en";
 
   function applyLang(code) {
     const resolved = I18N[code] ? code : "en";
+    activeLang = resolved;
     const pack = I18N[resolved];
     document.documentElement.lang = resolved;
     document.documentElement.dir = pack.dir;
@@ -1107,6 +1192,20 @@
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const k = el.getAttribute("data-i18n");
       if (pack[k]) el.textContent = pack[k];
+    });
+  }
+
+  if (copyWingetBtn && wingetCmd) {
+    copyWingetBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(wingetCmd.textContent.trim());
+        const pack = I18N[activeLang] || I18N.en;
+        copyWingetBtn.textContent = pack.copiedWinget || "✓ Copied";
+        setTimeout(() => {
+          const cur = I18N[activeLang] || I18N.en;
+          copyWingetBtn.textContent = cur.copyWinget || "📋 Copy";
+        }, 1800);
+      } catch (_) {}
     });
   }
 

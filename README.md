@@ -4,13 +4,14 @@
 
 # ⚡ PulseWin11
 
-**Make Windows 10 & 11 faster, quieter, and cleaner in one click — a single ~312 KB open-source `.exe` with zero installer, zero telemetry, and full undo snapshots.**
+**Make Windows 10 & 11 faster, quieter, and cleaner in one click — a single ~325 KB open-source `.exe` (or Microsoft-signed Store MSIX) with zero telemetry and full undo snapshots.**
 
+[![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-9MVJS0HL1HQ6-0078D4?logo=microsoft&logoColor=white)](https://apps.microsoft.com/detail/9MVJS0HL1HQ6)
 [![Build](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml/badge.svg)](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/huseyinyalciinn/pulsewin11)](https://github.com/huseyinyalciinn/pulsewin11/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[**⬇️ Download PulseWin11.exe (Latest Stable)**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🎬 60s YouTube Demo**](https://youtu.be/2fhcsi9lLJ8) · [**🌐 Official Website**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 All Releases**](https://github.com/huseyinyalciinn/pulsewin11/releases) · [**📋 Changelog**](CHANGELOG.md)
+[**🪟 Get from Microsoft Store (Signed, SmartScreen-free)**](https://apps.microsoft.com/detail/9MVJS0HL1HQ6) · [**⬇️ Download Portable `.exe`**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🎬 60s YouTube Demo**](https://youtu.be/2fhcsi9lLJ8) · [**🌐 Official Website**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 All Releases**](https://github.com/huseyinyalciinn/pulsewin11/releases) · [**📋 Changelog**](CHANGELOG.md)
 
 </div>
 
@@ -68,7 +69,11 @@ Use the built-in **Create Restore Point** button before making major changes.
 
 ### Verify your download
 
-Releases are compiled from source on GitHub Actions. Binaries are **not digitally code-signed yet**, so Windows SmartScreen shows a warning on first run.
+- **Microsoft Store (`9MVJS0HL1HQ6`) & WinGet:** Distributed as an official MSIX signed by Microsoft (zero SmartScreen warning):
+  ```powershell
+  winget install 9MVJS0HL1HQ6 --source msstore
+  ```
+- **Portable GitHub `.exe`:** Compiled transparently from source on GitHub Actions. Portable `.exe` releases are not individually code-signed yet, so Windows SmartScreen may show a warning on first run.
 
 ```powershell
 # Compare SHA-256 against SHA256SUMS.txt on the release page
@@ -82,7 +87,12 @@ Details: [SECURITY.md](SECURITY.md) · **VirusTotal (`v2.4.2`):** [66/67 clean](
 
 ## Quick start & CLI
 
-Just run `PulseWin11.exe`. Operations that modify HKLM registry keys, services, or DNS will prompt to relaunch as administrator.
+Install from the **[Microsoft Store](https://apps.microsoft.com/detail/9MVJS0HL1HQ6)** (Microsoft-signed, automatic updates) via WinGet, or run the portable `PulseWin11.exe` directly. Operations that modify HKLM registry keys, services, or DNS will prompt to relaunch as administrator.
+
+```powershell
+# Official Microsoft Store install via WinGet (signed, no SmartScreen warning)
+winget install 9MVJS0HL1HQ6 --source msstore
+```
 
 ```text
 PulseWin11.exe                Open the main window

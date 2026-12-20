@@ -3,7 +3,7 @@
 > **Official Microsoft Store Identity (Provisioned 2026-12-19 — `$0` Individual Account):**
 > - **Store ID:** `9MVJS0HL1HQ6` · **URL:** `https://apps.microsoft.com/detail/9MVJS0HL1HQ6`
 > - **Store Protocol:** `ms-windows-store://pdp/?productid=9MVJS0HL1HQ6`
-> - **WinGet Store Install (once live):** `winget install 9MVJS0HL1HQ6 --source msstore`
+> - **WinGet Store Install (LIVE ✅):** `winget install 9MVJS0HL1HQ6 --source msstore`
 > - **`Package/Identity/Name`:** `HuseyinDev.PulseWin11`
 > - **`Package/Identity/Publisher`:** `CN=8BBAD36F-67B2-4421-AC39-94E1AFC017D7`
 > - **`Package/Properties/PublisherDisplayName`:** `HuseyinDev`
@@ -37,5 +37,5 @@
 ## 3. Full Partner Center Feature Roadmap
 - **Package Flights & Customer Groups:** Canary ring testing before 100% staged rollout.
 - **Analytics & Health:** Zero-telemetry acquisition funnels, install success rates, and OS-level crash/hang stack traces without adding telemetry code to `PulseWin11.exe`.
-- **Store Badges & `winget --source msstore`:** Official Microsoft Store badge on `README.md` & `docs/index.html` once live.
-- **Optional Future Add-ons (`Windows.Services.Store`) & Promo Codes:** Optional `$4.99` Supporter / Technician Preset Pack add-on keeping base app 100% free MIT.
+- **Store Badges & `winget --source msstore`:** Official Microsoft Store badge (`9MVJS0HL1HQ6`) and `winget install 9MVJS0HL1HQ6 --source msstore` published across `README.md`, 8 localized READMEs, and `docs/index.html`.
+- **100% Free & MIT Open Source Policy (SignPath Compatible):** PulseWin11 remains 100% free and MIT open source forever with zero paywalls, paid add-ons, or locked features. Project sustainability is supported exclusively through voluntary community sponsorship (GitHub Sponsors).

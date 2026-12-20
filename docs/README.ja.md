@@ -4,12 +4,13 @@
 
 # ⚡ PulseWin11
 
-**Windows 10 / 11 をワンクリックで軽快・静音・クリーンに — インストール不要・テレメトリゼロ・復元スナップショット付きの約 305 KB 単一オープンソース `.exe`。**
+**Windows 10 / 11 をワンクリックで軽快・静音・クリーンに — テレメトリゼロ・復元スナップショット付きの約 325 KB 単一オープンソース `.exe`（または Microsoft Store 署名済みパッケージ）。**
 
+[![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-9MVJS0HL1HQ6-0078D4?logo=microsoft&logoColor=white)](https://apps.microsoft.com/detail/9MVJS0HL1HQ6)
 [![Build](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml/badge.svg)](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../LICENSE)
 
-[**⬇️ PulseWin11.exe をダウンロード**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🌐 公式サイト**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 全リリース**](https://github.com/huseyinyalciinn/pulsewin11/releases)
+[**🪟 Microsoft Store で入手**](https://apps.microsoft.com/detail/9MVJS0HL1HQ6) · [**⬇️ PulseWin11.exe をダウンロード**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🌐 公式サイト**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 全リリース**](https://github.com/huseyinyalciinn/pulsewin11/releases)
 
 </div>
 
@@ -34,7 +35,10 @@
 - **外部依存ゼロ:** Windows 標準の C# コンパイラ（`.\build.ps1`）だけでソースからビルド可能です。
 
 ```powershell
-# リリースページの SHA256SUMS.txt と照合
+# WinGet 経由で Microsoft Store 公式署名版をインストール（SmartScreen 警告なし）
+winget install 9MVJS0HL1HQ6 --source msstore
+
+# リリースページの SHA256SUMS.txt とポータブル .exe を照合
 Get-FileHash .\PulseWin11.exe -Algorithm SHA256
 ```
 

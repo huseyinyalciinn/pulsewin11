@@ -4,9 +4,16 @@
 
 # ⚡ PulseWin11
 
-**Make Windows 10 & 11 faster, quieter, and cleaner in one click — a single ~305 KB open-source `.exe` with zero installer, zero telemetry, and full undo snapshots.**
+**Make Windows 10 & 11 faster, quieter, and cleaner in one click — a single ~325 KB open-source `.exe` (or Microsoft-signed Store MSIX) with zero telemetry and full undo snapshots.**
 
-[**⬇️ Download PulseWin11.exe**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🌐 Official Website**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📖 Main English README**](../README.md) · [**📦 All Releases**](https://github.com/huseyinyalciinn/pulsewin11/releases)
+[![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-9MVJS0HL1HQ6-0078D4?logo=microsoft&logoColor=white)](https://apps.microsoft.com/detail/9MVJS0HL1HQ6)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../LICENSE)
+
+[**🪟 Get from Microsoft Store**](https://apps.microsoft.com/detail/9MVJS0HL1HQ6) · [**⬇️ Download PulseWin11.exe**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🌐 Official Website**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📖 Main English README**](../README.md) · [**📦 All Releases**](https://github.com/huseyinyalciinn/pulsewin11/releases)
+
+```powershell
+winget install 9MVJS0HL1HQ6 --source msstore
+```
 
 </div>
 

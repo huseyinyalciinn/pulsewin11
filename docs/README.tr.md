@@ -4,13 +4,14 @@
 
 # ⚡ PulseWin11
 
-**Kasan, ısınan ve şişen Windows 10/11'i tek tıkla rahatlatın — kurulumsuz, telemetrisiz, tam geri alma yedekli ~305 KB tek açık kaynak `.exe`.**
+**Kasan, ısınan ve şişen Windows 10/11'i tek tıkla rahatlatın — telemetrisiz, tam geri alma yedekli ~325 KB tek açık kaynak `.exe` veya Microsoft imzalı Store paketi.**
 
+[![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-9MVJS0HL1HQ6-0078D4?logo=microsoft&logoColor=white)](https://apps.microsoft.com/detail/9MVJS0HL1HQ6?hl=tr-TR&gl=TR)
 [![Build](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml/badge.svg)](https://github.com/huseyinyalciinn/pulsewin11/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/huseyinyalciinn/pulsewin11)](https://github.com/huseyinyalciinn/pulsewin11/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../LICENSE)
 
-[**⬇️ PulseWin11.exe İndir (Son Kararlı Sürüm)**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🎬 60 sn YouTube Demo**](https://youtu.be/2fhcsi9lLJ8) · [**🌐 Resmi Web Sitesi**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 Tüm Sürümler**](https://github.com/huseyinyalciinn/pulsewin11/releases) · [**📋 Değişiklik Günlüğü**](../CHANGELOG.md)
+[**🪟 Microsoft Store'dan İndir (İmzalı, SmartScreen Uyarısız)**](https://apps.microsoft.com/detail/9MVJS0HL1HQ6?hl=tr-TR&gl=TR) · [**⬇️ Taşınabilir `.exe` İndir**](https://github.com/huseyinyalciinn/pulsewin11/releases/latest/download/PulseWin11.exe) · [**🎬 60 sn YouTube Demo**](https://youtu.be/2fhcsi9lLJ8) · [**🌐 Resmi Web Sitesi**](https://huseyinyalciinn.github.io/pulsewin11/) · [**📦 Tüm Sürümler**](https://github.com/huseyinyalciinn/pulsewin11/releases) · [**📋 Değişiklik Günlüğü**](../CHANGELOG.md)
 
 </div>
 
@@ -53,7 +54,11 @@
 
 ### İndirdiğiniz dosyayı doğrulama
 
-Sürümler GitHub Actions üzerinde kaynak koddan derlenir. Dosyalar **henüz dijital olarak imzalanmıyor**; bu yüzden Windows SmartScreen ilk çalıştırmada uyarı gösterir.
+- **Microsoft Store (`9MVJS0HL1HQ6`) & WinGet:** Microsoft tarafından imzalanmış resmi MSIX paketidir; SmartScreen uyarısı olmadan kurulur:
+  ```powershell
+  winget install 9MVJS0HL1HQ6 --source msstore
+  ```
+- **Taşınabilir GitHub `.exe`:** Sürümler GitHub Actions üzerinde kaynak koddan şeffaf olarak derlenir. Taşınabilir `.exe` dosyası henüz bağımsız kod imzası taşımadığı için Windows SmartScreen ilk çalıştırmada uyarı gösterebilir.
 
 ```powershell
 # SHA-256 değerini sürüm sayfasındaki SHA256SUMS.txt ile karşılaştırın

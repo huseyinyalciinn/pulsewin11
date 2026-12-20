@@ -52,7 +52,35 @@ namespace PulseWin11
         private bool _windowInactive = false;
         private ComboBox _cmbLang;
         private Button _btnHideTray;
+        private TextBlock _lblBrandSub;
+        private TextBlock _lblDevCredit;
         private TextBlock _footerStatus;
+        private bool _showcaseReadOnly = false;
+
+        internal bool HasHealthReportReady { get { return _cachedHealthReport != null; } }
+        internal bool HasTopRamRowsReady { get { return _ramTopProcsGrid != null && _ramTopProcsGrid.Items.Count > 0; } }
+        internal void EnableShowcaseReadOnlyMode(string langOverride)
+        {
+            _showcaseReadOnly = true;
+            if (!string.IsNullOrEmpty(langOverride))
+            {
+                Loc.SetLanguage(langOverride);
+                if (_cmbLang != null)
+                {
+                    for (int i = 0; i < _cmbLang.Items.Count; i++)
+                    {
+                        LangOption opt = _cmbLang.Items[i] as LangOption;
+                        if (opt != null && string.Equals(opt.Code, langOverride, StringComparison.OrdinalIgnoreCase))
+                        {
+                            _cmbLang.SelectedIndex = i;
+                            break;
+                        }
+                    }
+                }
+            }
+            RebuildNavLabels();
+            SwitchTab(0);
+        }
 
         // Navigation
         private readonly List<Button> _navButtons = new List<Button>();
@@ -79,7 +107,7 @@ namespace PulseWin11
 
         public MainWindow(bool startHiddenInTray)
         {
-            Title = "PulseWin11 " + SystemExtraTools.AppVersionShort + " (KIZILELMA Global) — 8-Language Autonomous PC Booster & Guard";
+            Title = "PulseWin11 " + SystemExtraTools.AppVersionTag + " — Open-Source Windows System & Thermal Shield";
             Width = Math.Min(1320, Math.Max(960, SystemParameters.WorkArea.Width - 40));
             Height = Math.Min(850, Math.Max(580, SystemParameters.WorkArea.Height - 40));
             MinWidth = 960;
@@ -426,17 +454,19 @@ namespace PulseWin11
             StackPanel brandBox = new StackPanel { Margin = new Thickness(8, 0, 8, 10) };
             brandBox.Children.Add(new TextBlock
             {
-                Text = "⚡ PulseWin11 · KIZILELMA",
-                FontSize = 16.5,
+                Text = "⚡ PulseWin11",
+                FontSize = 17,
                 FontWeight = FontWeights.Bold,
                 Foreground = UiTheme.AccentCyan
             });
-            brandBox.Children.Add(new TextBlock
+            _lblBrandSub = new TextBlock
             {
-                Text = "Otonom Sistem & Termal Kalkan " + SystemExtraTools.AppVersionShort,
+                Text = Loc.T("Sistem & Termal Kalkan " + SystemExtraTools.AppVersionTag,
+                             "System & Thermal Shield " + SystemExtraTools.AppVersionTag),
                 FontSize = 11,
                 Foreground = UiTheme.TextMuted
-            });
+            };
+            brandBox.Children.Add(_lblBrandSub);
             DockPanel.SetDock(brandBox, Dock.Top);
             sideDock.Children.Add(brandBox);
 
@@ -501,7 +531,7 @@ namespace PulseWin11
                 Padding = new Thickness(16, 7, 16, 7)
             };
             DockPanel footerDock = new DockPanel();
-            TextBlock devCredit = new TextBlock
+            _lblDevCredit = new TextBlock
             {
                 Text = Loc.T("Hüseyin Yalçın tarafından geliştirildi  ·  İletişim: x.com/Huseyinyallcin",
                              "Developed by Hüseyin Yalçın  ·  Contact: x.com/Huseyinyallcin"),
@@ -511,17 +541,17 @@ namespace PulseWin11
                 Cursor = System.Windows.Input.Cursors.Hand,
                 Margin = new Thickness(16, 0, 0, 0)
             };
-            devCredit.MouseLeftButtonUp += delegate
+            _lblDevCredit.MouseLeftButtonUp += delegate
             {
                 try { Process.Start(new ProcessStartInfo { FileName = "https://x.com/Huseyinyallcin", UseShellExecute = true }); } catch { }
             };
-            DockPanel.SetDock(devCredit, Dock.Right);
-            footerDock.Children.Add(devCredit);
+            DockPanel.SetDock(_lblDevCredit, Dock.Right);
+            footerDock.Children.Add(_lblDevCredit);
 
             _footerStatus = new TextBlock
             {
-                Text = Loc.T("Hazır — KIZILELMA Otonom Otopilot aktif, tüm değişiklikler JSON yedeğiyle %100 geri alınabilir.",
-                             "Ready — KIZILELMA Autonomous Autopilot active; all changes are 100% reversible via JSON snapshots."),
+                Text = Loc.T("Hazır — Tüm değişiklikler yerel JSON yedeğiyle %100 geri alınabilir.",
+                             "Ready — All changes are 100% reversible via local JSON snapshots."),
                 FontSize = 12,
                 Foreground = UiTheme.TextMuted
             };
@@ -612,8 +642,18 @@ namespace PulseWin11
 
             if (_btnHideTray != null) _btnHideTray.Content = Loc.K("btn_tray");
             if (_btnUpdateCheck != null) _btnUpdateCheck.Content = Loc.K("btn_update");
+            if (_lblBrandSub != null)
+            {
+                _lblBrandSub.Text = Loc.T("Sistem & Termal Kalkan " + SystemExtraTools.AppVersionTag,
+                                          "System & Thermal Shield " + SystemExtraTools.AppVersionTag);
+            }
+            if (_lblDevCredit != null)
+            {
+                _lblDevCredit.Text = Loc.T("Hüseyin Yalçın tarafından geliştirildi  ·  İletişim: x.com/Huseyinyallcin",
+                                           "Developed by Hüseyin Yalçın  ·  Contact: x.com/Huseyinyallcin");
+            }
 
-            bool ap = AutopilotAndAuditEngine.AutopilotMasterEnabled;
+            bool ap = !_showcaseReadOnly && AutopilotAndAuditEngine.AutopilotMasterEnabled;
             if (_btnAutopilotPill != null)
             {
                 _btnAutopilotPill.Content = ap ? Loc.K("autopilot_on") : Loc.K("autopilot_off");
@@ -733,7 +773,7 @@ namespace PulseWin11
 
             // Evaluate Autonomous Rules every 4 ticks (~6 seconds) on background thread
             _autopilotTickCounter++;
-            if (_autopilotTickCounter % 4 == 0 && AutopilotAndAuditEngine.AutopilotMasterEnabled)
+            if (!_showcaseReadOnly && _autopilotTickCounter % 4 == 0 && AutopilotAndAuditEngine.AutopilotMasterEnabled)
             {
                 HardwareSnapshot snapCopy = snap;
                 Task.Run(delegate
@@ -2912,7 +2952,8 @@ namespace PulseWin11
             if (flag == "--capture-showcase")
             {
                 string outDir = args.Length > 1 ? args[1] : StorageManager.BaseDir;
-                return RunShowcaseCapture(outDir);
+                string langOverride = args.Length > 2 ? args[2] : null;
+                return RunShowcaseCapture(outDir, langOverride);
             }
             if (flag == "--version")
             {
@@ -2951,19 +2992,23 @@ namespace PulseWin11
             return 0;
         }
 
-        private static int RunShowcaseCapture(string outDir)
+        private static int RunShowcaseCapture(string outDir, string langOverride)
         {
             if (!Directory.Exists(outDir)) Directory.CreateDirectory(outDir);
-            // Seed an initial audit entry so the Audit Log looks rich & informative
-            AutopilotAndAuditEngine.AppendAuditLog("Öz-Denetim", "Otonom Sistem Sağlık Taraması", "Donanım, C-State termal durum, RAM önbelleği ve dijital imzalar doğrulandı.");
+            if (!string.IsNullOrEmpty(langOverride))
+            {
+                Loc.SetLanguage(langOverride);
+            }
 
             Application app = new Application();
             MainWindow win = new MainWindow(false);
+            win.EnableShowcaseReadOnlyMode(langOverride);
             int step = 0;
+            int waitTicks = 0;
 
             win.ContentRendered += delegate
             {
-                DispatcherTimer seqTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(950) };
+                DispatcherTimer seqTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
                 seqTimer.Tick += delegate
                 {
                     win.OnLiveTimerTickProxy();
@@ -2972,26 +3017,37 @@ namespace PulseWin11
 
                     if (step == 0)
                     {
-                        // Wait one beat for async Self-Audit to finish on Tab 0
-                        step = 1;
+                        waitTicks++;
+                        if (win.HasHealthReportReady || waitTicks >= 45)
+                        {
+                            step = 1;
+                            waitTicks = 0;
+                        }
                     }
                     else if (step == 1)
                     {
                         MainWindow.CaptureElementToPng(root, Path.Combine(outDir, "01_self_audit_dashboard.png"));
                         win.SwitchTab(1);
                         step = 2;
+                        waitTicks = 0;
                     }
                     else if (step == 2)
                     {
                         MainWindow.CaptureElementToPng(root, Path.Combine(outDir, "02_autopilot_programmable_rules.png"));
                         win.SwitchTab(2);
                         step = 3;
+                        waitTicks = 0;
                     }
                     else if (step == 3)
                     {
-                        MainWindow.CaptureElementToPng(root, Path.Combine(outDir, "03_smart_ram_guard.png"));
-                        win.SwitchTab(3);
-                        step = 4;
+                        waitTicks++;
+                        if (win.HasTopRamRowsReady || waitTicks >= 8)
+                        {
+                            MainWindow.CaptureElementToPng(root, Path.Combine(outDir, "03_smart_ram_guard.png"));
+                            win.SwitchTab(3);
+                            step = 4;
+                            waitTicks = 0;
+                        }
                     }
                     else if (step == 4)
                     {

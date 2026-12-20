@@ -10,7 +10,7 @@
   <Identity
     Name="HuseyinDev.PulseWin11"
     Publisher="CN=8BBAD36F-67B2-4421-AC39-94E1AFC017D7"
-    Version="2.4.2.0"
+    Version="2.4.3.0"
     ProcessorArchitecture="x64" />
 
   <Properties>

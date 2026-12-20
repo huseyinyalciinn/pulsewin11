@@ -3,7 +3,7 @@ param(
     [string]$IdentityName = "HuseyinDev.PulseWin11",
     [string]$Publisher = "CN=8BBAD36F-67B2-4421-AC39-94E1AFC017D7",
     [string]$PublisherDisplayName = "HuseyinDev",
-    [string]$Version = "2.4.2.0",
+    [string]$Version = "2.4.3.0",
     [ValidateSet("SystemUtility", "Standard")]
     [string]$CapabilityMode = "SystemUtility"
 )
@@ -61,7 +61,7 @@ $manifest = Get-Content (Join-Path $PSScriptRoot "AppxManifest.xml") -Raw
 $manifest = $manifest.Replace('Name="HuseyinDev.PulseWin11"', "Name=`"$IdentityName`"")
 $manifest = $manifest.Replace('Publisher="CN=8BBAD36F-67B2-4421-AC39-94E1AFC017D7"', "Publisher=`"$Publisher`"")
 $manifest = $manifest.Replace('<PublisherDisplayName>HuseyinDev</PublisherDisplayName>', "<PublisherDisplayName>$PublisherDisplayName</PublisherDisplayName>")
-$manifest = $manifest.Replace('Version="2.4.2.0"', "Version=`"$Version`"")
+$manifest = $manifest -replace '(?<=\s)Version="[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+"', "Version=`"$Version`""
 
 if ($CapabilityMode -eq "Standard") {
     $manifest = $manifest -replace '\s*<desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>', ''

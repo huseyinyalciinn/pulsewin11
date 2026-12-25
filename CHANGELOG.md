@@ -2,7 +2,7 @@
 
 Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izler. Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) kurallarına uyar.
 
-## [2.4.3] - Unreleased
+## [2.4.3] - 2026-12-25
 
 ### Eklenenler
 

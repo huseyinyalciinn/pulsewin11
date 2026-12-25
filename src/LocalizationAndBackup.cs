@@ -164,8 +164,10 @@ namespace PulseWin11
             d["btn_share"] = new string[] { "📸 Skor Kartı Paylaş", "📸 Share Score Card", "📸 مشاركة بطاقة الأداء", "📸 Score-Karte teilen", "📸 Compartir Tarjeta", "📸 Partager le score", "📸 Поделиться карточкой", "📸 生成分享卡片" };
             d["btn_tray"] = new string[] { "↘ Arka Plana Al (7/24 Korusun)", "↘ Hide to Tray (Guard 24/7)", "↘ تصغير للخلفية (حماية 24/7)", "↘ In den Hintergrund (24/7 Schutz)", "↘ Minimizar (Proteger 24/7)", "↘ Réduire (Protection 24/7)", "↘ В трей (Защита 24/7)", "↘ 最小化到托盘（全天候守护）" };
             d["btn_update"] = new string[] { "🔄 Güncelleme", "🔄 Update", "🔄 تحديث", "🔄 Update", "🔄 Actualizar", "🔄 Mise à jour", "🔄 Обновить", "🔄 检查更新" };
+            d["snow_tip_on"] = new string[] { "Kış kar efektini kapat", "Disable winter snowfall effect", "إيقاف تأثير تساقط الثلج", "Schneefall-Effekt deaktivieren", "Desactivar efecto de nieve", "Désactiver l'effet neige", "Отключить эффект снега", "关闭冬季飘雪效果" };
+            d["snow_tip_off"] = new string[] { "Kış kar efektini aç", "Enable winter snowfall effect", "تشغيل تأثير تساقط الثلج", "Schneefall-Effekt aktivieren", "Activar efecto de nieve", "Activer l'effet neige", "Включить эффект снега", "开启冬季飘雪效果" };
             d["autopilot_on"] = new string[] { "● Otopilot: AÇIK", "● Autopilot: ON", "● الطيار الآلي: مفعل", "● Autopilot: AN", "● Piloto Auto: ON", "● Pilote Auto : ACTIF", "● Автопилот: ВКЛ", "● 自动驾驶：开启" };
-            d["autopilot_off"] = new string[] { "○ Otopilot: KAPALI", "○ Autopilot: OFF", "○ الطيار الآلي: متوقف", "○ Autopilot: AUS", "○ Piloto Auto: OFF", "○ Pilote Auto : ARRÊT", "○ Автопилот: ВЫКЛ", "● 自动驾驶：关闭" };
+            d["autopilot_off"] = new string[] { "○ Otopilot: KAPALI", "○ Autopilot: OFF", "○ الطيار الآلي: متوقف", "○ Autopilot: AUS", "○ Piloto Auto: OFF", "○ Pilote Auto : ARRÊT", "○ Автопилот: ВЫКЛ", "○ 自动驾驶：关闭" };
             d["admin_yes"] = new string[] { "✓ Yönetici", "✓ Admin", "✓ مسؤول", "✓ Admin", "✓ Admin", "✓ Admin", "✓ Админ", "✓ 管理员" };
             d["admin_no"] = new string[] { "▲ Yönetici Başlat", "▲ Run Admin", "▲ تشغيل كمسؤول", "▲ Als Admin", "▲ Modo Admin", "▲ Mode Admin", "▲ От админа", "▲ 管理员运行" };
 
@@ -452,6 +454,7 @@ namespace PulseWin11
         public long TotalRamFreedBytes { get; set; }
         public List<string> TrustedPaths { get; set; }
         public bool AutopilotEnabled { get; set; }
+        public bool WinterSnowDisabled { get; set; }
 
         public AppConfig()
         {
@@ -464,6 +467,7 @@ namespace PulseWin11
             TotalRamFreedBytes = 0;
             TrustedPaths = new List<string>();
             AutopilotEnabled = false;
+            WinterSnowDisabled = false;
         }
     }
 

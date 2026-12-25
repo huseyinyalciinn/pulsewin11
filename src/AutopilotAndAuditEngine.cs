@@ -106,6 +106,11 @@ namespace PulseWin11
 
         public static List<AutomationRule> LoadOrCreateDefaultRules()
         {
+            return LoadOrCreateDefaultRules(true);
+        }
+
+        public static List<AutomationRule> LoadOrCreateDefaultRules(bool saveIfMissing)
+        {
             try
             {
                 if (File.Exists(RulesPath))
@@ -118,7 +123,7 @@ namespace PulseWin11
             catch { }
 
             List<AutomationRule> defaults = BuildPresetRules("autonomous_shield");
-            SaveRules(defaults);
+            if (saveIfMissing) SaveRules(defaults);
             return defaults;
         }
 

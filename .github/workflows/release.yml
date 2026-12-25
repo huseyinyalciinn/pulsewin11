@@ -29,7 +29,8 @@ jobs:
         run: |
           $ProgressPreference = 'SilentlyContinue'
           $hash = (Get-FileHash .\PulseWin11.exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          Set-Content -Path .\SHA256SUMS.txt -Value "$hash  PulseWin11.exe" -Encoding UTF8
+          $sumsPath = Join-Path (Get-Location) 'SHA256SUMS.txt'
+          [System.IO.File]::WriteAllText($sumsPath, "$hash  PulseWin11.exe`n", (New-Object System.Text.UTF8Encoding($false)))
           Write-Host "Verified Clean Runner SHA-256: $hash"
           Compress-Archive -Path .\PulseWin11.exe, .\README.md, .\LICENSE, .\SECURITY.md, .\install.ps1, .\uninstall.ps1, .\SHA256SUMS.txt -DestinationPath .\PulseWin11-portable.zip -Force
 

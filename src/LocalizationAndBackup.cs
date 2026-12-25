@@ -167,7 +167,7 @@ namespace PulseWin11
             d["snow_tip_on"] = new string[] { "Kış kar efektini kapat", "Disable winter snowfall effect", "إيقاف تأثير تساقط الثلج", "Schneefall-Effekt deaktivieren", "Desactivar efecto de nieve", "Désactiver l'effet neige", "Отключить эффект снега", "关闭冬季飘雪效果" };
             d["snow_tip_off"] = new string[] { "Kış kar efektini aç", "Enable winter snowfall effect", "تشغيل تأثير تساقط الثلج", "Schneefall-Effekt aktivieren", "Activar efecto de nieve", "Activer l'effet neige", "Включить эффект снега", "开启冬季飘雪效果" };
             d["autopilot_on"] = new string[] { "● Otopilot: AÇIK", "● Autopilot: ON", "● الطيار الآلي: مفعل", "● Autopilot: AN", "● Piloto Auto: ON", "● Pilote Auto : ACTIF", "● Автопилот: ВКЛ", "● 自动驾驶：开启" };
-            d["autopilot_off"] = new string[] { "○ Otopilot: KAPALI", "○ Autopilot: OFF", "○ الطيار الآلي: متوقف", "○ Autopilot: AUS", "○ Piloto Auto: OFF", "○ Pilote Auto : ARRÊT", "○ Автопилот: ВЫКЛ", "● 自动驾驶：关闭" };
+            d["autopilot_off"] = new string[] { "○ Otopilot: KAPALI", "○ Autopilot: OFF", "○ الطيار الآلي: متوقف", "○ Autopilot: AUS", "○ Piloto Auto: OFF", "○ Pilote Auto : ARRÊT", "○ Автопилот: ВЫКЛ", "○ 自动驾驶：关闭" };
             d["admin_yes"] = new string[] { "✓ Yönetici", "✓ Admin", "✓ مسؤول", "✓ Admin", "✓ Admin", "✓ Admin", "✓ Админ", "✓ 管理员" };
             d["admin_no"] = new string[] { "▲ Yönetici Başlat", "▲ Run Admin", "▲ تشغيل كمسؤول", "▲ Als Admin", "▲ Modo Admin", "▲ Mode Admin", "▲ От админа", "▲ 管理员运行" };
 

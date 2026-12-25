@@ -2,6 +2,19 @@
 
 Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izler. Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) kurallarına uyar.
 
+## [2.4.3] - Unreleased
+
+### Eklenenler
+
+- **Kış atmosferi (mevsimsel, isteğe bağlı):** `docs/winter-snow.js` (`arctic-dark` tema, 1 Aralık – 28/29 Şubat otomatik sezon kilidi, tek tık `❄️`) ve WPF üst çubuğu için saf C# 5.0 `src/WinterHeaderSnow.cs` (dondurulmuş fırçalar, `SystemParameters.ClientAreaAnimation` uyumu, ağır işlerde otomatik duraklatma).
+- **Windows 10 (2004+ / Build 19041+) SSS:** Gerçek kullanıcı geri bildirimi üzerine `README.md`, `docs/README.tr.md` ve `docs/index.html` (9 dil) içine Windows 10 uyumluluk ve çekirdek kabuğa (`explorer.exe`) dokunmama açıklamaları eklendi.
+
+### Düzeltilenler
+
+- **Kenar çubuğu & vitrin yakalama (`--capture-showcase`):** Sol üst başlık taşması giderildi (`⚡ PulseWin11` / lokalize alt başlık), dil parametresi + tam izole `_showcaseReadOnly` (yapıcıdan itibaren host `config.json` ve `automation_rules.json` dosyalarına yazmaz, `Autopilot: OFF` ve tepsi ipucu tutarlı) ve deterministik hazır bekleme eklendi; Çince `autopilot_off` simgesi (`●` → `○`) düzeltildi ve `screenshots/01..04_*.png` yenilendi.
+- **MSIX manifest regex düzeltmesi:** `packaging/msix/build-msix.ps1` içinde `(?<=\s)Version=` lookbehind ile `MinVersion="10.0.19041.0"` korunuyor (`Version="2.4.3.0"`).
+- **BOM-siz `SHA256SUMS.txt`:** `.github/workflows/release.yml` artık `SHA256SUMS.txt` dosyasını UTF-8 BOM olmadan yazıyor (`sha256sum -c` çapraz platform uyumu).
+
 ## [2.4.2] - 2026-12-19
 
 ### Eklenenler

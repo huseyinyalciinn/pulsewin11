@@ -38,6 +38,7 @@
 ## What it does not do
 
 - Does not overclock the CPU; it only adjusts standard Windows power plan settings.
+- Does not replace `explorer.exe`, the taskbar, or core Windows shell components.
 - Does not fix hardware issues (overheating paste, worn battery, failing disk).
 - Trimming memory is not a permanent speed-up; Windows already uses free memory as cache.
 - The "Silent & Cool" profile lowers fan noise and peak performance together.
@@ -136,8 +137,13 @@ Every pull request is compiled and tested on a Windows runner via GitHub Actions
 - Digital code signing for releases (SignPath Foundation)
 - Protected storage for snapshots read by elevated operations
 - Built-in undo for power plan and DNS changes
-- Complete UI translations for the remaining 6 languages
+- Complete UI translations for the remaining 6 languages (and Japanese desktop UI)
 - Expanded unit test suite
+
+## FAQ
+
+**Does PulseWin11 work on Windows 10?**  
+Yes — PulseWin11 runs on **Windows 10 (2004+ / Build 19041+)** and Windows 11, both via the Microsoft Store MSIX package (`9MVJS0HL1HQ6`) and the portable `.exe`. Health audits, RAM trimming, disk cleanup, power profiles, startup/service signature checks, and risk scanning work across both. Windows 11-only policies (Recall, Click to Do, Copilot taskbar buttons) have no effect on Windows 10 and remain safely reversible via JSON snapshots.
 
 ---
 

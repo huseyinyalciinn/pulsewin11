@@ -105,8 +105,13 @@ namespace PulseWin11
         private List<DnsPresetItem> _dnsPresets;
         private List<InstalledBloatApp> _bloatApps;
 
-        public MainWindow(bool startHiddenInTray)
+        public MainWindow(bool startHiddenInTray) : this(startHiddenInTray, false)
         {
+        }
+
+        public MainWindow(bool startHiddenInTray, bool showcaseReadOnly)
+        {
+            _showcaseReadOnly = showcaseReadOnly;
             Title = "PulseWin11 " + SystemExtraTools.AppVersionTag + " — Open-Source Windows System & Thermal Shield";
             Width = Math.Min(1320, Math.Max(960, SystemParameters.WorkArea.Width - 40));
             Height = Math.Min(850, Math.Max(580, SystemParameters.WorkArea.Height - 40));
@@ -118,7 +123,7 @@ namespace PulseWin11
             FontFamily = new FontFamily("Segoe UI");
             FlowDirection = Loc.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
 
-            _automationRules = AutopilotAndAuditEngine.LoadOrCreateDefaultRules();
+            _automationRules = AutopilotAndAuditEngine.LoadOrCreateDefaultRules(!_showcaseReadOnly);
 
             SourceInitialized += delegate
             {
@@ -139,7 +144,7 @@ namespace PulseWin11
             Loc.LanguageChanged += delegate
             {
                 FlowDirection = Loc.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
-                StorageManager.SaveConfig();
+                if (!_showcaseReadOnly) StorageManager.SaveConfig();
                 RebuildNavLabels();
                 RebuildTrayMenu();
                 SwitchTab(_activeTabIndex);
@@ -332,6 +337,7 @@ namespace PulseWin11
                 UiTheme.EmeraldBg, UiTheme.Emerald, new Thickness(10, 6, 10, 6));
             _btnAutopilotPill.Click += delegate
             {
+                if (_showcaseReadOnly) return;
                 AutopilotAndAuditEngine.AutopilotMasterEnabled = !AutopilotAndAuditEngine.AutopilotMasterEnabled;
                 RebuildNavLabels();
                 if (_activeTabIndex == 1) SwitchTab(1);
@@ -411,8 +417,11 @@ namespace PulseWin11
                 {
                     if (_winterSnow == null) return;
                     _winterSnow.Toggle();
-                    StorageManager.Config.WinterSnowDisabled = !_winterSnow.Enabled;
-                    StorageManager.SaveConfig();
+                    if (!_showcaseReadOnly)
+                    {
+                        StorageManager.Config.WinterSnowDisabled = !_winterSnow.Enabled;
+                        StorageManager.SaveConfig();
+                    }
                     UpdateWinterToggleUi();
                 };
                 topActions.Children.Add(_btnWinterToggle);
@@ -744,7 +753,7 @@ namespace PulseWin11
             // Update System Tray Tooltip
             if (_trayIcon != null)
             {
-                string stateStr = AutopilotAndAuditEngine.AutopilotMasterEnabled
+                string stateStr = (!_showcaseReadOnly && AutopilotAndAuditEngine.AutopilotMasterEnabled)
                     ? Loc.T("AÇIK", "ON")
                     : Loc.T("KAPALI", "OFF");
                 string tip = string.Format(
@@ -1101,6 +1110,7 @@ namespace PulseWin11
 
             chkMaster.Click += delegate
             {
+                if (_showcaseReadOnly) return;
                 AutopilotAndAuditEngine.AutopilotMasterEnabled = (chkMaster.IsChecked == true);
                 RebuildNavLabels();
             };
@@ -3001,7 +3011,7 @@ namespace PulseWin11
             }
 
             Application app = new Application();
-            MainWindow win = new MainWindow(false);
+            MainWindow win = new MainWindow(false, true);
             win.EnableShowcaseReadOnlyMode(langOverride);
             int step = 0;
             int waitTicks = 0;

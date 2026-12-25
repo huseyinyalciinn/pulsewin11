@@ -38,6 +38,7 @@
 ## Ne yapmaz
 
 - İşlemciye hız aşırtma (overclock) yapmaz; yalnızca Windows'un güç ayarlarını değiştirir.
+- `explorer.exe`, görev çubuğu veya çekirdek Windows kabuğunu değiştirmez.
 - Donanım kaynaklı sorunları (ısınma, bitmiş pil, yavaş disk) çözmez.
 - Bellek boşaltma kalıcı bir hız kazancı sağlamaz; Windows boş belleği zaten önbellek olarak kullanır.
 - "Sessiz & Serin" profili fan sesini azaltırken tepe performansı da düşürür.
@@ -95,6 +96,11 @@ powershell -ExecutionPolicy Bypass -File .\uninstall.ps1                  # kald
 | Otopilot ve kurallar | Bellek | Güç profilleri |
 | --- | --- | --- |
 | ![Otopilot](../screenshots/02_autopilot_programmable_rules.png) | ![Bellek](../screenshots/03_smart_ram_guard.png) | ![Güç](../screenshots/04_laptop_thermal_power.png) |
+
+## Sıkça Sorulan Sorular
+
+**Windows 10'da çalışır mı?**  
+Evet — PulseWin11 hem **Windows 10 (2004+ / Build 19041+)** hem de Windows 11 üzerinde çalışır (Microsoft Store `9MVJS0HL1HQ6` MSIX paketi ve taşınabilir `.exe` dahil). Sağlık denetimi, RAM temizliği, disk temizliği, güç profilleri, başlangıç/servis imza kontrolü ve risk taraması her ikisinde de aktiftir. Recall, Click to Do ve Copilot gibi yalnızca Windows 11'e özel ayarlar Windows 10'da etkisiz kalır ve JSON yedekleriyle güvenle geri alınabilir.
 
 ---
 

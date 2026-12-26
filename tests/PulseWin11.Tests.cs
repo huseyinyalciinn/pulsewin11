@@ -478,6 +478,9 @@ namespace PulseWin11.Tests
                 Loc.CurrentLang = "zh";
                 string zhFb = Loc.T("💬 Bize Yazın — Üyelik veya GitHub Gerekmez", "💬 Send Feedback — No Login or GitHub Needed");
                 Assert(zhFb.IndexOf("反馈", StringComparison.Ordinal) >= 0, "_trMap must resolve Chinese feedback title, got: " + zhFb);
+                Loc.CurrentLang = "fr";
+                string frSend = Loc.T("📨 Gönder", "📨 Send Feedback");
+                Assert(frSend.IndexOf("Envoyer", StringComparison.Ordinal) >= 0, "_trMap must resolve French send button, got: " + frSend);
             }
             finally
             {

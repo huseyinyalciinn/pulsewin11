@@ -4,9 +4,8 @@ PulseWin11 sistem ayarlarını değiştirebilen bir araçtır. Bu belge program�
 
 ## Veri ve ağ
 
-- Program telemetri, kullanım istatistiği ya da cihaz kimliği toplamaz ve hiçbir sunucuya veri göndermez.
-- Tek ağ isteği, kullanıcı "Güncelleme" düğmesine bastığında GitHub'ın sürüm API'sine yapılan sorgudur. Otomatik indirme yapılmaz; yeni sürüm varsa yalnızca sürüm sayfası açılır.
-- DNS gecikme ölçümü, yalnızca kullanıcı başlattığında, listelenen DNS sunucularına ping gönderir.
+- Program telemetri, kullanım istatistiği ya da cihaz kimliği toplamaz ve arka planda hiçbir sunucuya veri göndermez.
+- Ağ istekleri yalnızca kullanıcı açıkça başlattığında yapılır: (1) "Güncelleme" düğmesine basıldığında GitHub sürüm API'sine sorgu, (2) DNS gecikme ölçümü başlatıldığında listelenen DNS sunucularına ping, (3) kullanıcı "💬 Geri Bildirim" penceresini açıp mesaj yazarak "Gönder"e bastığında geri bildirim mesajının iletilmesi.
 - Üçüncü taraf kütüphane ya da paket kullanılmaz. Program yalnızca Windows ile gelen .NET Framework ve Win32 API'leriyle derlenir.
 
 ## Programın dokunmadıkları
@@ -54,7 +53,7 @@ PulseWin11 is a 100% free, MIT-licensed open-source project. Once accepted into 
   - **Approvers (Onaylayıcılar):** `Hüseyin Yalçın` (`@huseyinyalciinn`, protected with two-factor authentication / 2FA) reviews and explicitly approves signing requests only for tagged release builds compiled directly from source via [`release.yml`](.github/workflows/release.yml) on GitHub Actions.
 - **Privacy Policy (Gizlilik Politikası):**
   - This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
-  - Specifically: PulseWin11 collects zero telemetry, analytics, usage metrics, or crash dumps. The only network operations are (1) querying the GitHub Releases API when the user explicitly clicks the Update check button, and (2) sending ICMP ping packets to the listed public DNS resolvers when the user explicitly runs the DNS latency benchmark.
+  - Specifically: PulseWin11 collects zero telemetry, analytics, usage metrics, or crash dumps. The only network operations are (1) querying the GitHub Releases API when the user explicitly clicks the Update check button, (2) sending ICMP ping packets to the listed public DNS resolvers when the user explicitly runs the DNS latency benchmark, and (3) sending a user-written feedback note only when the user explicitly opens the Feedback dialog and clicks Send.
 
 ## Bilinen sınırlamalar
 

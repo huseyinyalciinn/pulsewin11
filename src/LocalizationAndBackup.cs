@@ -164,6 +164,10 @@ namespace PulseWin11
             d["btn_share"] = new string[] { "📸 Skor Kartı Paylaş", "📸 Share Score Card", "📸 مشاركة بطاقة الأداء", "📸 Score-Karte teilen", "📸 Compartir Tarjeta", "📸 Partager le score", "📸 Поделиться карточкой", "📸 生成分享卡片" };
             d["btn_tray"] = new string[] { "↘ Arka Plana Al (7/24 Korusun)", "↘ Hide to Tray (Guard 24/7)", "↘ تصغير للخلفية (حماية 24/7)", "↘ In den Hintergrund (24/7 Schutz)", "↘ Minimizar (Proteger 24/7)", "↘ Réduire (Protection 24/7)", "↘ В трей (Защита 24/7)", "↘ 最小化到托盘（全天候守护）" };
             d["btn_update"] = new string[] { "🔄 Güncelleme", "🔄 Update", "🔄 تحديث", "🔄 Update", "🔄 Actualizar", "🔄 Mise à jour", "🔄 Обновить", "🔄 检查更新" };
+            d["btn_guide"] = new string[] { "❓ Rehber", "❓ Guide", "❓ دليل", "❓ Anleitung", "❓ Guía", "❓ Guide", "❓ Гид", "❓ 指南" };
+            d["btn_feedback"] = new string[] { "💬 Geri Bildirim", "💬 Feedback", "💬 ملاحظات", "💬 Feedback", "💬 Comentarios", "💬 Avis", "💬 Отзыв", "💬 反馈" };
+            d["mode_simple"] = new string[] { "✨ Sade Mod (6) · Tümünü Gör ▾", "✨ Simple Mode (6) · Show All ▾", "✨ الوضع البسيط (6) · عرض الكل ▾", "✨ Einfach (6) · Alle zeigen ▾", "✨ Modo Simple (6) · Ver Todo ▾", "✨ Mode Simple (6) · Tout voir ▾", "✨ Простой (6) · Показать все ▾", "✨ 简洁模式 (6) · 显示全部 ▾" };
+            d["mode_expert"] = new string[] { "🛠 Tüm Araçlar (13) · Sadeleştir ▴", "🛠 All Tools (13) · Simplify ▴", "🛠 كل الأدوات (13) · تبسيط ▴", "🛠 Alle Tools (13) · Vereinfachen ▴", "🛠 Todas (13) · Simplificar ▴", "🛠 Tous les outils (13) · Simplifier ▴", "🛠 Все (13) · Упростить ▴", "🛠 全部工具 (13) · 精简 ▴" };
             d["snow_tip_on"] = new string[] { "Kış kar efektini kapat", "Disable winter snowfall effect", "إيقاف تأثير تساقط الثلج", "Schneefall-Effekt deaktivieren", "Desactivar efecto de nieve", "Désactiver l'effet neige", "Отключить эффект снега", "关闭冬季飘雪效果" };
             d["snow_tip_off"] = new string[] { "Kış kar efektini aç", "Enable winter snowfall effect", "تشغيل تأثير تساقط الثلج", "Schneefall-Effekt aktivieren", "Activar efecto de nieve", "Activer l'effet neige", "Включить эффект снега", "开启冬季飘雪效果" };
             d["autopilot_on"] = new string[] { "● Otopilot: AÇIK", "● Autopilot: ON", "● الطيار الآلي: مفعل", "● Autopilot: AN", "● Piloto Auto: ON", "● Pilote Auto : ACTIF", "● Автопилот: ВКЛ", "● 自动驾驶：开启" };
@@ -506,6 +510,8 @@ namespace PulseWin11
         public List<string> TrustedPaths { get; set; }
         public bool AutopilotEnabled { get; set; }
         public bool WinterSnowDisabled { get; set; }
+        public bool GuideSeen { get; set; }
+        public bool ExpertSidebarMode { get; set; }
 
         public AppConfig()
         {
@@ -519,6 +525,8 @@ namespace PulseWin11
             TrustedPaths = new List<string>();
             AutopilotEnabled = false;
             WinterSnowDisabled = false;
+            GuideSeen = false;
+            ExpertSidebarMode = false;
         }
     }
 
@@ -756,6 +764,134 @@ namespace PulseWin11
                 WriteTextAtomic(QuarantineManifestPath, _json.Serialize(list));
             }
             catch { }
+        }
+    }
+
+    // Zero-GitHub, user-initiated feedback sender (zero background telemetry).
+    // Only sends a request when the user explicitly clicks Send in the Feedback dialog.
+    public static class FeedbackClient
+    {
+        public const string EndpointUrl = "https://yds-buddy-cloud-sync.huseyinyalciinn.workers.dev/v1/feedback";
+        private static readonly JavaScriptSerializer _json = new JavaScriptSerializer();
+
+        public static string OutboxPath
+        {
+            get { return Path.Combine(StorageManager.BaseDir, "feedback_outbox.json"); }
+        }
+
+        public static bool BuildPayloadJson(string screenName, string category, string message, string contact, bool includeDiag, string osSummary, out string json, out string error)
+        {
+            json = "";
+            error = "";
+            if (string.IsNullOrWhiteSpace(message) || message.Trim().Length < 3)
+            {
+                error = Loc.T("Lütfen en az 3 karakterlik bir mesaj yazın.", "Please enter a message of at least 3 characters.");
+                return false;
+            }
+
+            string cleanMsg = message.Trim();
+            if (cleanMsg.Length > 1200) cleanMsg = cleanMsg.Substring(0, 1200);
+            StringBuilder noteSb = new StringBuilder(cleanMsg);
+            if (!string.IsNullOrWhiteSpace(contact))
+            {
+                string c = contact.Trim();
+                if (c.Length > 120) c = c.Substring(0, 120);
+                noteSb.Append(" | Contact: ").Append(c);
+            }
+            if (includeDiag && !string.IsNullOrWhiteSpace(osSummary))
+            {
+                string os = osSummary.Trim();
+                if (os.Length > 120) os = os.Substring(0, 120);
+                noteSb.Append(" | OS: ").Append(os);
+            }
+            string finalNote = noteSb.ToString();
+            if (finalNote.Length > 1480) finalNote = finalNote.Substring(0, 1480);
+
+            string safeCat = string.IsNullOrWhiteSpace(category) ? "suggestion" : category.Trim();
+            string safeScreen = string.IsNullOrWhiteSpace(screenName) ? "pulsewin11_home" : screenName.Trim();
+
+            Dictionary<string, object> payload = new Dictionary<string, object>();
+            payload["screen_name"] = safeScreen;
+            payload["content_id"] = "PulseWin11";
+            payload["exam_language"] = "en";
+            payload["app_version"] = SystemExtraTools.AppVersionTag;
+            payload["categories"] = new string[] { safeCat };
+            payload["note"] = finalNote;
+
+            json = _json.Serialize(payload);
+            return true;
+        }
+
+        public static bool SaveOfflineOutbox(string payloadJson)
+        {
+            try
+            {
+                List<string> items = new List<string>();
+                if (File.Exists(OutboxPath))
+                {
+                    try
+                    {
+                        List<string> existing = _json.Deserialize<List<string>>(File.ReadAllText(OutboxPath, Encoding.UTF8));
+                        if (existing != null) items = existing;
+                    }
+                    catch { }
+                }
+                items.Add(payloadJson);
+                if (items.Count > 30) items.RemoveRange(0, items.Count - 30);
+                return StorageManager.WriteTextAtomic(OutboxPath, _json.Serialize(items));
+            }
+            catch { return false; }
+        }
+
+        public static bool SendFeedback(string screenName, string category, string message, string contact, bool includeDiag, string osSummary, out string userMessage)
+        {
+            string payloadJson;
+            string err;
+            if (!BuildPayloadJson(screenName, category, message, contact, includeDiag, osSummary, out payloadJson, out err))
+            {
+                userMessage = err;
+                return false;
+            }
+
+            try
+            {
+                System.Net.ServicePointManager.SecurityProtocol = (System.Net.SecurityProtocolType)3072;
+                System.Net.HttpWebRequest req = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(EndpointUrl);
+                req.Method = "POST";
+                req.ContentType = "application/json; charset=utf-8";
+                req.UserAgent = "PulseWin11-Feedback";
+                req.Timeout = 6000;
+                byte[] bytes = Encoding.UTF8.GetBytes(payloadJson);
+                req.ContentLength = bytes.Length;
+                using (Stream st = req.GetRequestStream())
+                {
+                    st.Write(bytes, 0, bytes.Length);
+                }
+                using (System.Net.HttpWebResponse resp = (System.Net.HttpWebResponse)req.GetResponse())
+                using (StreamReader sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                {
+                    string body = sr.ReadToEnd();
+                    string refId = "OK";
+                    int idx = body.IndexOf("\"report_id\"", StringComparison.OrdinalIgnoreCase);
+                    if (idx >= 0)
+                    {
+                        int q1 = body.IndexOf('"', idx + 11);
+                        int q2 = q1 > 0 ? body.IndexOf('"', q1 + 1) : -1;
+                        if (q1 > 0 && q2 > q1) refId = body.Substring(q1 + 1, q2 - q1 - 1);
+                    }
+                    userMessage = Loc.T("✓ Teşekkürler! Mesajınız doğrudan ekibimize ulaştı (Ref: " + refId + ").",
+                                        "✓ Thank you! Your feedback reached our team directly (Ref: " + refId + ").");
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write("Feedback send deferred offline: " + ex.Message);
+                SaveOfflineOutbox(payloadJson);
+                userMessage = Loc.T("✓ İnternet bağlantısı bulunamadı; mesajınız yerelde güvenle kaydedildi.",
+                                    "✓ Offline right now; your feedback was saved safely locally.");
+                return true;
+            }
         }
     }
 }

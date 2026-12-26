@@ -46,6 +46,9 @@ namespace PulseWin11
         private Button _btnAdminBadge;
         private static readonly SolidColorBrush WinterActiveBg = UiTheme.BrushHex("#132944");
         private Button _btnUpdateCheck;
+        private Button _btnGuide;
+        private Button _btnFeedback;
+        private Button _btnSidebarMode;
         private Button _btnWinterToggle;
         private WinterHeaderSnowOverlay _winterSnow;
         private int _winterBusyCount = 0;
@@ -56,6 +59,9 @@ namespace PulseWin11
         private TextBlock _lblDevCredit;
         private TextBlock _footerStatus;
         private bool _showcaseReadOnly = false;
+        private bool _guideVisible = false;
+        private int _guideStep = 1;
+        private bool _forceSimplePreview = false;
 
         internal bool HasHealthReportReady { get { return _cachedHealthReport != null; } }
         internal bool HasTopRamRowsReady { get { return _ramTopProcsGrid != null && _ramTopProcsGrid.Items.Count > 0; } }
@@ -124,6 +130,7 @@ namespace PulseWin11
             FlowDirection = Loc.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
 
             _automationRules = AutopilotAndAuditEngine.LoadOrCreateDefaultRules(!_showcaseReadOnly);
+            _guideVisible = !_showcaseReadOnly && !StorageManager.Config.GuideSeen;
 
             SourceInitialized += delegate
             {
@@ -386,6 +393,19 @@ namespace PulseWin11
                 }
             };
 
+            _btnGuide = UiTheme.MakeSecondaryButton(Loc.K("btn_guide"));
+            _btnGuide.Padding = new Thickness(9, 6, 9, 6);
+            _btnGuide.Click += delegate
+            {
+                _guideVisible = true;
+                _guideStep = 1;
+                SwitchTab(0);
+            };
+
+            _btnFeedback = UiTheme.MakeSecondaryButton(Loc.K("btn_feedback"));
+            _btnFeedback.Padding = new Thickness(9, 6, 9, 6);
+            _btnFeedback.Click += delegate { ShowFeedbackDialog(); };
+
             _btnUpdateCheck = UiTheme.MakeSecondaryButton(Loc.K("btn_update"));
             _btnUpdateCheck.Padding = new Thickness(9, 6, 9, 6);
             _btnUpdateCheck.Click += delegate
@@ -408,6 +428,8 @@ namespace PulseWin11
             bool isWinter = WinterHeaderSnowOverlay.IsWinterSeason();
             topActions.Children.Add(_btnAutopilotPill);
             topActions.Children.Add(_btnAdminBadge);
+            topActions.Children.Add(_btnGuide);
+            topActions.Children.Add(_btnFeedback);
             topActions.Children.Add(_btnUpdateCheck);
             if (isWinter)
             {
@@ -476,6 +498,25 @@ namespace PulseWin11
                 Foreground = UiTheme.TextMuted
             };
             brandBox.Children.Add(_lblBrandSub);
+            _btnSidebarMode = UiTheme.MakeButton(
+                Loc.K("mode_simple"), UiTheme.BgCardAlt, UiTheme.AccentCyan, new Thickness(8, 5, 8, 5));
+            _btnSidebarMode.Margin = new Thickness(0, 8, 0, 0);
+            _btnSidebarMode.FontSize = 11.2;
+            _btnSidebarMode.Click += delegate
+            {
+                if (_showcaseReadOnly) return;
+                StorageManager.Config.ExpertSidebarMode = !StorageManager.Config.ExpertSidebarMode;
+                StorageManager.SaveConfig();
+                if (!StorageManager.Config.ExpertSidebarMode && !IsEssentialSimpleTab(_activeTabIndex))
+                {
+                    SwitchTab(0);
+                }
+                else
+                {
+                    RebuildNavLabels();
+                }
+            };
+            brandBox.Children.Add(_btnSidebarMode);
             DockPanel.SetDock(brandBox, Dock.Top);
             sideDock.Children.Add(brandBox);
 
@@ -618,6 +659,11 @@ namespace PulseWin11
             return card;
         }
 
+        private static bool IsEssentialSimpleTab(int idx)
+        {
+            return idx == 0 || idx == 2 || idx == 3 || idx == 4 || idx == 10 || idx == 12;
+        }
+
         private void RebuildNavLabels()
         {
             string[] labels = new string[]
@@ -627,6 +673,8 @@ namespace PulseWin11
                 Loc.K("nav_8"), Loc.K("nav_9"), Loc.K("nav_10"), Loc.K("nav_11"),
                 Loc.K("nav_12")
             };
+
+            bool simpleActive = _forceSimplePreview || (!_showcaseReadOnly && !StorageManager.Config.ExpertSidebarMode);
 
             for (int i = 0; i < _navButtons.Count && i < labels.Length; i++)
             {
@@ -641,7 +689,15 @@ namespace PulseWin11
                     Foreground = fg
                 };
                 _navButtons[i].Background = (i == _activeTabIndex) ? UiTheme.AccentPrimary : Brushes.Transparent;
+                _navButtons[i].Visibility = (!simpleActive || IsEssentialSimpleTab(i)) ? Visibility.Visible : Visibility.Collapsed;
             }
+
+            if (_btnSidebarMode != null)
+            {
+                _btnSidebarMode.Content = simpleActive ? Loc.K("mode_simple") : Loc.K("mode_expert");
+            }
+            if (_btnGuide != null) _btnGuide.Content = Loc.K("btn_guide");
+            if (_btnFeedback != null) _btnFeedback.Content = Loc.K("btn_feedback");
 
             if (_hdrCpuTitle != null) _hdrCpuTitle.Text = Loc.K("hdr_cpu");
             if (_hdrRamTitle != null) _hdrRamTitle.Text = Loc.K("hdr_ram");
@@ -851,6 +907,11 @@ namespace PulseWin11
             ScrollViewer sv = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             StackPanel sp = new StackPanel();
 
+            if (_guideVisible)
+            {
+                sp.Children.Add(BuildWelcomeGuideCard());
+            }
+
             Border heroCard = UiTheme.MakeCard(new Thickness(20), new Thickness(0, 0, 0, 12));
             Grid heroGrid = new Grid();
             heroGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(195) });
@@ -918,6 +979,18 @@ namespace PulseWin11
             heroBtns.Children.Add(btnShareCard);
             rightHero.Children.Add(heroBtns);
 
+            TextBlock lblCoachTip = new TextBlock
+            {
+                Text = Loc.T("💡 İpucu: Sisteminiz taranıyor — hiçbir ayar siz onaylamadan değiştirilmez.",
+                             "💡 Tip: Auditing your PC — nothing is changed without your confirmation."),
+                Foreground = UiTheme.Emerald,
+                FontSize = 12,
+                FontWeight = FontWeights.SemiBold,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 6, 0, 0)
+            };
+            rightHero.Children.Add(lblCoachTip);
+
             Grid.SetColumn(rightHero, 1);
             heroGrid.Children.Add(rightHero);
             heroCard.Child = heroGrid;
@@ -976,6 +1049,11 @@ namespace PulseWin11
                 pOpt.Text = _cachedHealthReport.StartupTweakScore + " / 100";
                 dgIssues.ItemsSource = _cachedHealthReport.Issues;
                 dgLog.ItemsSource = AutopilotAndAuditEngine.LoadAuditLog();
+                lblCoachTip.Text = _cachedHealthReport.OverallScore >= 85
+                    ? Loc.T("🟢 Durum Harika: Bilgisayarınız dengeli çalışıyor. Yalnızca RAM veya fan yükseldiğinde tek tıkla rahatlatabilirsiniz.",
+                            "🟢 Looking Great: Your PC is running smoothly. Just click Boost whenever RAM or fan noise rises.")
+                    : Loc.T("💡 Ne Yapmalıyım? Birkaç güvenli iyileştirme fırsatı bulundu — tek tıkla rahatlatabilir veya soldan tek tek inceleyebilirsiniz.",
+                            "💡 What should I do? A few safe improvements are ready — click Boost Now or inspect tabs on the left.");
             };
 
             Action runAuditAsync = delegate
@@ -1075,6 +1153,215 @@ namespace PulseWin11
             sp.Children.Add(valLabel);
             b.Child = sp;
             return b;
+        }
+
+        private Border BuildWelcomeGuideCard()
+        {
+            Border card = UiTheme.MakeCard(new Thickness(16), new Thickness(0, 0, 0, 12));
+            card.Background = UiTheme.BgCardAlt;
+            card.BorderBrush = UiTheme.AccentCyan;
+            card.BorderThickness = new Thickness(1.5);
+
+            StackPanel gsp = new StackPanel();
+            DockPanel topRow = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
+            string dots = _guideStep == 1 ? "● ○ ○" : (_guideStep == 2 ? "○ ● ○" : "○ ○ ●");
+            Border stepPill = UiTheme.MakePillBadge(
+                string.Format(Loc.T("Başlangıç Rehberi · Adım {0}/3  {1}", "Quick Guide · Step {0}/3  {1}"), _guideStep, dots),
+                UiTheme.BgInput, UiTheme.AccentCyan);
+            Button btnCloseGuide = UiTheme.MakeSecondaryButton(Loc.T("✕ Kapat", "✕ Skip"));
+            btnCloseGuide.Padding = new Thickness(8, 3, 8, 3);
+            btnCloseGuide.Margin = new Thickness(0);
+            btnCloseGuide.Click += delegate
+            {
+                _guideVisible = false;
+                if (!_showcaseReadOnly)
+                {
+                    StorageManager.Config.GuideSeen = true;
+                    StorageManager.SaveConfig();
+                }
+                SwitchTab(0);
+            };
+            DockPanel.SetDock(btnCloseGuide, Dock.Right);
+            topRow.Children.Add(btnCloseGuide);
+            topRow.Children.Add(stepPill);
+            gsp.Children.Add(topRow);
+
+            string title = _guideStep == 1
+                ? Loc.T("👋 Hoş Geldiniz! Tek Bakışta Bilgisayarınızın Sağlığı", "👋 Welcome! Your PC Health at a Glance")
+                : (_guideStep == 2
+                    ? Loc.T("✨ Tek Tıkla Güvenli Rahatlatma (%100 Geri Alınabilir)", "✨ Safe 1-Click Boost (100% Reversible)")
+                    : Loc.T("🎯 Sade Görünüm & 1-Tık Geri Bildirim", "🎯 Simple Mode & 1-Click Feedback"));
+
+            string body = _guideStep == 1
+                ? Loc.T("Karmaşık ayarlarda kaybolmayın. Aşağıdaki 0-100 Sağlık Skoru RAM, fan/ısınma, disk ve güvenlik durumunu tek bakışta özetler; siz onaylamadan hiçbir şeyi değiştirmez.",
+                        "No confusing menus. The 0-100 Health Score below summarizes RAM, cooling, disk, and security at a glance — nothing changes until you confirm.")
+                : (_guideStep == 2
+                    ? Loc.T("Mavi 'Bilgisayarımı Şimdi Rahatlat' düğmesi arka plan RAM yükünü ve geçici çöpleri temizler. Her ayar JSON olarak yedeklenir; Defender ve Güncellemelere asla dokunulmaz.",
+                            "The blue 'Boost & Fix My PC Now' button trims background RAM and temp caches. Every tweak is backed up to JSON; Defender and Windows Update stay untouched.")
+                    : Loc.T("Solda kafa karıştırmaması için en temel 6 araç açıktır; isterseniz tek tıkla 'Tüm Araçlar (13)' görünümüne geçebilirsiniz. Öneri/hata için üstteki '💬 Geri Bildirim' düğmesi her zaman yanınızda!",
+                            "Only the 6 essential tools are shown on the left for clarity — toggle 'All Tools (13)' anytime. Use '💬 Feedback' at the top to reach us without any login or GitHub account!"));
+
+            gsp.Children.Add(UiTheme.MakeTitle(title, 15));
+            gsp.Children.Add(new TextBlock
+            {
+                Text = body,
+                Foreground = UiTheme.TextSecondary,
+                FontSize = 12.5,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 4, 0, 10)
+            });
+
+            WrapPanel nav = new WrapPanel();
+            if (_guideStep > 1)
+            {
+                Button btnPrev = UiTheme.MakeSecondaryButton(Loc.T("← Geri", "← Back"));
+                btnPrev.Click += delegate { _guideStep--; SwitchTab(0); };
+                nav.Children.Add(btnPrev);
+            }
+            Button btnNext = UiTheme.MakePrimaryButton(
+                _guideStep < 3 ? Loc.T("İleri →", "Next →") : Loc.T("✓ Anladım, Başlayalım!", "✓ Got it, Let's Start!"));
+            btnNext.Click += delegate
+            {
+                if (_guideStep < 3)
+                {
+                    _guideStep++;
+                    SwitchTab(0);
+                }
+                else
+                {
+                    _guideVisible = false;
+                    if (!_showcaseReadOnly)
+                    {
+                        StorageManager.Config.GuideSeen = true;
+                        StorageManager.SaveConfig();
+                    }
+                    SwitchTab(0);
+                }
+            };
+            nav.Children.Add(btnNext);
+            gsp.Children.Add(nav);
+            card.Child = gsp;
+            return card;
+        }
+
+        internal Border BuildFeedbackPanel(Action onClose)
+        {
+            Border panel = UiTheme.MakeCard(new Thickness(18), new Thickness(0));
+            panel.Background = UiTheme.BgWindow;
+            panel.BorderBrush = UiTheme.AccentCyan;
+            panel.BorderThickness = new Thickness(1.5);
+
+            StackPanel sp = new StackPanel();
+            sp.Children.Add(UiTheme.MakeTitle(
+                Loc.T("💬 Bize Yazın — Üyelik veya GitHub Gerekmez", "💬 Send Feedback — No Login or GitHub Needed"), 16));
+            sp.Children.Add(UiTheme.MakeMuted(
+                Loc.T("Neyi daha sade, keyifli veya faydalı yapalım? Mesajınız doğrudan Hüseyin Yalçın ekibine ulaşır.",
+                      "How can we make PulseWin11 simpler or more helpful? Your note goes straight to our team."), 12));
+
+            ComboBox cmbCat = new ComboBox { Height = 30, Margin = new Thickness(0, 10, 0, 8), FontSize = 12.5 };
+            cmbCat.Items.Add(Loc.T("💡 Öneri / Yeni Fikir", "💡 Suggestion / Idea"));
+            cmbCat.Items.Add(Loc.T("🐞 Hata / Sorun Bildir", "🐞 Report a Bug"));
+            cmbCat.Items.Add(Loc.T("❤️ Yorum / Teşekkür", "❤️ Compliment / Note"));
+            cmbCat.SelectedIndex = 0;
+            sp.Children.Add(cmbCat);
+
+            TextBox txtMsg = new TextBox
+            {
+                Height = 105,
+                AcceptsReturn = true,
+                TextWrapping = TextWrapping.Wrap,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                Background = UiTheme.BgInput,
+                Foreground = UiTheme.TextPrimary,
+                CaretBrush = UiTheme.AccentCyan,
+                BorderBrush = UiTheme.BorderSubtle,
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(8),
+                FontSize = 12.5,
+                MaxLength = 1200,
+                ToolTip = Loc.T("Mesajınızı buraya yazın...", "Write your message here...")
+            };
+            sp.Children.Add(txtMsg);
+
+            TextBox txtContact = UiTheme.MakeSearchBox(Loc.T("İsteğe bağlı e-posta (yanıt isterseniz)", "Optional email (if you want a reply)"));
+            txtContact.Width = double.NaN;
+            txtContact.Margin = new Thickness(0, 8, 0, 8);
+            sp.Children.Add(txtContact);
+
+            CheckBox chkDiag = UiTheme.MakeCheckBox(
+                Loc.T("Sadece Windows ve uygulama sürümünü ekle (kişisel veri gönderilmez)",
+                      "Include only Windows & app version (no personal data sent)"), true);
+            chkDiag.Margin = new Thickness(0, 0, 0, 10);
+            sp.Children.Add(chkDiag);
+
+            TextBlock lblRes = UiTheme.MakeMuted("", 12);
+            lblRes.Foreground = UiTheme.Emerald;
+            lblRes.Margin = new Thickness(0, 0, 0, 8);
+            sp.Children.Add(lblRes);
+
+            WrapPanel btns = new WrapPanel();
+            Button btnSend = UiTheme.MakePrimaryButton(Loc.T("📨 Gönder", "📨 Send Feedback"));
+            Button btnCancel = UiTheme.MakeSecondaryButton(Loc.T("Kapat", "Close"));
+            btnCancel.Click += delegate { if (onClose != null) onClose(); };
+            btnSend.Click += delegate
+            {
+                string catCode = cmbCat.SelectedIndex == 1 ? "bug" : (cmbCat.SelectedIndex == 2 ? "praise" : "suggestion");
+                string msgText = txtMsg.Text;
+                string contactText = txtContact.Text;
+                bool incDiag = chkDiag.IsChecked == true;
+                string osSum = _lastSnap != null ? _lastSnap.OsSummary : "";
+                string screen = "pulsewin11_tab_" + _activeTabIndex;
+                btnSend.IsEnabled = false;
+                lblRes.Foreground = UiTheme.AccentCyan;
+                lblRes.Text = Loc.T("Gönderiliyor...", "Sending...");
+                Task.Run(delegate
+                {
+                    string outMsg;
+                    bool ok = FeedbackClient.SendFeedback(screen, catCode, msgText, contactText, incDiag, osSum, out outMsg);
+                    Dispatcher.BeginInvoke(new Action(delegate
+                    {
+                        btnSend.IsEnabled = true;
+                        lblRes.Foreground = ok ? UiTheme.Emerald : UiTheme.Rose;
+                        lblRes.Text = outMsg;
+                        if (ok) { txtMsg.Text = ""; SetStatus(outMsg); }
+                    }));
+                });
+            };
+            btns.Children.Add(btnSend);
+            btns.Children.Add(btnCancel);
+            sp.Children.Add(btns);
+
+            panel.Child = sp;
+            return panel;
+        }
+
+        private void ShowFeedbackDialog()
+        {
+            Window dlg = new Window
+            {
+                Title = Loc.T("PulseWin11 — Geri Bildirim", "PulseWin11 — Feedback"),
+                Width = 510,
+                Height = 420,
+                ResizeMode = ResizeMode.NoResize,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Owner = this,
+                Background = UiTheme.BgWindow,
+                Foreground = UiTheme.TextPrimary,
+                FlowDirection = Loc.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight
+            };
+            dlg.Content = BuildFeedbackPanel(delegate { dlg.Close(); });
+            dlg.ShowDialog();
+        }
+
+        internal void EnableUxGuidePreviewMode(string langOverride)
+        {
+            _showcaseReadOnly = true;
+            _forceSimplePreview = true;
+            _guideVisible = true;
+            _guideStep = 1;
+            if (!string.IsNullOrEmpty(langOverride)) Loc.SetLanguage(langOverride);
+            RebuildNavLabels();
+            SwitchTab(0);
         }
 
         // =========================================================================
@@ -2962,6 +3249,12 @@ namespace PulseWin11
                 string langOverride = args.Length > 2 ? args[2] : null;
                 return RunShowcaseCapture(outDir, langOverride);
             }
+            if (flag == "--capture-ux-guide")
+            {
+                string outDir = args.Length > 1 ? args[1] : StorageManager.BaseDir;
+                string langOverride = args.Length > 2 ? args[2] : "tr";
+                return RunUxGuideCapture(outDir, langOverride);
+            }
             if (flag == "--version")
             {
                 Console.WriteLine("PulseWin11 " + SystemExtraTools.AppVersionTag);
@@ -3061,6 +3354,49 @@ namespace PulseWin11
                         MainWindow.CaptureElementToPng(root, Path.Combine(outDir, "04_laptop_thermal_power.png"));
                         seqTimer.Stop();
                         Console.WriteLine("CAPTURED ALL 4 SHOWCASE SCREENSHOTS OK -> " + outDir);
+                        win.AllowRealExitAndClose();
+                    }
+                };
+                seqTimer.Start();
+            };
+            app.Run(win);
+            return 0;
+        }
+
+        private static int RunUxGuideCapture(string outDir, string langOverride)
+        {
+            if (!Directory.Exists(outDir)) Directory.CreateDirectory(outDir);
+            if (!string.IsNullOrEmpty(langOverride)) Loc.SetLanguage(langOverride);
+
+            Application app = new Application();
+            MainWindow win = new MainWindow(false, true);
+            win.EnableUxGuidePreviewMode(langOverride);
+            int step = 0;
+
+            win.ContentRendered += delegate
+            {
+                DispatcherTimer seqTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
+                seqTimer.Tick += delegate
+                {
+                    win.OnLiveTimerTickProxy();
+                    win.UpdateLayout();
+                    FrameworkElement root = win.Content as FrameworkElement;
+                    if (step == 0)
+                    {
+                        step = 1;
+                    }
+                    else if (step == 1)
+                    {
+                        MainWindow.CaptureElementToPng(root, Path.Combine(outDir, "ux_01_welcome_guide_and_simple_sidebar.png"));
+                        Border fb = win.BuildFeedbackPanel(null);
+                        fb.Width = 510;
+                        fb.Height = 395;
+                        fb.Measure(new Size(510, 395));
+                        fb.Arrange(new Rect(0, 0, 510, 395));
+                        fb.UpdateLayout();
+                        MainWindow.CaptureElementToPng(fb, Path.Combine(outDir, "ux_02_feedback_dialog.png"), 510, 395);
+                        seqTimer.Stop();
+                        Console.WriteLine("CAPTURED UX GUIDE SCREENSHOTS OK -> " + outDir);
                         win.AllowRealExitAndClose();
                     }
                 };

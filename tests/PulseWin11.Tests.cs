@@ -33,6 +33,7 @@ namespace PulseWin11.Tests
                 RunSuite("TestAtomicJsonAndCorruptRecovery", TestAtomicJsonAndCorruptRecovery);
                 RunSuite("TestHtmlReportXssEscaping", TestHtmlReportXssEscaping);
                 RunSuite("TestLocalizationVersionAndJunction", TestLocalizationVersionAndJunction);
+                RunSuite("TestOnboardingSimpleModeAndFeedback", TestOnboardingSimpleModeAndFeedback);
             }
             finally
             {
@@ -431,6 +432,31 @@ namespace PulseWin11.Tests
             DiskCleanupEngine.CleanSelected(cats, out deletedFiles);
             Assert(!File.Exists(junkFile), "Ordinary junk.tmp must be deleted");
             Assert(File.Exists(victimFile), "REGRESSION: CleanSelected followed NTFS junction and deleted victim file");
+        }
+
+        // 7. Onboarding Guide, Simple Sidebar Defaults & Zero-GitHub Feedback Client
+        private static void TestOnboardingSimpleModeAndFeedback()
+        {
+            AppConfig fresh = new AppConfig();
+            Assert(!fresh.GuideSeen, "Default GuideSeen must be false for first-launch guide");
+            Assert(!fresh.ExpertSidebarMode, "Default ExpertSidebarMode must be false for Simple Mode");
+
+            string json;
+            string err;
+            Assert(!FeedbackClient.BuildPayloadJson("pulsewin11_tab_0", "suggestion", "  ", "", false, "Win11", out json, out err),
+                   "Blank feedback message must be rejected");
+
+            Assert(FeedbackClient.BuildPayloadJson("pulsewin11_tab_0", "suggestion", "Çok sade ve güzel olmuş!", "test@example.com", false, "Windows 11 SecretBuild", out json, out err),
+                   "Valid feedback without diag must succeed: " + err);
+            Assert(json.IndexOf("SecretBuild", StringComparison.Ordinal) < 0, "OS summary must NOT be included when includeDiag is false");
+            Assert(json.IndexOf("PulseWin11", StringComparison.Ordinal) >= 0, "content_id PulseWin11 missing");
+
+            Assert(FeedbackClient.BuildPayloadJson("pulsewin11_tab_0", "bug", "Fan düğmesi harika", "", true, "Windows 11 26H2", out json, out err),
+                   "Valid feedback with diag must succeed: " + err);
+            Assert(json.IndexOf("Windows 11 26H2", StringComparison.Ordinal) >= 0, "OS summary must be included when includeDiag is true");
+
+            Assert(FeedbackClient.SaveOfflineOutbox(json), "SaveOfflineOutbox must succeed in isolated temp dir");
+            Assert(File.Exists(FeedbackClient.OutboxPath), "feedback_outbox.json must exist in isolated OverrideBaseDir");
         }
 
         private static void TryDeleteDirectory(string path)

@@ -6,6 +6,8 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ### Eklenenler
 
+- **Sade Mod (`6 ⇄ 13` sekme) & 3 Adımlı Başlangıç Rehberi (`❓ Rehber`):** İlk açılışta yalnızca en temel 6 araç görünür (tek tıkla `Tüm Araçlar (13)` açılır); atlanabilir ve istenildiği an üst çubuktan tekrar açılabilen 3 adımlı interaktif rehber ve sade "Ne Yapmalıyım?" koç satırı eklendi.
+- **Sıfır-GitHub 1-Dokunuş Geri Bildirim (`💬 Geri Bildirim`):** Kullanıcılar üyelik veya GitHub hesabı olmadan doğrudan öneri/hata/yorum gönderebilir (sıfır arka plan telemetrisi; çevrimdışı kuyruk destekli; `SECURITY.md` güncellendi).
 - **Windows 10/11 `MinOsBuild` filtresi (`22000` / `26100`):** `OptimizerEngine.GetApplicableTweaks()` artık Windows 10 (Build < 22000) cihazlarda Windows 11'e özel Recall, Click to Do, Copilot görev çubuğu/dürtme, Widgets (`TaskbarDa`) ve `TaskbarEndTask` ayarlarını sağlık puanı paydasından (`recTotal`), Tab 4 listesinden ve Tek Tık İyileştirme'den otomatik hariç tutar; geri alma (`Undo All`) tüm 40 kuralı korumaya devam eder.
 - **Sıfır-NuGet C# 5.0 birim test zırhı (`tests/PulseWin11.Tests.cs` + `test.ps1` + CI):** 40 kayıt defteri kuralı & kırmızı çizgi koruması, `MinOsBuild` filtrelemesi, izole `HKCU` uygula/geri al simetrisi, atomik JSON & `.corrupt-*` kurtarma, HTML `SecurityElement.Escape` XSS kaçışı, 8 dil tutarlılığı ve izole NTFS junction güvenliği `/warnaserror+` ile doğrulanır ve `.github/workflows/build.yml` içinde her PR'da otomatik koşar.
 

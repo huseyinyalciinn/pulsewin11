@@ -6,6 +6,7 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ### Eklenenler
 
+- **4 Teknik SEO Rehberi (`docs/guides/` + `docs/sitemap.xml` + `docs/index.html`):** Windows 11 Recall & Click to Do politikaları, C-State sessiz fan soğutması, ön plan korumalı RAM rahatlatma ve NTFS junction güvenli disk temizliği rehberleri yayınlandı.
 - **`DeflateStream` sıkıştırmalı 8 dil UI sözlüğü (`src/LocalizationTable.cs`):** 76 UI/rehber/geri bildirim anahtarı 8 dilde (`tr/en/ar/de/es/fr/ru/zh`) ham RVA bayt dizisi olarak sıkıştırılıp gömüldü; `PulseWin11.exe` boyutu `358.5 KB`'den `335 KB` bandına indirildi ve 3 adımlı rehber ile geri bildirim penceresi tüm 8 dile taşındı.
 - **Sade Mod (`6 ⇄ 13` sekme) & 3 Adımlı Başlangıç Rehberi (`❓ Rehber`):** İlk açılışta yalnızca en temel 6 araç görünür (tek tıkla `Tüm Araçlar (13)` açılır); atlanabilir ve istenildiği an üst çubuktan tekrar açılabilen 3 adımlı interaktif rehber ve sade "Ne Yapmalıyım?" koç satırı eklendi.
 - **Sıfır-GitHub 1-Dokunuş Geri Bildirim (`💬 Geri Bildirim`):** Kullanıcılar üyelik veya GitHub hesabı olmadan doğrudan öneri/hata/yorum gönderebilir (sıfır arka plan telemetrisi; çevrimdışı kuyruk destekli; `SECURITY.md` güncellendi).

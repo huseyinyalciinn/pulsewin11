@@ -5,4 +5,24 @@
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
+  <url>
+    <loc>https://huseyinyalciinn.github.io/pulsewin11/guides/disable-windows-11-recall-and-click-to-do.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://huseyinyalciinn.github.io/pulsewin11/guides/quiet-laptop-fan-windows-11-c-states.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://huseyinyalciinn.github.io/pulsewin11/guides/free-ram-windows-11-without-game-stutter.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://huseyinyalciinn.github.io/pulsewin11/guides/safe-windows-11-disk-cleanup-ntfs-junctions.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>

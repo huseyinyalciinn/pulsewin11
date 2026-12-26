@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Safe Windows 11 &amp; 10 Disk Cleanup: Why NTFS Junction Protection Matters — PulseWin11 Guide</title>
+  <meta name="description" content="How naive recursive temp cleaners can follow NTFS junctions or symlinks outside cache folders, and how PulseWin11 enforces reparse-point safety with automated unit tests.">
+  <link rel="canonical" href="https://huseyinyalciinn.github.io/pulsewin11/guides/safe-windows-11-disk-cleanup-ntfs-junctions.html">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"TechArticle","headline":"Safe Windows 11 & 10 Disk Cleanup: Why NTFS Junction Protection Matters","author":{"@type":"Person","name":"Hüseyin Yalçın"},"publisher":{"@type":"Organization","name":"PulseWin11"},"datePublished":"2026-12-26","url":"https://huseyinyalciinn.github.io/pulsewin11/guides/safe-windows-11-disk-cleanup-ntfs-junctions.html"}
+  </script>
+  <style>
+    body{margin:0;background:#0b101c;color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.65}
+    .wrap{max-width:820px;margin:0 auto;padding:36px 20px 64px}
+    a{color:#38bdf8;text-decoration:none}a:hover{text-decoration:underline}
+    h1{font-size:2rem;line-height:1.25;color:#fff;margin-bottom:10px}
+    h2{color:#7dd3fc;margin-top:32px;font-size:1.3rem}
+    .badge{display:inline-block;background:#162238;border:1px solid #2b426b;color:#7dd3fc;padding:4px 10px;border-radius:999px;font-size:.82rem;margin-bottom:14px}
+    .card{background:#11192c;border:1px solid #233252;border-radius:14px;padding:20px;margin:18px 0}
+    pre{background:#070b14;border:1px solid #1e293b;border-radius:10px;padding:14px;overflow-x:auto;color:#bae6fd;font-size:.9rem}
+    .cta{display:inline-block;background:#38bdf8;color:#070b14;font-weight:700;padding:11px 18px;border-radius:10px;margin-right:10px;margin-top:8px}
+    .cta.sec{background:#162238;color:#e2e8f0;border:1px solid #38bdf8}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p><a href="../index.html">← Back to PulseWin11</a></p>
+    <span class="badge">Storage Security · Reparse-Point Safe</span>
+    <h1>Safe Windows 11 &amp; 10 Disk Cleanup: Why NTFS Junction Protection Matters</h1>
+    <p>A common security pitfall in Windows cache cleaners is blindly calling recursive directory deletion on <code>%TEMP%</code> or browser cache folders. If a subdirectory is an <strong>NTFS Junction</strong> or symbolic link pointing elsewhere, a naive cleaner can traverse outside the cache folder and delete unrelated user files.</p>
+
+    <h2>1. Reparse-Point Guard Verified in CI</h2>
+    <div class="card">
+      <p>PulseWin11 checks <code>FileAttributes.ReparsePoint</code> at every directory hop before scanning or deleting, and verifies this behavior on every pull request with an isolated NTFS junction regression test in <code>tests/PulseWin11.Tests.cs</code>.</p>
+    </div>
+
+    <h2>2. Clean Safely with PulseWin11 (MIT Open Source)</h2>
+    <p>
+      <a class="cta" href="https://apps.microsoft.com/detail/9MVJS0HL1HQ6" target="_blank" rel="noopener">Install from Microsoft Store</a>
+      <a class="cta sec" href="https://github.com/huseyinyalciinn/pulsewin11" target="_blank" rel="noopener">View Source on GitHub (MIT)</a>
+    </p>
+  </main>
+</body>
+</html>

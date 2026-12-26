@@ -2,6 +2,18 @@
 
 Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izler. Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) kurallarına uyar.
 
+## [Unreleased]
+
+### Eklenenler
+
+- **Windows 10/11 `MinOsBuild` filtresi (`22000` / `26100`):** `OptimizerEngine.GetApplicableTweaks()` artık Windows 10 (Build < 22000) cihazlarda Windows 11'e özel Recall, Click to Do, Copilot görev çubuğu/dürtme, Widgets (`TaskbarDa`) ve `TaskbarEndTask` ayarlarını sağlık puanı paydasından (`recTotal`), Tab 4 listesinden ve Tek Tık İyileştirme'den otomatik hariç tutar; geri alma (`Undo All`) tüm 40 kuralı korumaya devam eder.
+- **Sıfır-NuGet C# 5.0 birim test zırhı (`tests/PulseWin11.Tests.cs` + `test.ps1` + CI):** 40 kayıt defteri kuralı & kırmızı çizgi koruması, `MinOsBuild` filtrelemesi, izole `HKCU` uygula/geri al simetrisi, atomik JSON & `.corrupt-*` kurtarma, HTML `SecurityElement.Escape` XSS kaçışı, 8 dil tutarlılığı ve izole NTFS junction güvenliği `/warnaserror+` ile doğrulanır ve `.github/workflows/build.yml` içinde her PR'da otomatik koşar.
+
+### Düzeltilenler
+
+- **8 dilde CLI referans bloğu (`cli_ref_block`):** Tab 1 Otopilot ekranındaki alt CLI kutusu yorumları 8 dilin tamamına (`tr/en/ar/de/es/fr/ru/zh`) lokalize edildi ve `screenshots/02_autopilot_programmable_rules.png` yenilendi.
+- **Canlı Windows animasyon ayarı dinleyicisi:** `WinterHeaderSnowOverlay` artık `SystemParameters.StaticPropertyChanged` (`ClientAreaAnimation`) olayını dinleyip `Dispose()` içinde temizce ayrılır.
+
 ## [2.4.3] - 2026-12-25
 
 ### Eklenenler

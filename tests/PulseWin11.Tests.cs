@@ -457,6 +457,32 @@ namespace PulseWin11.Tests
 
             Assert(FeedbackClient.SaveOfflineOutbox(json), "SaveOfflineOutbox must succeed in isolated temp dir");
             Assert(File.Exists(FeedbackClient.OutboxPath), "feedback_outbox.json must exist in isolated OverrideBaseDir");
+
+            // Verify DeflateStream 8-language dictionary & _trMap auto-translation
+            string prevLang = Loc.CurrentLang;
+            try
+            {
+                string[] langs = new string[] { "tr", "en", "ar", "de", "es", "fr", "ru", "zh" };
+                for (int i = 0; i < langs.Length; i++)
+                {
+                    Loc.CurrentLang = langs[i];
+                    Assert(!string.IsNullOrEmpty(Loc.K("hdr_cpu")), "Deflate key hdr_cpu empty for " + langs[i]);
+                    Assert(!string.IsNullOrEmpty(Loc.K("cli_ref_block")), "Deflate key cli_ref_block empty for " + langs[i]);
+                    Assert(!string.IsNullOrEmpty(Loc.K("ux_g1_t")), "Deflate key ux_g1_t empty for " + langs[i]);
+                    Assert(!string.IsNullOrEmpty(Loc.K("ux_fb_t")), "Deflate key ux_fb_t empty for " + langs[i]);
+                    Assert(Loc.K("cli_ref_block").IndexOf('\n') > 0, "Escaped newline not restored in cli_ref_block for " + langs[i]);
+                }
+                Loc.CurrentLang = "de";
+                string deTitle = Loc.T("👋 Hoş Geldiniz! Tek Bakışta Bilgisayarınızın Sağlığı", "👋 Welcome! Your PC Health at a Glance");
+                Assert(deTitle.IndexOf("Willkommen", StringComparison.OrdinalIgnoreCase) >= 0, "_trMap must resolve German guide title, got: " + deTitle);
+                Loc.CurrentLang = "zh";
+                string zhFb = Loc.T("💬 Bize Yazın — Üyelik veya GitHub Gerekmez", "💬 Send Feedback — No Login or GitHub Needed");
+                Assert(zhFb.IndexOf("反馈", StringComparison.Ordinal) >= 0, "_trMap must resolve Chinese feedback title, got: " + zhFb);
+            }
+            finally
+            {
+                Loc.CurrentLang = prevLang;
+            }
         }
 
         private static void TryDeleteDirectory(string path)

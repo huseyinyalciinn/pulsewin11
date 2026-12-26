@@ -606,7 +606,7 @@ namespace PulseWin11
             }
 
             // 5. Windows Optimization & Startup Pillar (0-100)
-            List<SystemTweak> tweaks = OptimizerEngine.GetAllTweaks();
+            List<SystemTweak> tweaks = OptimizerEngine.GetApplicableTweaks();
             int recTotal = 0;
             int recApplied = 0;
             for (int i = 0; i < tweaks.Count; i++)
@@ -668,7 +668,7 @@ namespace PulseWin11
             actions.Add(string.Format(Loc.T("{0} geçici çöp silindi", "{0} junk cleaned"), Loc.FormatBytes(diskFreed)));
 
             // 4. Apply Recommended Tweaks (HKCU + HKLM if Admin)
-            List<SystemTweak> tweaks = OptimizerEngine.GetAllTweaks();
+            List<SystemTweak> tweaks = OptimizerEngine.GetApplicableTweaks();
             int appliedNow = 0;
             for (int i = 0; i < tweaks.Count; i++)
             {
@@ -723,7 +723,7 @@ namespace PulseWin11
                 if (bundle.AppliedTweakIds != null)
                 {
                     HashSet<string> targetIds = new HashSet<string>(bundle.AppliedTweakIds, StringComparer.OrdinalIgnoreCase);
-                    List<SystemTweak> tweaks = OptimizerEngine.GetAllTweaks();
+                    List<SystemTweak> tweaks = OptimizerEngine.GetApplicableTweaks();
                     for (int i = 0; i < tweaks.Count; i++)
                     {
                         if (targetIds.Contains(tweaks[i].Id))

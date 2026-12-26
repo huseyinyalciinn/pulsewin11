@@ -26,6 +26,7 @@ namespace PulseWin11
         public string DescEn { get; set; }
         public bool Recommended { get; set; }
         public bool RequiresAdmin { get; set; }
+        public int MinOsBuild { get; set; }
         public List<RegActionSpec> Actions { get; set; }
 
         public SystemTweak()
@@ -33,6 +34,12 @@ namespace PulseWin11
             Actions = new List<RegActionSpec>();
             Recommended = true;
             RequiresAdmin = false;
+            MinOsBuild = 0;
+        }
+
+        public bool IsApplicableToBuild(int osBuild)
+        {
+            return MinOsBuild <= 0 || osBuild <= 0 || osBuild >= MinOsBuild;
         }
     }
 
@@ -49,6 +56,64 @@ namespace PulseWin11
     public static class OptimizerEngine
     {
         private static List<SystemTweak> _tweaks;
+        private static int _cachedOsBuild = -1;
+
+        public static int GetCurrentOsBuild()
+        {
+            if (_cachedOsBuild > 0) return _cachedOsBuild;
+            try
+            {
+                using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion", false))
+                {
+                    if (k != null)
+                    {
+                        string buildStr = Convert.ToString(k.GetValue("CurrentBuild", null));
+                        if (string.IsNullOrEmpty(buildStr))
+                            buildStr = Convert.ToString(k.GetValue("CurrentBuildNumber", null));
+                        int parsed = 0;
+                        if (!string.IsNullOrEmpty(buildStr) && int.TryParse(buildStr.Trim(), out parsed) && parsed > 0)
+                        {
+                            _cachedOsBuild = parsed;
+                            return _cachedOsBuild;
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            try
+            {
+                int envBuild = Environment.OSVersion.Version.Build;
+                if (envBuild > 0)
+                {
+                    _cachedOsBuild = envBuild;
+                    return _cachedOsBuild;
+                }
+            }
+            catch { }
+
+            _cachedOsBuild = 22631;
+            return _cachedOsBuild;
+        }
+
+        public static List<SystemTweak> GetApplicableTweaks()
+        {
+            return GetApplicableTweaks(GetCurrentOsBuild());
+        }
+
+        public static List<SystemTweak> GetApplicableTweaks(int osBuild)
+        {
+            List<SystemTweak> all = GetAllTweaks();
+            List<SystemTweak> filtered = new List<SystemTweak>(all.Count);
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i].IsApplicableToBuild(osBuild))
+                {
+                    filtered.Add(all[i]);
+                }
+            }
+            return filtered;
+        }
 
         public static List<SystemTweak> GetAllTweaks()
         {
@@ -138,7 +203,7 @@ namespace PulseWin11
                 "Başlat Menüsü İpuçları ve Reklam Önerilerini Kapat", "Disable Start Menu Recommendations & Ads",
                 "Başlat menüsünde mağaza uygulaması reklamlarının önerilmesini kapatır.",
                 "Hides app promotions and tips in the Windows 11 Start Menu.",
-                true, false, "HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_IrisRecommendations", 0, 1);
+                true, false, "HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_IrisRecommendations", 0, 1, 22000);
 
             AddDwordTweak("priv_getstarted_policy",
                 "Gizlilik ve Telemetri", "Privacy & Telemetry",
@@ -152,7 +217,7 @@ namespace PulseWin11
                 "Başlat Menüsü Önerilen Web Sitelerini Gizle (HKLM)", "Hide Recommended Websites in Start Menu (HKLM)",
                 "Başlat menüsünün Önerilenler bölümünde kişiselleştirilmiş web sitesi bağlantılarını makine politikasıyla gizler.",
                 "Hides personalized recommended website links in the Start Menu Recommended section via HKLM policy.",
-                true, true, "HKLM", @"SOFTWARE\Policies\Microsoft\Windows\Explorer", "HideRecommendedPersonalizedSites", 1, 0);
+                true, true, "HKLM", @"SOFTWARE\Policies\Microsoft\Windows\Explorer", "HideRecommendedPersonalizedSites", 1, 0, 22000);
 
             AddDwordTweak("priv_telemetry_min",
                 "Gizlilik ve Telemetri", "Privacy & Telemetry",
@@ -188,14 +253,14 @@ namespace PulseWin11
                 "Görev Çubuğu Copilot Düğmesini Gizle", "Hide Taskbar Copilot Button",
                 "Görev çubuğundaki Copilot kısayolunu kapatır.",
                 "Hides the Copilot icon from the Windows 11 taskbar.",
-                true, false, "HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowCopilotButton", 0, 1);
+                true, false, "HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowCopilotButton", 0, 1, 22000);
 
             AddDwordTweak("ai_recall_disable",
                 "Copilot, Recall ve Yapay Zeka", "Copilot, Recall & AI Load",
                 "Windows Recall (Ekran Görüntüsü Kaydı) Özelliğini Kapat", "Disable Windows AI Recall Snapshots",
                 "Windows AI veri analizinin ekran görüntülerini sürekli kaydetmesini engeller.",
                 "Prevents Windows AI Recall from capturing periodic screen snapshots.",
-                true, false, "HKCU", @"Software\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis", 1, 0);
+                true, false, "HKCU", @"Software\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis", 1, 0, 26100);
 
             AddDwordTweak("ai_bing_start",
                 "Copilot, Recall ve Yapay Zeka", "Copilot, Recall & AI Load",
@@ -216,7 +281,7 @@ namespace PulseWin11
                 "Görev Çubuğu Widget'lar (WebView2 RAM Yükü) Kapat", "Disable Taskbar Widgets (Saves ~250 MB RAM)",
                 "Arka planda sürekli çalışan MSN Haberler/Widgets WebView2 sürecini kapatarak ciddi RAM kazandırır.",
                 "Disables taskbar Widgets board and stops background WebView2 news processes.",
-                true, false, "HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarDa", 0, 1);
+                true, false, "HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarDa", 0, 1, 22000);
 
             AddDwordTweak("ai_edge_startup_boost",
                 "Copilot, Recall ve Yapay Zeka", "Copilot, Recall & AI Load",
@@ -243,7 +308,8 @@ namespace PulseWin11
                 DescTr = "Windows 11 25H2/26H2 'Click to Do' ekran metin/gorsel analizini ve görev çubuğu Recall sabitlemesini kapatır.",
                 DescEn = "Disables Windows 11 Click to Do AI screen analysis and unpins Recall from the taskbar.",
                 Recommended = true,
-                RequiresAdmin = false
+                RequiresAdmin = false,
+                MinOsBuild = 26100
             };
             clickToDoUser.Actions.Add(new RegActionSpec { Hive = "HKCU", SubKey = @"Software\Policies\Microsoft\Windows\WindowsAI", ValueName = "DisableClickToDo", Kind = RegistryValueKind.DWord, TargetValue = 1, DefaultUndoValue = 0 });
             clickToDoUser.Actions.Add(new RegActionSpec { Hive = "HKCU", SubKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", ValueName = "RecallPin", Kind = RegistryValueKind.DWord, TargetValue = 0, DefaultUndoValue = 1 });
@@ -259,7 +325,8 @@ namespace PulseWin11
                 DescTr = "Copilot PWA görev çubuğu sabitlemesini, yan yardımcı (Companion) çağrısını ve sistem içi Copilot dürtmelerini kapatır.",
                 DescEn = "Turns off Copilot PWA pin, Taskbar Companion, and promotional Copilot nudges.",
                 Recommended = true,
-                RequiresAdmin = false
+                RequiresAdmin = false,
+                MinOsBuild = 22000
             };
             copilotNudges.Actions.Add(new RegActionSpec { Hive = "HKCU", SubKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", ValueName = "CopilotPWAPin", Kind = RegistryValueKind.DWord, TargetValue = 0, DefaultUndoValue = 1 });
             copilotNudges.Actions.Add(new RegActionSpec { Hive = "HKCU", SubKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", ValueName = "TaskbarCompanion", Kind = RegistryValueKind.DWord, TargetValue = 0, DefaultUndoValue = 1 });
@@ -276,7 +343,8 @@ namespace PulseWin11
                 DescTr = "Makine politikası olarak Recall anlık ekran görüntüsü kaydını, Click to Do ekran analizini ve M365 Copilot sabitleme ekranını engeller.",
                 DescEn = "Applies HKLM policies to block Recall snapshots, Click to Do screen analysis, and the M365 Copilot setup pin screen.",
                 Recommended = true,
-                RequiresAdmin = true
+                RequiresAdmin = true,
+                MinOsBuild = 26100
             };
             recallMachinePolicy.Actions.Add(new RegActionSpec { Hive = "HKLM", SubKey = @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", ValueName = "DisableAIDataAnalysis", Kind = RegistryValueKind.DWord, TargetValue = 1, DefaultUndoValue = 0 });
             recallMachinePolicy.Actions.Add(new RegActionSpec { Hive = "HKLM", SubKey = @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", ValueName = "AllowRecallEnablement", Kind = RegistryValueKind.DWord, TargetValue = 0, DefaultUndoValue = 1 });
@@ -295,7 +363,8 @@ namespace PulseWin11
                 DescTr = "Windows Başlat aramasının WebView2 tabanlı web katmanını devre dışı bırakarak arka plan RAM kullanımını azaltır.",
                 DescEn = "Disables WebView2-based rendering in Windows Search to reduce background RAM overhead (requires reboot).",
                 Recommended = false,
-                RequiresAdmin = true
+                RequiresAdmin = true,
+                MinOsBuild = 22000
             };
             startWebView2Off.Actions.Add(new RegActionSpec
             {
@@ -350,7 +419,7 @@ namespace PulseWin11
                 "Görev Çubuğu Sağ Tık 'Görevi Sonlandır' Özelliğini Aç", "Enable 'End Task' on Taskbar Right-Click",
                 "Windows 11'in gizli geliştirici özelliği: Görev Yöneticisi açmadan görev çubuğundan donan programı kapatır!",
                 "Enables Windows 11 native 'End Task' option directly when right-clicking taskbar icons!",
-                true, false, "HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings", "TaskbarEndTask", 1, 0);
+                true, false, "HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings", "TaskbarEndTask", 1, 0, 22000);
 
             AddDwordTweak("perf_net_throttling",
                 "Performans ve Oyun Akıcılığı", "Performance & Gaming",
@@ -394,6 +463,12 @@ namespace PulseWin11
         private static void AddDwordTweak(string id, string catTr, string catEn, string titleTr, string titleEn,
             string descTr, string descEn, bool rec, bool admin, string hive, string subKey, string valName, int target, int defUndo)
         {
+            AddDwordTweak(id, catTr, catEn, titleTr, titleEn, descTr, descEn, rec, admin, hive, subKey, valName, target, defUndo, 0);
+        }
+
+        private static void AddDwordTweak(string id, string catTr, string catEn, string titleTr, string titleEn,
+            string descTr, string descEn, bool rec, bool admin, string hive, string subKey, string valName, int target, int defUndo, int minOsBuild)
+        {
             SystemTweak t = new SystemTweak
             {
                 Id = id,
@@ -404,7 +479,8 @@ namespace PulseWin11
                 DescTr = descTr,
                 DescEn = descEn,
                 Recommended = rec,
-                RequiresAdmin = admin
+                RequiresAdmin = admin,
+                MinOsBuild = minOsBuild
             };
             t.Actions.Add(new RegActionSpec
             {

@@ -1250,11 +1250,7 @@ namespace PulseWin11
                 FontSize = 12,
                 Foreground = UiTheme.AccentCyan,
                 Margin = new Thickness(0, 6, 0, 0),
-                Text = "PulseWin11.exe --tray               # Sistem tepsisinde sessiz 7/24 otonom koruma\n" +
-                       "PulseWin11.exe --auto-heal          # Tek komutla RAM + Termal + Önbellek + Önerilen ayarları onar\n" +
-                       "PulseWin11.exe --clean-ram          # Ön plan korumalı akıllı RAM boşaltma\n" +
-                       "PulseWin11.exe --clean-disk         # Güvenli geçici önbellek temizliği\n" +
-                       "PulseWin11.exe --self-audit         # Konsola 0-100 Sistem Sağlık Skoru ve bulgu raporu basar"
+                Text = Loc.K("cli_ref_block")
             });
             cliCard.Child = clisp;
             sp.Children.Add(cliCard);
@@ -1619,14 +1615,15 @@ namespace PulseWin11
             Border hdrCard = UiTheme.MakeCard(new Thickness(16), new Thickness(0, 0, 0, 12));
             DockPanel hdr = new DockPanel();
 
-            List<SystemTweak> tweaks = OptimizerEngine.GetAllTweaks();
+            List<SystemTweak> tweaks = OptimizerEngine.GetApplicableTweaks();
             int appliedCount = 0;
             for (int i = 0; i < tweaks.Count; i++) if (OptimizerEngine.IsTweakApplied(tweaks[i])) appliedCount++;
+            string osLabel = OptimizerEngine.GetCurrentOsBuild() >= 22000 ? "Windows 11" : "Windows 10";
 
             StackPanel leftInfo = new StackPanel();
             leftInfo.Children.Add(UiTheme.MakeTitle(
-                string.Format(Loc.T("🚀 Geri Alınabilir Windows 11 Hızlandırma ({0} / {1} Uygulanmış)",
-                                    "🚀 Reversible Windows 11 Optimizer ({0} / {1} Applied)"), appliedCount, tweaks.Count), 16.5));
+                string.Format(Loc.T("🚀 Geri Alınabilir {2} Hızlandırma ({0} / {1} Uygulanmış)",
+                                    "🚀 Reversible {2} Optimizer ({0} / {1} Applied)"), appliedCount, tweaks.Count, osLabel), 16.5));
             leftInfo.Children.Add(UiTheme.MakeMuted(
                 Loc.T("Windows Defender, Güvenlik Duvarı, UAC ve Windows Update çekirdeğine asla dokunulmaz. Her değişiklik öncesi mevcut değeriniz JSON olarak yedeklenir.",
                       "Windows Defender, Firewall, UAC, and core Windows Update are strictly untouched. Original values are backed up to JSON before every change."), 12));
@@ -1655,7 +1652,7 @@ namespace PulseWin11
             btnUndoAll.Click += delegate
             {
                 int reverted = 0;
-                foreach (SystemTweak t in tweaks)
+                foreach (SystemTweak t in OptimizerEngine.GetAllTweaks())
                 {
                     if (OptimizerEngine.IsTweakApplied(t))
                     {
@@ -2558,7 +2555,7 @@ namespace PulseWin11
             ScrollViewer sv = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             StackPanel sp = new StackPanel();
 
-            int tweakCount = OptimizerEngine.GetAllTweaks().Count;
+            int tweakCount = OptimizerEngine.GetApplicableTweaks().Count;
 
             Border intro = UiTheme.MakeCard(new Thickness(18), new Thickness(0, 0, 0, 12));
             StackPanel isp = new StackPanel();
@@ -2682,7 +2679,7 @@ namespace PulseWin11
         private bool ConfirmAutoHeal()
         {
             int pending = 0;
-            List<SystemTweak> tweaks = OptimizerEngine.GetAllTweaks();
+            List<SystemTweak> tweaks = OptimizerEngine.GetApplicableTweaks();
             for (int i = 0; i < tweaks.Count; i++)
             {
                 if (tweaks[i].Recommended && !OptimizerEngine.IsTweakApplied(tweaks[i])) pending++;

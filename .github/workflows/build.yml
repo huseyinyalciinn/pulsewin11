@@ -23,6 +23,11 @@ jobs:
           powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
           if (-not (Test-Path .\PulseWin11.exe)) { throw "PulseWin11.exe was not generated" }
 
+      - name: Unit tests - zero-dependency C# 5.0 armor
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\test.ps1
+
       - name: Smoke test - command line
         shell: powershell
         run: |

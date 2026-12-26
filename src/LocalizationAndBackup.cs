@@ -192,6 +192,57 @@ namespace PulseWin11
             d["card_totals"] = new string[] { "Toplam Kazanılan RAM: {0}   ·   Temizlenen Disk Çöpü: {1}   ·   {2}", "Total RAM Reclaimed: {0}   ·   Disk Junk Cleaned: {1}   ·   {2}", "إجمالي الذاكرة المحررة: {0}   ·   القرص المنظف: {1}   ·   {2}", "Freigegebener RAM: {0}   ·   Bereinigter Speicher: {1}   ·   {2}", "RAM liberada: {0}   ·   Espacio limpiado: {1}   ·   {2}", "RAM libérée : {0}   ·   Disque nettoyé : {1}   ·   {2}", "Освобождено ОЗУ: {0}   ·   Очищено на диске: {1}   ·   {2}", "累计释放内存: {0}   ·   累计清理垃圾: {1}   ·   {2}" };
             d["card_footer"] = new string[] { "Ücretsiz & MIT Açık Kaynak ({0} Tek Exe):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin", "Free & MIT Open Source ({0} Single Exe):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin", "مجاني ومفتوح المصدر MIT ({0}):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin", "Kostenlos & MIT Open Source ({0} Exe):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin", "Gratis y Open Source MIT ({0} Exe único):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin", "Gratuit & Open Source MIT ({0} Exe) :  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin", "Бесплатно и Open Source MIT ({0} .exe):  github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin", "免费 MIT 开源（{0} 单文件）： github.com/huseyinyalciinn/pulsewin11   ·   @Huseyinyallcin" };
 
+            // Tab 1 Headless CLI Reference Block (8 Languages)
+            d["cli_ref_block"] = new string[] {
+                "PulseWin11.exe --tray               # Sistem tepsisinde sessiz 7/24 otonom koruma\n" +
+                "PulseWin11.exe --auto-heal          # Tek komutla RAM + Termal + Önbellek + Önerilen ayarları onar\n" +
+                "PulseWin11.exe --clean-ram          # Ön plan korumalı akıllı RAM boşaltma\n" +
+                "PulseWin11.exe --clean-disk         # Güvenli geçici önbellek temizliği\n" +
+                "PulseWin11.exe --self-audit         # Konsola 0-100 Sistem Sağlık Skoru ve bulgu raporu basar",
+
+                "PulseWin11.exe --tray               # Silent 24/7 autonomous guard in system tray\n" +
+                "PulseWin11.exe --auto-heal          # One-command RAM + Thermal + Cache + Recommended tweaks\n" +
+                "PulseWin11.exe --clean-ram          # Foreground-safe smart RAM trim\n" +
+                "PulseWin11.exe --clean-disk         # Safe temporary cache cleanup\n" +
+                "PulseWin11.exe --self-audit         # Prints 0-100 System Health Score & findings to console",
+
+                "PulseWin11.exe --tray               # حماية تلقائية صامتة 24/7 في علبة النظام\n" +
+                "PulseWin11.exe --auto-heal          # إصلاح الذاكرة والحرارة والملفات المؤقتة بأمر واحد\n" +
+                "PulseWin11.exe --clean-ram          # تحرير ذكي للذاكرة مع حماية التطبيق النشط\n" +
+                "PulseWin11.exe --clean-disk         # تنظيف آمن للملفات المؤقتة\n" +
+                "PulseWin11.exe --self-audit         # طباعة نقاط صحة النظام 0-100 والتقرير في وحدة التحكم",
+
+                "PulseWin11.exe --tray               # Stiller 24/7-Autopilot-Schutz im Infobereich\n" +
+                "PulseWin11.exe --auto-heal          # RAM + Thermik + Cache + empfohlene Tweaks per Befehl\n" +
+                "PulseWin11.exe --clean-ram          # Vordergrund-sichere RAM-Freigabe\n" +
+                "PulseWin11.exe --clean-disk         # Sichere Bereinigung temporärer Caches\n" +
+                "PulseWin11.exe --self-audit         # Gibt 0-100 System-Gesundheitsscore in der Konsole aus",
+
+                "PulseWin11.exe --tray               # Protección autónoma silenciosa 24/7 en la bandeja\n" +
+                "PulseWin11.exe --auto-heal          # RAM + Térmica + Caché + ajustes recomendados en un comando\n" +
+                "PulseWin11.exe --clean-ram          # Limpieza inteligente de RAM protegiendo la app activa\n" +
+                "PulseWin11.exe --clean-disk         # Limpieza segura de cachés temporales\n" +
+                "PulseWin11.exe --self-audit         # Imprime la puntuación de salud 0-100 en la consola",
+
+                "PulseWin11.exe --tray               # Protection autonome silencieuse 24h/24 dans la barre\n" +
+                "PulseWin11.exe --auto-heal          # RAM + Thermique + Cache + réglages recommandés en 1 commande\n" +
+                "PulseWin11.exe --clean-ram          # Libération RAM intelligente sans toucher l'app active\n" +
+                "PulseWin11.exe --clean-disk         # Nettoyage sûr des caches temporaires\n" +
+                "PulseWin11.exe --self-audit         # Affiche le score de santé 0-100 dans la console",
+
+                "PulseWin11.exe --tray               # Тихая автономная защита 24/7 в системном трее\n" +
+                "PulseWin11.exe --auto-heal          # ОЗУ + Охлаждение + Кэш + рекомендуемые твики одной командой\n" +
+                "PulseWin11.exe --clean-ram          # Умная очистка ОЗУ с защитой активного окна\n" +
+                "PulseWin11.exe --clean-disk         # Безопасная очистка временного кэша\n" +
+                "PulseWin11.exe --self-audit         # Выводит индекс здоровья ПК 0-100 и отчёт в консоль",
+
+                "PulseWin11.exe --tray               # 系统托盘静默全天候自动守护\n" +
+                "PulseWin11.exe --auto-heal          # 一条命令完成内存 + 散热 + 缓存 + 推荐优化\n" +
+                "PulseWin11.exe --clean-ram          # 保护前台应用的智能内存释放\n" +
+                "PulseWin11.exe --clean-disk         # 安全清理临时缓存文件\n" +
+                "PulseWin11.exe --self-audit         # 在控制台输出 0-100 系统健康评分与检测报告"
+            };
+
             return d;
         }
 
@@ -504,12 +555,15 @@ namespace PulseWin11
     public static class StorageManager
     {
         private static readonly JavaScriptSerializer _json = new JavaScriptSerializer { MaxJsonLength = 16777216 };
+        public static string OverrideBaseDir = null;
 
         public static string BaseDir
         {
             get
             {
-                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PulseWin11");
+                string dir = !string.IsNullOrEmpty(OverrideBaseDir)
+                    ? OverrideBaseDir
+                    : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PulseWin11");
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
                 return dir;
             }
@@ -588,7 +642,17 @@ namespace PulseWin11
             }
         }
 
-        public static AppConfig Config = LoadConfig();
+        private static AppConfig _config;
+
+        public static AppConfig Config
+        {
+            get
+            {
+                if (_config == null) _config = LoadConfig();
+                return _config;
+            }
+            set { _config = value; }
+        }
 
         public static AppConfig LoadConfig()
         {

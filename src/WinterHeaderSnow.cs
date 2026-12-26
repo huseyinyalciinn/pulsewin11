@@ -3,6 +3,7 @@
 // Confined strictly to top header bar, auto-pauses when minimized/hidden/inactive/scanning, < 3 KB binary delta.
 
 using System;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -57,7 +58,24 @@ namespace PulseWin11.Winter
             _timer.Interval = TimeSpan.FromMilliseconds(33); // ~30 FPS ultra-low CPU
             _timer.Tick += OnTimerTick;
             SizeChanged += OnOverlaySizeChanged;
+            SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
             SyncTimer();
+        }
+
+        private void OnSystemParametersChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (_disposed) return;
+            if (e == null || string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == "ClientAreaAnimation")
+            {
+                Dispatcher.BeginInvoke(new Action(delegate
+                {
+                    if (!_disposed)
+                    {
+                        SyncTimer();
+                        InvalidateVisual();
+                    }
+                }));
+            }
         }
 
         private static Brush CreateFrozenBrush(byte a, byte r, byte g, byte b)
@@ -193,7 +211,7 @@ namespace PulseWin11.Winter
 
         protected override void OnRender(DrawingContext dc)
         {
-            if (!_enabled || dc == null) return;
+            if (!_enabled || !SystemParameters.ClientAreaAnimation || dc == null) return;
             for (int i = 0; i < _flakes.Length; i++)
             {
                 Flake f = _flakes[i];
@@ -223,6 +241,7 @@ namespace PulseWin11.Winter
             _timer.Stop();
             _timer.Tick -= OnTimerTick;
             SizeChanged -= OnOverlaySizeChanged;
+            SystemParameters.StaticPropertyChanged -= OnSystemParametersChanged;
         }
     }
 }

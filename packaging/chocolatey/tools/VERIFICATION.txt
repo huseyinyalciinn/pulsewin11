@@ -3,13 +3,13 @@ Verification is intended to assist the Chocolatey moderators and community
 in verifying that this package's contents are trustworthy.
 
 1. Official Release URL:
-   https://github.com/huseyinyalciinn/pulsewin11/releases/tag/v2.4.2
+   https://github.com/huseyinyalciinn/pulsewin11/releases/tag/v2.4.3
 
 2. Binary Download URL:
-   https://github.com/huseyinyalciinn/pulsewin11/releases/download/v2.4.2/PulseWin11.exe
+   https://github.com/huseyinyalciinn/pulsewin11/releases/download/v2.4.3/PulseWin11.exe
 
 3. Expected SHA-256 Checksum (matches official SHA256SUMS.txt on GitHub Releases):
-   6feb22fbc5ee07112ab010d3bf89e1839df98ea6cbca7e441936ca86b94fb432
+   fe953824128fd91e6ab55b29d6d432b5113d50b996a8257276206ce3f1f00e32
 
 4. GitHub Build Provenance Attestation Verification:
    gh attestation verify PulseWin11.exe --owner huseyinyalciinn

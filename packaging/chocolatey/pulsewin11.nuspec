@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
     <id>pulsewin11</id>
-    <version>2.4.2</version>
+    <version>2.4.3</version>
     <title>PulseWin11</title>
     <authors>Huseyin Yalcin</authors>
     <owners>huseyinyalciinn</owners>
@@ -14,9 +14,9 @@
     <bugTrackerUrl>https://github.com/huseyinyalciinn/pulsewin11/issues</bugTrackerUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <summary>Lightweight open-source Windows 10/11 self-audit, disk cleanup, privacy tweaks, and thermal/power suite with atomic undo snapshots.</summary>
-    <description>PulseWin11 is a single-file (~325 KB), zero-dependency, MIT open-source Windows 10/11 system health audit, safe disk cleanup, reversible privacy/AI shield (Copilot, Recall, Click to Do), battery health, and thermal/power profile utility. It never touches Windows Defender, Firewall, UAC, or Windows Update, collects zero telemetry, and creates atomic backups before applying registry or service changes.</description>
+    <description>PulseWin11 is a single-file (~334 KB), zero-dependency, MIT open-source Windows 10/11 system health audit, safe disk cleanup, reversible privacy/AI shield (Copilot, Recall, Click to Do), battery health, and thermal/power profile utility. It never touches Windows Defender, Firewall, UAC, or Windows Update, collects zero telemetry, and creates atomic backups before applying registry or service changes.</description>
     <tags>windows-11 audit cleanup privacy thermal battery-health portable foss</tags>
-    <releaseNotes>https://github.com/huseyinyalciinn/pulsewin11/releases/tag/v2.4.2</releaseNotes>
+    <releaseNotes>https://github.com/huseyinyalciinn/pulsewin11/releases/tag/v2.4.3</releaseNotes>
   </metadata>
   <files>
     <file src="tools\**" target="tools" />

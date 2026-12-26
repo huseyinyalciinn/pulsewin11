@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Safely Disable Windows 11 Recall &amp; Click to Do (24H2/25H2/26H2) — PulseWin11 Guide</title>
+  <meta name="description" content="Reversible Group Policy and Registry guide to disable Windows 11 Recall snapshots and Click to Do on 24H2/25H2/26H2 without touching Windows Defender, UAC, or Windows Update.">
+  <link rel="canonical" href="https://huseyinyalciinn.github.io/pulsewin11/guides/disable-windows-11-recall-and-click-to-do.html">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"TechArticle","headline":"How to Safely Disable Windows 11 Recall & Click to Do (24H2/25H2/26H2)","author":{"@type":"Person","name":"Hüseyin Yalçın"},"publisher":{"@type":"Organization","name":"PulseWin11"},"datePublished":"2026-12-26","url":"https://huseyinyalciinn.github.io/pulsewin11/guides/disable-windows-11-recall-and-click-to-do.html"}
+  </script>
+  <style>
+    body{margin:0;background:#0b101c;color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.65}
+    .wrap{max-width:820px;margin:0 auto;padding:36px 20px 64px}
+    a{color:#38bdf8;text-decoration:none}a:hover{text-decoration:underline}
+    h1{font-size:2rem;line-height:1.25;color:#fff;margin-bottom:10px}
+    h2{color:#7dd3fc;margin-top:32px;font-size:1.3rem}
+    .badge{display:inline-block;background:#162238;border:1px solid #2b426b;color:#7dd3fc;padding:4px 10px;border-radius:999px;font-size:.82rem;margin-bottom:14px}
+    .card{background:#11192c;border:1px solid #233252;border-radius:14px;padding:20px;margin:18px 0}
+    pre{background:#070b14;border:1px solid #1e293b;border-radius:10px;padding:14px;overflow-x:auto;color:#bae6fd;font-size:.9rem}
+    .cta{display:inline-block;background:#38bdf8;color:#070b14;font-weight:700;padding:11px 18px;border-radius:10px;margin-right:10px;margin-top:8px}
+    .cta.sec{background:#162238;color:#e2e8f0;border:1px solid #38bdf8}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p><a href="../index.html">← Back to PulseWin11</a></p>
+    <span class="badge">Windows 11 24H2 · 25H2 · 26H2 · 100% Reversible</span>
+    <h1>How to Safely Disable Windows 11 Recall &amp; Click to Do</h1>
+    <p>Windows 11 24H2 and newer builds introduce <strong>Windows Recall</strong> (periodic screen snapshots) and <strong>Click to Do</strong>. If you prefer strict local privacy without running invasive scripts that break Windows Update or Defender, you can disable both via official Microsoft Group Policy registry keys.</p>
+
+    <h2>1. Official Registry Policies (Zero System File Modification)</h2>
+    <div class="card">
+      <p><strong>Disable Windows Recall (User &amp; Machine Policy):</strong></p>
+      <pre>HKCU\Software\Policies\Microsoft\Windows\WindowsAI  ->  DisableAIDataAnalysis = 1 (DWORD)
+HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI  ->  DisableAIDataAnalysis = 1 (DWORD)</pre>
+      <p><strong>Disable Click to Do (Windows 11 24H2+ / Build 26100+):</strong></p>
+      <pre>HKCU\Software\Policies\Microsoft\Windows\WindowsAI  ->  DisableClickToDo = 1 (DWORD)</pre>
+      <p>On Windows 10 (Build &lt; 22000), these keys are unnecessary; PulseWin11 automatically filters them out using <code>MinOsBuild</code> detection so Windows 10 users never get inflated or irrelevant tweaks.</p>
+    </div>
+
+    <h2>2. One-Click Reversible Alternative (335 KB MIT Open Source)</h2>
+    <p><a href="../index.html">PulseWin11</a> applies these exact Microsoft policies with an automatic local JSON snapshot before any change, so you can undo everything in one click. It never touches Windows Defender, Firewall, UAC, or <code>explorer.exe</code>.</p>
+    <p>
+      <a class="cta" href="https://apps.microsoft.com/detail/9MVJS0HL1HQ6" target="_blank" rel="noopener">Install from Microsoft Store</a>
+      <a class="cta sec" href="https://github.com/huseyinyalciinn/pulsewin11" target="_blank" rel="noopener">View Source on GitHub (MIT)</a>
+    </p>
+    <pre>winget install 9MVJS0HL1HQ6 --source msstore</pre>
+  </main>
+</body>
+</html>
